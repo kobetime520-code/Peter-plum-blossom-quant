@@ -1002,8 +1002,13 @@ def merge_ocean_history(history: dict, today_ocean_sids, today_str: str) -> tupl
     return new_history, promoted_sids, guard
 
 
-# 產業別文字無法辨識的題材，依代碼指定標籤（玻纖布四檔產業別為「玻璃陶瓷／電子零組件業」，關鍵字比對不到，2026-12-04）
-_THEME_TAG_BY_SID = {sid: "🧵 玻纖布" for sid in THEME_WATCH["CCL/PCB/玻纖布/樹脂"]["groups"]["玻纖布"]}
+# 產業別文字無法正確辨識的題材，依代碼指定標籤（2026-12-04）
+#   玻纖布：產業別為「玻璃陶瓷／電子零組件業」，關鍵字比對不到 → 原顯示「📌 其他」
+#   高頻樹脂：產業別「化學生技醫療」命中「醫療」→ 原誤標「💊 生技醫療」
+_THEME_TAG_BY_SID = {
+    **{sid: "🧵 玻纖布" for sid in THEME_WATCH["CCL/PCB/玻纖布/樹脂"]["groups"]["玻纖布"]},
+    **{sid: "🧪 高頻樹脂" for sid in THEME_WATCH["CCL/PCB/玻纖布/樹脂"]["groups"]["高頻樹脂"]},
+}
 
 
 def _get_theme_tag(industry: str, yf_industry: str = "", yf_sector: str = "", sid: str = "") -> str:
