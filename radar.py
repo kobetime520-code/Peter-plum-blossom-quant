@@ -1002,8 +1002,14 @@ def merge_ocean_history(history: dict, today_ocean_sids, today_str: str) -> tupl
     return new_history, promoted_sids, guard
 
 
-def _get_theme_tag(industry: str, yf_industry: str = "", yf_sector: str = "") -> str:
-    """V8.7 Grace：題材標籤對應（優先 yfinance industry/sector，備援 FinMind industry_category）"""
+# 產業別文字無法辨識的題材，依代碼指定標籤（玻纖布四檔產業別為「玻璃陶瓷／電子零組件業」，關鍵字比對不到，2026-12-04）
+_THEME_TAG_BY_SID = {sid: "🧵 玻纖布" for sid in THEME_WATCH["CCL/PCB/玻纖布/樹脂"]["groups"]["玻纖布"]}
+
+
+def _get_theme_tag(industry: str, yf_industry: str = "", yf_sector: str = "", sid: str = "") -> str:
+    """V8.7 Grace：題材標籤對應（代碼指定優先，其次 yfinance industry/sector，備援 FinMind industry_category）"""
+    if sid in _THEME_TAG_BY_SID:
+        return _THEME_TAG_BY_SID[sid]
     combined = " ".join(filter(None, [industry, yf_industry, yf_sector]))
     if not combined.strip():
         return "📌 其他"
@@ -1032,7 +1038,7 @@ def calculate_stock_data(sid, name, industry, df_prices, df_inst, force_show=Fal
                     "chip_signal": "無買", "inst_grade": "X", "strength_score": 0,
                     "first_target": 0, "sweet_buy_low": 0, "sweet_buy_high": 0,
                     "sweet_confidence": "LOW",
-                    "theme_tag": _get_theme_tag(industry),
+                    "theme_tag": _get_theme_tag(industry, sid=sid),
                     "ma5_breakout_day": 0, "breakout_label": "", "ma5_above_ma10_days": 0,
                     "price_date": "0000-00-00",
                 }
@@ -1156,7 +1162,7 @@ def calculate_stock_data(sid, name, industry, df_prices, df_inst, force_show=Fal
 
         yf_ind = (yf_info or {}).get("industry", "")
         yf_sec = (yf_info or {}).get("sector", "")
-        theme_tag = _get_theme_tag(industry, yf_ind, yf_sec)
+        theme_tag = _get_theme_tag(industry, yf_ind, yf_sec, sid=sid)
 
         return {
             "stock_id": sid, "stock_name": name, "industry": industry,
@@ -1202,7 +1208,7 @@ def calculate_stock_data(sid, name, industry, df_prices, df_inst, force_show=Fal
                 "chip_signal": "無買", "inst_grade": "X", "strength_score": 0,
                 "first_target": 0, "sweet_buy_low": 0, "sweet_buy_high": 0,
                 "sweet_confidence": "LOW",
-                "theme_tag": _get_theme_tag(industry),
+                "theme_tag": _get_theme_tag(industry, sid=sid),
                 "ma5_breakout_day": 0, "breakout_label": "", "ma5_above_ma10_days": 0,
                 "trend_quality": "N/A", "above_ma5_streak": 0,
                 "low_guard_today": False, "bottom_rising": False,
