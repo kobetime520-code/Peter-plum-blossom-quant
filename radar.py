@@ -1002,16 +1002,32 @@ def merge_ocean_history(history: dict, today_ocean_sids, today_str: str) -> tupl
     return new_history, promoted_sids, guard
 
 
-# 產業別文字無法正確辨識的題材，依代碼指定標籤（2026-12-04）
-#   玻纖布：產業別為「玻璃陶瓷／電子零組件業」，關鍵字比對不到 → 原顯示「📌 其他」
-#   高頻樹脂：產業別「化學生技醫療」命中「醫療」→ 原誤標「💊 生技醫療」
-#   CCL 銅箔基板／PCB 載板：產業別為「電子零組件業」，關鍵字比對不到 → 原顯示「📌 其他」（2026-12-05）
-_THEME_TAG_BY_SID = {
-    **{sid: "🧱 CCL 銅箔基板" for sid in THEME_WATCH["CCL/PCB/玻纖布/樹脂"]["groups"]["CCL 銅箔基板"]},
-    **{sid: "🟩 PCB 載板" for sid in THEME_WATCH["CCL/PCB/玻纖布/樹脂"]["groups"]["PCB 載板"]},
-    **{sid: "🧵 玻纖布" for sid in THEME_WATCH["CCL/PCB/玻纖布/樹脂"]["groups"]["玻纖布"]},
-    **{sid: "🧪 高頻樹脂" for sid in THEME_WATCH["CCL/PCB/玻纖布/樹脂"]["groups"]["高頻樹脂"]},
+# THEME_WATCH 成分股依「子類」指定標籤，優先於產業別關鍵字比對（2026-12-04～05）
+#   產業別文字多為「電子工業／電子零組件業／化學生技醫療」等大類，關鍵字比對幾乎全落「📌 其他」，
+#   或誤判（化學生技醫療 → 生技醫療、台達電 → 半導體）。2026-12-05 盤點 55 檔約 4 成標錯。
+#   成分股若同時在其他魚池，該卡片標籤也一併改為子類標籤（同一檔股票標籤全系統一致）。
+#   新增 THEME_WATCH 子類時須在此補標籤，否則 import 即報錯。
+_THEME_GROUP_TAGS = {
+    "CCL 銅箔基板": "🧱 CCL 銅箔基板",
+    "PCB 載板":     "🟩 PCB 載板",
+    "玻纖布":       "🧵 玻纖布",
+    "高頻樹脂":     "🧪 高頻樹脂",
+    "記憶體":       "💾 記憶體",
+    "HDD 零組件":   "💽 HDD 零組件",
+    "封裝":         "📦 封裝",
+    "測試":         "🔎 測試",
+    "散熱":         "🌀 散熱",
+    "電源":         "🔌 電源",
+    "資安":         "🛡️ 資安",
+    "軟體服務":     "💻 軟體服務",
+    "半導體特化":   "⚗️ 半導體特化",
+    "電子材料":     "🧫 電子材料",
 }
+_THEME_TAG_BY_SID = {}
+for _cfg in THEME_WATCH.values():
+    for _group, _sids in _cfg["groups"].items():
+        for _sid in _sids:
+            _THEME_TAG_BY_SID.setdefault(_sid, _THEME_GROUP_TAGS[_group])
 
 
 def _get_theme_tag(industry: str, yf_industry: str = "", yf_sector: str = "", sid: str = "") -> str:
