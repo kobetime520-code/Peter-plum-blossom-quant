@@ -4,19 +4,28 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>🔗 彼神題材鏈 ─ Grace 題材觀測站</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@400;500;700&family=Red+Hat+Display:wght@600;800&display=swap" rel="stylesheet">
 <style>
     /* V9.7 UI — 太空 × 海浪波濤（Zoey）：星空層＋極光星雲＋底部三層海浪；題材以區塊鏈呈現 */
     :root{
-        --bg0:#030817; --bg1:#071a36; --bg2:#06283f;
+        --bg0:#071626; --bg1:#071a36; --bg2:#06283f;
         --panel:rgba(10,32,58,.62); --panel2:rgba(14,44,74,.72); --glass-hi:rgba(120,220,255,.08);
         --border:rgba(100,255,218,.20); --border-hi:rgba(100,255,218,.55);
         --cyan:#64ffda; --sky:#5ec8ff; --violet:#a78bfa; --gold:#ffd166;
         --red:#ff7a6b; --green:#4ade80; --muted:#93a9c2; --text:#e8f3ff;
         --warm:#4ade80; --flat:#ffd166; --cool:#93a9c2;
+        /* 品牌規範 v1（姐夫AI集團作品集，2026-12-05）；與 index.html 同一組變數，本頁只有深色 */
+        --kuroshio:#0b2a4a; --plum:#c2306b; --seal:#d93a1f;
+        --up:#F87171; --down:#4ADE80;   /* 台股慣例：紅漲綠跌 */
+        --f-d:"Noto Serif TC","Songti TC","PMingLiU",serif;
+        --f-b:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+        --f-n:"Red Hat Display","Segoe UI",system-ui,sans-serif;
     }
     *{box-sizing:border-box;}
     html,body{overflow-x:hidden;}
-    body{margin:0;font-family:'Noto Sans TC','Microsoft JhengHei',sans-serif;color:var(--text);min-height:100vh;line-height:1.6;
+    body{margin:0;font-family:var(--f-b);color:var(--text);min-height:100vh;line-height:1.6;
         background:
             radial-gradient(1200px 600px at 15% -10%, rgba(167,139,250,.22), transparent 60%),
             radial-gradient(900px 500px at 90% 5%, rgba(94,200,255,.18), transparent 60%),
@@ -50,11 +59,30 @@
     }
 
     .wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:24px 16px 170px;}
-    .back{display:inline-block;color:var(--muted);text-decoration:none;font-size:14px;margin-bottom:14px;
-        border:1px solid var(--border);padding:6px 14px;border-radius:20px;transition:.25s;background:var(--panel);backdrop-filter:blur(6px);}
-    .back:hover{color:var(--cyan);border-color:var(--cyan);}
+    /* 品牌頁首色帶（品牌規範 v1，2026-12-05）：黑潮藍實心＋洋流章＋作品章；「返回戰情室」併入右側 */
+    .brand-band{position:relative;z-index:3;background:var(--kuroshio);color:#fff;
+        padding:12px max(20px,env(safe-area-inset-right,0px)) 12px max(20px,env(safe-area-inset-left,0px));}
+    .brand-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:nowrap;}
+    .brand-l{display:flex;align-items:center;gap:10px;min-width:0;}
+    .brand-seal{display:inline-flex;flex:none;border-radius:11px;}
+    .brand-seal svg{width:48px;height:48px;display:block;}
+    .work-mark{flex:none;width:48px;height:48px;border-radius:11px;background:var(--plum);color:#fff;display:inline-flex;align-items:center;justify-content:center;font:900 24px/1 var(--f-d);}
+    .brand-name{font:900 20px/1.2 var(--f-d);letter-spacing:.04em;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+    .brand-band :focus-visible{outline:2px solid #fff;outline-offset:3px;}
+    .back{flex-shrink:0;display:inline-flex;align-items:center;white-space:nowrap;color:#fff;text-decoration:none;font:700 14px/1.2 var(--f-b);
+        border:1px solid rgba(255,255,255,.35);padding:8px 14px;border-radius:20px;transition:.25s;background:rgba(255,255,255,.08);}
+    .back:hover{background:rgba(255,255,255,.16);border-color:#fff;}
+    @media (max-width:600px){
+        .brand-band{padding-top:8px;padding-bottom:8px;}
+        .brand-l{gap:6px;}
+        .brand-seal svg,.work-mark{width:28px;height:28px;}
+        .brand-seal,.work-mark{border-radius:7px;}
+        .work-mark{font-size:15px;}
+        .brand-name{font-size:15px;letter-spacing:0;}
+        .back{font-size:13px;padding:5px 10px;}
+    }
     .head{text-align:center;margin-bottom:8px;}
-    .head h1{font-size:clamp(22px,4.2vw,30px);margin:6px 0;letter-spacing:1px;
+    .head h1{font-size:clamp(22px,4.2vw,30px);margin:6px 0;letter-spacing:1px;font-family:var(--f-d);font-weight:900;
         background:linear-gradient(90deg,var(--cyan),var(--sky),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent;}
     .badge{display:inline-block;font-size:13px;font-weight:bold;color:#031322;background:linear-gradient(90deg,var(--cyan),var(--sky));
         padding:2px 9px;border-radius:7px;vertical-align:middle;-webkit-text-fill-color:#031322;}
@@ -77,7 +105,7 @@
         backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 var(--glass-hi);}
     .block.chained{border-color:var(--border-hi);box-shadow:0 0 0 1px rgba(100,255,218,.15),0 0 26px rgba(100,255,218,.18);animation:glow 3.6s ease-in-out infinite alternate;}
     @keyframes glow{from{box-shadow:0 0 0 1px rgba(100,255,218,.12),0 0 14px rgba(100,255,218,.10)}to{box-shadow:0 0 0 1px rgba(100,255,218,.25),0 0 30px rgba(94,200,255,.25)}}
-    .bhead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:Consolas,'Courier New',monospace;font-size:11px;color:var(--muted);}
+    .bhead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:var(--f-n);font-variant-numeric:tabular-nums;font-size:11px;color:var(--muted);}
     .bhead .no{color:var(--sky);font-weight:bold;letter-spacing:.5px;}
     .bhead .hash{opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
     .bname{font-size:17px;font-weight:bold;margin:6px 0 4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
@@ -91,7 +119,8 @@
     .metrics div{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);border-radius:8px;padding:4px 6px;text-align:center;}
     .metrics b{display:block;font-size:14px;}
     .metrics span{color:var(--muted);font-size:11px;}
-    .up{color:var(--green);} .dn{color:var(--red);}
+    /* 台股慣例：紅漲綠跌；.metrics span 原本會蓋掉漲跌色（5日報酬一律灰），補特異度 */
+    .up,.metrics span.up{color:var(--up);} .dn,.metrics span.dn{color:var(--down);}
 
     /* ── 主題鏈（置頂）：區塊橫向串接，鏈結標示相關係數 ── */
     .chain{padding:14px;margin-bottom:14px;}
@@ -99,7 +128,7 @@
     .chain .ctop b{color:var(--cyan);}
     .crow{display:flex;align-items:stretch;flex-wrap:wrap;gap:0;}
     .crow .block{flex:1 1 210px;min-width:0;}
-    .link{flex:0 0 64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--cyan);font-size:11px;font-family:Consolas,monospace;position:relative;}
+    .link{flex:0 0 64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--cyan);font-size:11px;font-family:var(--f-n);font-variant-numeric:tabular-nums;position:relative;}
     .link .bar{width:100%;height:2px;background:repeating-linear-gradient(90deg,var(--cyan) 0 6px,transparent 6px 10px);position:relative;}
     .link .pulse{position:absolute;top:-3px;left:0;width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan);animation:flow 2.2s linear infinite;}
     @keyframes flow{from{left:0}to{left:calc(100% - 8px)}}
@@ -125,7 +154,7 @@
         font-size:12.5px;padding:6px 8px;border-radius:8px;cursor:pointer;border:1px solid transparent;}
     .srow:hover{background:rgba(100,255,218,.06);border-color:var(--border);}
     .srow .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-    .srow .nm .sid{color:var(--cyan);font-family:Consolas,monospace;margin-right:4px;}
+    .srow .nm .sid{color:var(--cyan);font-family:var(--f-n);font-weight:600;font-variant-numeric:tabular-nums;margin-right:4px;}
     .srow.hd{cursor:default;color:var(--muted);font-size:11px;}
     .srow.hd:hover{background:none;border-color:transparent;}
     .act{font-size:11.5px;font-weight:bold;border-radius:10px;padding:0 8px;text-align:center;white-space:nowrap;}
@@ -143,10 +172,11 @@
     .mtx{overflow-x:auto;padding:12px;}
     .mtx table{border-collapse:separate;border-spacing:3px;font-size:11.5px;margin:0 auto;}
     .mtx th{color:var(--muted);font-weight:normal;padding:3px 6px;white-space:nowrap;}
-    .mtx td{min-width:46px;text-align:center;padding:5px 4px;border-radius:6px;font-family:Consolas,monospace;}
+    .mtx td{min-width:46px;text-align:center;padding:5px 4px;border-radius:6px;font-family:var(--f-n);font-variant-numeric:tabular-nums;}
 
     .err{text-align:center;color:var(--muted);margin-top:40px;}
-    .footer{text-align:center;color:var(--muted);font-size:11px;margin-top:40px;letter-spacing:.05em;}
+    .footer{text-align:center;color:var(--muted);font-size:12px;margin-top:40px;letter-spacing:.05em;}
+    .footer a{color:var(--cyan);}
 
     @media (max-width:720px){
         .crow{flex-direction:column;}
@@ -210,13 +240,30 @@
 </style>
 </head>
 <body>
+<!-- 品牌規範 v1（2026-12-05）：洋流章 symbol，取自作品集 deliverables_index.html -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="seal" viewBox="0 0 48 48">
+    <rect x="1" y="1" width="46" height="46" rx="11" fill="#d93a1f"/>
+    <text x="24" y="22" text-anchor="middle" font-family="Red Hat Display,Segoe UI,sans-serif" font-weight="800" font-size="15" fill="#fff">JW</text>
+    <path d="M9 30c5-4 10 4 15 0s10-4 15 0M9 37c5-4 10 4 15 0s10-4 15 0" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+  </symbol>
+</svg>
+<header class="brand-band">
+    <div class="brand-in">
+        <div class="brand-l">
+            <a class="brand-seal" href="https://claude.ai/artifact/S1PYa8dW6PTvEvRM4jGWu2" target="_blank" rel="noopener" title="姐夫AI集團 作品集" aria-label="回姐夫AI集團作品集"><svg aria-hidden="true"><use href="#seal"/></svg></a>
+            <span class="work-mark" aria-hidden="true">彼</span>
+            <span class="brand-name">彼夫有責戰情室</span>
+        </div>
+        <a href="index.html" class="back">← 返回戰情室</a>
+    </div>
+</header>
 <div class="waves" aria-hidden="true">
     <svg class="w1" viewBox="0 0 2880 150" preserveAspectRatio="none"><path fill="#5ec8ff" d="M0 80 C240 30 480 130 720 80 S1200 30 1440 80 S1920 130 2160 80 S2640 30 2880 80 V150 H0Z"/></svg>
     <svg class="w2" viewBox="0 0 2880 150" preserveAspectRatio="none"><path fill="#64ffda" d="M0 95 C180 60 540 130 720 95 S1260 60 1440 95 S1980 130 2160 95 S2700 60 2880 95 V150 H0Z"/></svg>
     <svg class="w3" viewBox="0 0 2880 150" preserveAspectRatio="none"><path fill="#a78bfa" d="M0 105 C300 80 420 135 720 105 S1140 80 1440 105 S1860 135 2160 105 S2580 80 2880 105 V150 H0Z"/></svg>
 </div>
 <div class="wrap">
-    <a href="index.html" class="back">← 返回戰情室</a>
     <div class="head">
         <h1>🔗 彼神題材鏈 ─ Grace 題材觀測站 <span class="badge">V9.7</span></h1>
         <div class="by" id="g-analyst">Grace（題材面研究員）</div>
@@ -248,7 +295,7 @@
     </div>
 
     <div id="g-feature"></div>
-    <div class="footer">彼夫有責戰情室 V9.7 ✦ Grace 題材鏈 ✦ 規則式本機產生 × 每日更新 ✦ 題材敘述為規則式產業背景，非即時新聞</div>
+    <div class="footer">彼夫有責戰情室｜Team Stock｜每日｜<a href="https://claude.ai/artifact/S1PYa8dW6PTvEvRM4jGWu2" target="_blank" rel="noopener">回作品集</a></div>
 </div>
 
 <script>

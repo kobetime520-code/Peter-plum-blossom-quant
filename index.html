@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🌌自動巡航｜彼夫有擇模擬選股戰情室</title>
+    <title>🌌自動巡航｜彼夫有責模擬選股戰情室</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@400;500;700&family=Red+Hat+Display:wght@600;800&display=swap" rel="stylesheet">
     <style>
         /* =========================================
            1. 核心主題設定
@@ -17,7 +17,7 @@
                 radial-gradient(ellipse at 30% 0%, rgba(120, 80, 255, 0.22) 0%, transparent 50%),
                 radial-gradient(ellipse at 80% 100%, rgba(0, 200, 255, 0.16) 0%, transparent 55%),
                 radial-gradient(ellipse at 20% 90%, rgba(255, 200, 100, 0.05) 0%, transparent 50%),
-                linear-gradient(160deg, #050014 0%, #0a0522 50%, #000000 100%);
+                linear-gradient(160deg, #071626 0%, #0a1d33 55%, #050f1c 100%);  /* 2026-12-05 品牌規範 v1：底色改夜海 #071626 */
             --create-glow: rgba(167, 139, 250, 0.18);
             --panel-bg: rgba(255, 255, 255, 0.05);
             --panel-border: rgba(180, 140, 255, 0.25);
@@ -41,6 +41,15 @@
             --space-xs: 4px; --space-sm: 8px; --space-md: 12px; --space-lg: 16px; --space-xl: 24px;
             --radius-sm: 6px; --radius-md: 10px; --radius-lg: 15px; --radius-pill: 20px;
             --zone-divider: var(--panel-border);
+            /* === 品牌規範 v1（姐夫AI集團作品集，2026-12-05）=== */
+            --kuroshio: #0b2a4a;   /* 黑潮藍：頁首色帶，兩主題相同 */
+            --plum: #c2306b;       /* 梅紅：作品章；內容區只給 #kpi-buy 與產業長條第一名 */
+            --seal: #d93a1f;       /* 印章紅：只給洋流章與 #data-stale-alert */
+            --up: #F87171;         /* 台股慣例：紅漲 */
+            --down: #4ADE80;       /* 台股慣例：綠跌 */
+            --f-d: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+            --f-b: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+            --f-n: "Red Hat Display", "Segoe UI", system-ui, sans-serif;
         }
 
         /* 粉紅泡泡糖 V9.2 UI — 莓果馬卡龍版（Berry Macaron / Bubblegum Pink） */
@@ -70,11 +79,13 @@
             --log-bg: rgba(255, 214, 231, 0.40);
             --note-bg: rgba(255, 226, 170, 0.42);
             --ind-badge-bg: rgba(237, 147, 177, 0.20);
+            --up: #C0392B;         /* 淺底紅漲（AA 4.8） */
+            --down: #3B6D11;       /* 淺底綠跌（AA 5.5） */
         }
 
         body {
             background: var(--ocean-bg); background-attachment: fixed; color: var(--text-main);
-            font-family: "Noto Sans TC", "Inter", "PingFang TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+            font-family: var(--f-b);
             font-size: 15px; line-height: 1.7; letter-spacing: 0.015em;
             margin: 0; padding: 20px; min-height: 100vh;
             -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
@@ -106,13 +117,32 @@
             50% { opacity: 0.7; }
         }
 
-        .theme-toggle-btn { position: fixed; top: 20px; right: 20px; z-index: 1000; background: var(--panel-bg); color: var(--neon-cyan); border: 1px solid var(--neon-cyan); padding: 8px 16px; border-radius: 20px; cursor: pointer; font-weight: bold; transition: 0.3s ease; backdrop-filter: blur(5px); box-shadow: 0 4px 15px var(--card-shadow); font-size: 14px; }
-        .warroom-tab-btn { position: fixed; top: 20px; left: 20px; z-index: 1000; background: var(--panel-bg); color: var(--neon-gold); border: 1px solid var(--neon-gold); padding: 8px 16px; border-radius: 20px; font-weight: bold; transition: 0.3s ease; backdrop-filter: blur(5px); box-shadow: 0 4px 15px var(--card-shadow); font-size: 14px; text-decoration: none; display: inline-block; letter-spacing: 1px; }
-        .warroom-tab-btn:hover { background: rgba(255,215,0,0.12); box-shadow: 0 4px 20px rgba(255,215,0,0.3); }
+        /* 品牌頁首色帶（品牌規範 v1，2026-12-05）：兩主題同為黑潮藍實心；原左上／右上固定按鈕收進右側 */
+        .brand-band { position: relative; z-index: 3; background: var(--kuroshio); color: #fff; margin: -20px -20px 24px; padding: 12px max(20px, env(safe-area-inset-right, 0px)) 12px max(20px, env(safe-area-inset-left, 0px)); }
+        .brand-in { max-width: 1400px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: nowrap; }
+        .brand-l, .brand-r { display: flex; align-items: center; gap: 10px; min-width: 0; }
+        .brand-r { flex-shrink: 0; gap: 8px; }
+        .brand-seal { display: inline-flex; flex: none; border-radius: 11px; }
+        .brand-seal svg { width: 48px; height: 48px; display: block; }
+        .work-mark { flex: none; width: 48px; height: 48px; border-radius: 11px; background: var(--plum); color: #fff; display: inline-flex; align-items: center; justify-content: center; font: 900 24px/1 var(--f-d); }
+        .brand-name { font: 900 20px/1.2 var(--f-d); letter-spacing: .04em; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+        .brand-band :focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+        .theme-toggle-btn, .warroom-tab-btn { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; background: rgba(255,255,255,.08); color: #fff; border: 1px solid rgba(255,255,255,.35); padding: 8px 14px; border-radius: 20px; cursor: pointer; font: 700 14px/1.2 var(--f-b); letter-spacing: .5px; text-decoration: none; transition: 0.3s ease; }
+        .theme-toggle-btn:hover, .warroom-tab-btn:hover { background: rgba(255,255,255,.16); border-color: #fff; }
+        @media (max-width: 600px) {
+            .brand-band { padding-top: 8px; padding-bottom: 8px; }
+            .brand-l, .brand-r { gap: 6px; }
+            .brand-seal svg, .work-mark { width: 28px; height: 28px; }
+            .brand-seal, .work-mark { border-radius: 7px; }
+            .work-mark { font-size: 15px; }
+            .brand-name { font-size: 15px; letter-spacing: 0; }
+            .btn-label { display: none; }
+            .theme-toggle-btn, .warroom-tab-btn { padding: 5px 9px; font-size: 16px; }
+        }
         .top-nav { max-width: 1200px; margin: 0 auto 30px; display: flex; flex-direction: column; align-items: center; gap: 15px; border-bottom: 1px solid var(--panel-border); padding-bottom: 20px; }
-        .search-box { background: var(--panel-bg); border: 1px solid var(--neon-cyan); border-radius: 30px; padding: 10px 25px; width: 100%; max-width: 400px; color: var(--text-main); font-size: 16px; outline: none; box-shadow: 0 0 15px var(--card-shadow); text-align: center; transition: 0.3s ease; }
+        .search-box { background: var(--panel-bg); border: 1px solid var(--neon-cyan); border-radius: 30px; padding: 10px 25px; width: 100%; max-width: 400px; box-sizing: border-box; color: var(--text-main); font-size: 16px; outline: none; box-shadow: 0 0 15px var(--card-shadow); text-align: center; transition: 0.3s ease; }
         .header { text-align: center; width: 100%; }
-        .header h1 { margin: 0; letter-spacing: 2px; text-shadow: 0 0 10px var(--panel-border); font-size: 28px; }
+        .header h1 { margin: 0; letter-spacing: 2px; text-shadow: 0 0 10px var(--panel-border); font-size: 28px; font-family: var(--f-d); font-weight: 900; }
         .version-badge { font-size: 14px; background: var(--neon-cyan); color: #000; padding: 3px 8px; border-radius: 6px; font-weight: bold; vertical-align: middle; }
         .update-time { font-size: 12px; color: var(--neon-cyan); opacity: 0.8; margin-top: 5px; margin-bottom: 15px; }
 
@@ -145,7 +175,7 @@
         .card { background: var(--panel-bg); backdrop-filter: blur(10px); border-radius: 15px; padding: 22px; border: 1px solid var(--panel-border); border-top: 4px solid var(--text-muted); box-shadow: 0 10px 30px var(--card-shadow); transition: 0.4s ease; position: relative; }
         .card.is-buy { border-top-color: var(--neon-green); }
         .stock-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
-        .stock-id { font-size: 26px; font-weight: bold; color: var(--neon-cyan); }
+        .stock-id { font-size: 26px; font-weight: 800; color: var(--neon-cyan); font-family: var(--f-n); font-variant-numeric: tabular-nums; }
         .industry-badge { background: var(--ind-badge-bg); color: var(--text-main); font-size: 11px; padding: 2px 6px; border-radius: 4px; }
         
         .data-row { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 8px; color: var(--text-muted); }
@@ -162,7 +192,8 @@
         .sim-result { font-size: 12px; border-top: 1px dashed var(--panel-border); padding-top: 10px; }
         .result-row { display: flex; justify-content: space-between; margin-bottom: 5px; }
 
-        .footer-copyright { text-align: center; padding: 40px 20px; color: var(--text-muted); font-size: 12px; }
+        .footer-copyright { text-align: center; padding: 40px 20px; color: var(--text-muted); font-size: 12px; letter-spacing: .05em; }
+        .footer-copyright a { color: var(--neon-cyan); }
 
         /* =========================================
            Dashboard 2.0 (V7.6)
@@ -242,7 +273,7 @@
         .compact-row > .compact-summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 56px 1fr 76px 46px 86px 84px; align-items: center; gap: 8px; padding: 8px 12px; font-size: 13px; }
         .compact-summary::-webkit-details-marker { display: none; }
         .compact-summary:hover { background: rgba(100, 255, 218, 0.05); }
-        .cr-id { color: var(--neon-cyan); font-weight: bold; }
+        .cr-id { color: var(--neon-cyan); font-weight: 800; font-family: var(--f-n); font-variant-numeric: tabular-nums; }
         .cr-name { color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .cr-close { text-align: right; font-weight: bold; color: var(--text-main); }
         .cr-score { text-align: right; font-weight: bold; }
@@ -282,7 +313,6 @@
         /* V9.1 P4：導航列自 V8.6 圖層規則抽離，恢復 sticky 吸頂（z-index 高於粒子背景與各區塊） */
         .pool-quick-nav { position: sticky; top: 0; z-index: 200; }
         .back-to-top-btn { z-index: 500; }
-        .theme-toggle-btn { z-index: 1000; }
 
         /* =========================================
            2-B 打字機標語 (V8.6)
@@ -438,7 +468,8 @@
         .kpi-card { background: var(--panel-bg); border: 1px solid var(--panel-border); border-radius: var(--radius-md); padding: 14px 18px; backdrop-filter: blur(10px); box-shadow: 0 4px 20px var(--card-shadow); display: flex; flex-direction: column; gap: 6px; transition: 0.3s ease; }
         .kpi-card:hover { border-color: var(--neon-cyan); transform: translateY(-2px); }
         .kpi-label { font-size: 12px; color: var(--text-muted); letter-spacing: 0.5px; display: flex; align-items: center; gap: 6px; font-weight: bold; }
-        .kpi-value { font-size: 28px; font-weight: bold; color: var(--neon-cyan); line-height: 1.05; }
+        .kpi-value { font-size: 28px; font-weight: 800; color: var(--neon-cyan); line-height: 1.05; font-family: var(--f-n); font-variant-numeric: tabular-nums; }
+        #kpi-buy { color: var(--plum); }  /* 品牌規範 v1：梅紅只給今日買入訊號 */
         .kpi-sub { font-size: 11px; color: var(--text-muted); letter-spacing: 0.3px; }
         @media (max-width: 768px) { .kpi-bar { grid-template-columns: repeat(2, 1fr); gap: 10px; } .kpi-value { font-size: 24px; } }
 
@@ -449,6 +480,11 @@
         .card-zone:first-of-type { border-top: none; padding-top: 0; margin-top: var(--space-md); }
         .zone-label { font-size: 11px; color: var(--neon-gold); font-weight: bold; letter-spacing: 1.5px; margin-bottom: var(--space-sm); display: flex; align-items: center; gap: 5px; opacity: 0.85; }
 
+        /* 品牌改版 2026-12-05：使用者偏好減少動態時停用 CSS 動畫（星空閃爍／橫幅脈動／打字游標） */
+        @media (prefers-reduced-motion: reduce) {
+            body::before, .system-alert, .v86-tw-cursor::after { animation: none !important; }
+        }
+
     </style>
 </head>
 <body>
@@ -457,12 +493,32 @@
     <canvas id="v86-canvas-bg"></canvas>
     <svg id="v86-neural-svg" xmlns="http://www.w3.org/2000/svg"></svg>
 
-    <a href="warroom.html" class="warroom-tab-btn">📰 辰希抱爆報</a>
-    <button id="theme-toggle" class="theme-toggle-btn">🌸 切換粉紅泡泡糖版</button>
+    <!-- 品牌規範 v1（2026-12-05）：洋流章 symbol，取自作品集 deliverables_index.html -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <symbol id="seal" viewBox="0 0 48 48">
+        <rect x="1" y="1" width="46" height="46" rx="11" fill="#d93a1f"/>
+        <text x="24" y="22" text-anchor="middle" font-family="Red Hat Display,Segoe UI,sans-serif" font-weight="800" font-size="15" fill="#fff">JW</text>
+        <path d="M9 30c5-4 10 4 15 0s10-4 15 0M9 37c5-4 10 4 15 0s10-4 15 0" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+      </symbol>
+    </svg>
+    <!-- 品牌頁首色帶：洋流章（回作品集）＋作品章「彼」；原固定按鈕收進右側 -->
+    <header class="brand-band">
+        <div class="brand-in">
+            <div class="brand-l">
+                <a class="brand-seal" href="https://claude.ai/artifact/S1PYa8dW6PTvEvRM4jGWu2" target="_blank" rel="noopener" title="姐夫AI集團 作品集" aria-label="回姐夫AI集團作品集"><svg aria-hidden="true"><use href="#seal"/></svg></a>
+                <span class="work-mark" aria-hidden="true">彼</span>
+                <span class="brand-name">彼夫有責戰情室</span>
+            </div>
+            <div class="brand-r">
+                <a href="warroom.html" class="warroom-tab-btn" title="辰希抱爆報">📰<span class="btn-label"> 辰希抱爆報</span></a>
+                <button id="theme-toggle" class="theme-toggle-btn" title="切換粉紅泡泡糖版">🌸<span class="btn-label"> 切換粉紅泡泡糖版</span></button>
+            </div>
+        </div>
+    </header>
 
     <div class="top-nav">
         <header class="header">
-            <h1>🌌 彼夫有擇模擬選股戰情室 <span class="version-badge">V9.7</span></h1>
+            <h1>🌌 彼夫有責模擬選股戰情室 <span class="version-badge">V9.7</span></h1>
             <div id="update-time" class="update-time">衛星同步中...</div>
             <div id="data-stale-alert" style="display:none; font-size:12px; font-weight:bold; margin-top:3px; text-align:center;"></div>
             <!-- 🆕 V8.9 任務3：大盤環境燈號橫幅（^TWII vs MA60） -->
@@ -681,7 +737,7 @@
     </div>
 
     <footer class="footer-copyright">
-        <p>© <span id="current-year"></span> 彼夫有擇全域戰情室. All Rights Reserved.</p>
+        <p>彼夫有責戰情室｜Team Stock｜每日｜<a href="https://claude.ai/artifact/S1PYa8dW6PTvEvRM4jGWu2" target="_blank" rel="noopener">回作品集</a></p>
     </footer>
 
     <!-- ===== V8.1 回頂端懸浮按鈕 ===== -->
@@ -690,13 +746,14 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
     <script>
         // 1. 初始化與主題切換
-        document.getElementById('current-year').innerText = new Date().getFullYear();
         const themeBtn = document.getElementById('theme-toggle');
 
         themeBtn.addEventListener('click', () => {
             const isLight = document.documentElement.getAttribute('data-theme') === 'light-ocean';
             document.documentElement.setAttribute('data-theme', isLight ? '' : 'light-ocean');
-            themeBtn.innerText = isLight ? '🌸 切換粉紅泡泡糖版' : '🌌 切換極光玻璃版';
+            const label = isLight ? '切換粉紅泡泡糖版' : '切換極光玻璃版';
+            themeBtn.innerHTML = (isLight ? '🌸' : '🌌') + '<span class="btn-label"> ' + label + '</span>';
+            themeBtn.title = label;
         });
 
         // V9.1 P1：魚池排列順序（決策池優先）。導航列與主戰區共用此順序，改一處即全站同步
@@ -779,13 +836,13 @@
         function createCard(s, isWangYang = false, prefix = "main-", poolName = "") {
             const isBuy = s.action === '買入加碼';
             const instText = s.inst_buy > 0 ? '+' + s.inst_buy : s.inst_buy;
-            const instColor = s.inst_buy > 0 ? 'var(--neon-green)' : 'var(--neon-red)';
+            const instColor = s.inst_buy > 0 ? 'var(--up)' : 'var(--down)';
 
             const foreignText = (s.foreign_buy !== undefined) ? (s.foreign_buy > 0 ? '+' + s.foreign_buy : s.foreign_buy) : '--';
-            const foreignColor = (s.foreign_buy !== undefined) ? (s.foreign_buy > 0 ? 'var(--neon-green)' : 'var(--neon-red)') : 'var(--text-main)';
+            const foreignColor = (s.foreign_buy !== undefined) ? (s.foreign_buy > 0 ? 'var(--up)' : 'var(--down)') : 'var(--text-main)';
 
             const trustText = (s.trust_buy !== undefined) ? (s.trust_buy > 0 ? '+' + s.trust_buy : s.trust_buy) : '--';
-            const trustColor = (s.trust_buy !== undefined) ? (s.trust_buy > 0 ? 'var(--neon-red)' : 'var(--neon-cyan)') : 'var(--text-main)';
+            const trustColor = (s.trust_buy !== undefined) ? (s.trust_buy > 0 ? 'var(--up)' : 'var(--down)') : 'var(--text-main)';
 
             const isTrustBuying = s.trust_buy > 0;
             const trustBadge = isTrustBuying ? `<span style="color:var(--neon-red); font-size:12px; font-weight:bold; margin-left:8px;">🔥 投信認養</span>` : '';
@@ -951,8 +1008,8 @@
                             <div class="sweet-price-row">
                                 <div class="sweet-price-item">
                                     <span class="sweet-price-label">🎯 第一停利</span>
-                                    <span class="sweet-price-val" style="color:var(--neon-green);">NTD ${firstTarget}</span>
-                                    <span style="font-size:10px;color:var(--neon-green);opacity:.8;">${firstTargetPct !== null ? '+' + firstTargetPct + '%' : ''}</span>
+                                    <span class="sweet-price-val" style="color:var(--up);">NTD ${firstTarget}</span>
+                                    <span style="font-size:10px;color:var(--up);opacity:.8;">${firstTargetPct !== null ? '+' + firstTargetPct + '%' : ''}</span>
                                 </div>
                                 ${showFinalTarget ? `
                                 <div class="sweet-price-item">
@@ -962,8 +1019,8 @@
                                 </div>` : ''}
                                 <div class="sweet-price-item">
                                     <span class="sweet-price-label">🛡️ 停損價</span>
-                                    <span class="sweet-price-val" style="color:var(--neon-red);">NTD ${s.stop_loss}</span>
-                                    <span style="font-size:10px;color:var(--neon-red);opacity:.8;">${slLabel}</span>
+                                    <span class="sweet-price-val" style="color:var(--down);">NTD ${s.stop_loss}</span>
+                                    <span style="font-size:10px;color:var(--down);opacity:.8;">${slLabel}</span>
                                 </div>
                             </div>
                         </div>` : ''}
@@ -979,7 +1036,7 @@
                         ${(etfNote && !hasSweetData) ? `
                         <div class="data-row" style="background: rgba(100,255,218,0.04); padding: 6px 10px; border-radius: var(--radius-sm); border-left: 3px solid var(--neon-cyan); margin-top: 6px;">
                             <span style="font-size: 13px; color: var(--text-muted);">🛡️ 停損 ／ 🎯 停利</span>
-                            <b><span style="color:var(--neon-red);">${s.stop_loss}</span> ／ <span style="color:var(--neon-green);">${s.target_price}</span></b>
+                            <b><span style="color:var(--down);">${s.stop_loss}</span> ／ <span style="color:var(--up);">${s.target_price}</span></b>
                         </div>` : ''}
                         ${etfNote ? `
                         <div style="display:block; background: rgba(255,160,0,.08); padding: 7px 10px; border-radius: var(--radius-sm); border-left: 3px solid ${etfKindColor}; margin-top: 6px;">
@@ -1032,8 +1089,8 @@
                                 </div>
                             </div>
                             <div class="sim-result">
-                                <div class="result-row"><span>🎯 模擬停利點參考</span><b id="profit-${uniqueId}" style="color: var(--neon-cyan);">--</b></div>
-                                <div class="result-row"><span>✂️ 模擬停損點參考</span><b id="loss-${uniqueId}" style="color: var(--neon-red);">--</b></div>
+                                <div class="result-row"><span>🎯 模擬停利點參考</span><b id="profit-${uniqueId}" style="color: var(--up);">--</b></div>
+                                <div class="result-row"><span>✂️ 模擬停損點參考</span><b id="loss-${uniqueId}" style="color: var(--down);">--</b></div>
                             </div>
                         </div>
                     </details>
@@ -1120,7 +1177,7 @@
                         label: '進場支數',
                         data: indData.map(d => d.count),
                         backgroundColor: indData.map((_, i) =>
-                            i === 0 ? 'rgba(100,255,218,0.85)' :
+                            i === 0 ? '#c2306b' :  /* 品牌規範 v1：梅紅只給第一名 */
                             i <= 2  ? 'rgba(100,255,218,0.6)'  :
                             i <= 5  ? 'rgba(100,255,218,0.4)'  : 'rgba(136,146,176,0.35)'),
                         borderRadius: 4,
@@ -1294,7 +1351,7 @@
                         if (staleEl && diffHours > 0) {
                             if (diffHours > 48) {
                                 staleEl.innerText = '🔴 資料過期（已逾 48h），建議立即執行掃描';
-                                staleEl.style.color = 'var(--neon-red)';
+                                staleEl.style.color = 'var(--seal)';
                                 staleEl.style.display = 'block';
                             } else if (diffHours > 24) {
                                 staleEl.innerText = '🟡 資料已逾 24h，請確認掃描狀態';
@@ -1392,9 +1449,9 @@
             const el = document.getElementById('market-regime-banner');
             if (!el || !mr || !mr.regime) return;
             const themeMap = {
-                '多頭': { bg: 'rgba(46,204,113,0.12)', border: '#2ecc71', color: '#2ecc71' },
+                '多頭': { bg: 'rgba(231,76,60,0.12)', border: 'var(--up)', color: 'var(--up)' },
                 '中性': { bg: 'rgba(241,196,15,0.12)', border: 'var(--neon-gold)', color: 'var(--neon-gold)' },
-                '空頭': { bg: 'rgba(231,76,60,0.12)', border: 'var(--neon-red)', color: 'var(--neon-red)' },
+                '空頭': { bg: 'rgba(46,204,113,0.12)', border: 'var(--down)', color: 'var(--down)' },
             };
             const t = themeMap[mr.regime] || themeMap['多頭'];
             const gate = mr.regime === '多頭'
@@ -1429,7 +1486,7 @@
             const regimeEl = document.getElementById('kpi-regime');
             const regimeSubEl = document.getElementById('kpi-regime-sub');
             if (mr && mr.regime) {
-                const colorMap = { '多頭': 'var(--neon-green)', '中性': 'var(--neon-gold)', '空頭': 'var(--neon-red)' };
+                const colorMap = { '多頭': 'var(--up)', '中性': 'var(--neon-gold)', '空頭': 'var(--down)' };
                 regimeEl.textContent = `${mr.emoji || ''} ${mr.regime}`;
                 regimeEl.style.color = colorMap[mr.regime] || 'var(--neon-cyan)';
                 if (regimeSubEl) regimeSubEl.textContent = `加權 ${mr.twii_close ?? '--'}（乖離 ${mr.gap_pct ?? '--'}%）`;
@@ -1448,7 +1505,7 @@
 
         function fmtPct(v) {
             if (v === null || v === undefined) return '<span style="color:var(--text-muted)">—</span>';
-            const cls = v > 0 ? 'color:#2ecc71' : (v < 0 ? 'color:var(--neon-red)' : 'color:var(--text-muted)');
+            const cls = v > 0 ? 'color:var(--up)' : (v < 0 ? 'color:var(--down)' : 'color:var(--text-muted)');
             const sign = v > 0 ? '+' : '';
             return `<span style="${cls};font-weight:bold">${sign}${v}%</span>`;
         }
