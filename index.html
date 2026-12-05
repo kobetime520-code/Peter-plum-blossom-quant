@@ -350,6 +350,25 @@
         .tag-theme[data-type="bio"]   { background:rgba(63,185,80,.1);   color:#3fb950; }
         .tag-theme[data-type="ship"]  { background:rgba(79,195,247,.1);  color:#4fc3f7; }
         .tag-theme[data-type="green"] { background:rgba(102,187,106,.1); color:#66bb6a; }
+        /* 2026-12-05 題材觀察池子類標籤：同一大題材同色（子類以 emoji 區分），對比度實算 AA（極光 ≥5.4／泡泡糖 ≥4.5） */
+        .tag-theme[data-type="substrate"] { background:rgba(255,166,87,.12);  color:#ffa657; }  /* CCL/PCB/玻纖布/樹脂 */
+        .tag-theme[data-type="memory"]    { background:rgba(45,212,191,.12);  color:#2dd4bf; }  /* 記憶體/HDD */
+        .tag-theme[data-type="osat"]      { background:rgba(165,180,252,.12); color:#a5b4fc; }  /* 封測 */
+        .tag-theme[data-type="power"]     { background:rgba(255,123,114,.12); color:#ff7b72; }  /* 散熱/電源 */
+        .tag-theme[data-type="soft"]      { background:rgba(190,242,100,.12); color:#bef264; }  /* 資安/軟體 */
+        .tag-theme[data-type="chem"]      { background:rgba(244,114,182,.12); color:#f472b6; }  /* 特用化學 */
+        /* 泡泡糖淺底：改深色系（原 5 色在淺底對比僅 1.1～1.8，一併修正） */
+        [data-theme="light-ocean"] .tag-theme[data-type="ai"]        { background:rgba(107,78,0,.10);  color:#6b4e00; }
+        [data-theme="light-ocean"] .tag-theme[data-type="semi"]      { background:rgba(31,79,168,.10); color:#1f4fa8; }
+        [data-theme="light-ocean"] .tag-theme[data-type="bio"]       { background:rgba(29,90,38,.10);  color:#1d5a26; }
+        [data-theme="light-ocean"] .tag-theme[data-type="ship"]      { background:rgba(11,92,128,.10); color:#0b5c80; }
+        [data-theme="light-ocean"] .tag-theme[data-type="green"]     { background:rgba(37,90,40,.10);  color:#255a28; }
+        [data-theme="light-ocean"] .tag-theme[data-type="substrate"] { background:rgba(124,58,0,.10);  color:#7c3a00; }
+        [data-theme="light-ocean"] .tag-theme[data-type="memory"]    { background:rgba(11,90,82,.10);  color:#0b5a52; }
+        [data-theme="light-ocean"] .tag-theme[data-type="osat"]      { background:rgba(67,56,202,.10); color:#4338ca; }
+        [data-theme="light-ocean"] .tag-theme[data-type="power"]     { background:rgba(155,28,20,.10); color:#9b1c14; }
+        [data-theme="light-ocean"] .tag-theme[data-type="soft"]      { background:rgba(63,88,0,.10);   color:#3f5800; }
+        [data-theme="light-ocean"] .tag-theme[data-type="chem"]      { background:rgba(134,25,143,.10);color:#86198f; }
 
         /* =========================================
            V8.6 四大概念 chip 標語
@@ -814,6 +833,14 @@
                 '💊 生技醫療':   'bio',
                 '🚢 航運':       'ship',
                 '🌱 綠能':       'green',
+                // 2026-12-05 題材觀察池子類標籤（正本：radar.py _THEME_GROUP_TAGS）
+                '🧱 CCL 銅箔基板': 'substrate', '🟩 PCB 載板': 'substrate',
+                '🧵 玻纖布': 'substrate',       '🧪 高頻樹脂': 'substrate',
+                '💾 記憶體': 'memory',          '💽 HDD 零組件': 'memory',
+                '📦 封裝': 'osat',              '🔎 測試': 'osat',
+                '🌀 散熱': 'power',             '🔌 電源': 'power',
+                '🛡️ 資安': 'soft',              '💻 軟體服務': 'soft',
+                '⚗️ 半導體特化': 'chem',        '🧫 電子材料': 'chem',
             };
             const themeType = themeTypeMap[s.theme_tag] || '';
             const themeTag = s.theme_tag
