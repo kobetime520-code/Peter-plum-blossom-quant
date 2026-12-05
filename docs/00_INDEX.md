@@ -18,7 +18,7 @@
 | 🏠 Team Life | `C:\AIworkplace\AI Magic\Team Life\` | ChingWen ＋ 教育/財管/家庭/旅遊四顧問 ＋ Life_memory.md |
 | 🏭 Team PID | `C:\AIworkplace\AI Magic\Team PID\` | Jeff（協理）、Oscar、Ann、Sian、Luci、Edda ＋ PID_memory.md |
 | 📈 Team Stock | `docs/05_Team_stock/`（本 repo） | 見下表 |
-| ✨ Magic Lab | `C:\AIworkplace\AI Agent\` | Terry、Miles、Wayne、Wesley（Claude Code skill 形式） |
+| ✨ 先鋒號 Pathfinder | `C:\AIworkplace\AI Agent\` | Terry、Miles、Wayne、Wesley（Claude Code skill 形式） |
 
 > 全員已註冊 Claude Code agent：`C:\AIworkplace\.claude\agents\`（**29 位**，2026-08-01 實地清點）。
 > 總清冊：`AI總管理處\團隊人員清冊與Skill核對表_20260706.md`｜Agent 速查：`AI總管理處\AI員工總清單_25Agent_20260706.md`（檔名停在 25 位，內容待補）
