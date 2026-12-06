@@ -2,550 +2,683 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🌌自動巡航｜彼夫有責模擬選股戰情室</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>彼夫有責戰情室｜Team Stock 模擬選股</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@400;500;700&family=Red+Hat+Display:wght@600;800&display=swap" rel="stylesheet">
+    <script>
+    /* 日航／夜航：?theme=day|night 優先（截圖用），其次 localStorage「kf-theme」（與站台共用），最後跟隨系統（系統未表態＝夜航）。
+       日航沿用舊值 data-theme="light-ocean"（共用件已列為日航別名） */
+    (function(){try{var q=new URLSearchParams(location.search).get('theme');var t=q||localStorage.getItem('kf-theme');
+      if(t==='day')document.documentElement.setAttribute('data-theme','light-ocean');
+      else if(t==='night')document.documentElement.setAttribute('data-theme','night');}catch(e){}})();
+    </script>
     <style>
-        /* =========================================
-           1. 核心主題設定
-           ========================================= */
-        :root {
-            /* V9.2 UI — 深海太空．極光玻璃版（Aurora Glass） */
-            --ocean-bg:
-                radial-gradient(ellipse at 30% 0%, rgba(120, 80, 255, 0.22) 0%, transparent 50%),
-                radial-gradient(ellipse at 80% 100%, rgba(0, 200, 255, 0.16) 0%, transparent 55%),
-                radial-gradient(ellipse at 20% 90%, rgba(255, 200, 100, 0.05) 0%, transparent 50%),
-                linear-gradient(160deg, #071626 0%, #0a1d33 55%, #050f1c 100%);  /* 2026-12-05 品牌規範 v1：底色改夜海 #071626 */
-            --create-glow: rgba(167, 139, 250, 0.18);
-            --panel-bg: rgba(255, 255, 255, 0.05);
-            --panel-border: rgba(180, 140, 255, 0.25);
-            --text-main: #F0EAFF;
-            --text-muted: #B8A9D9;
-            --neon-cyan: #67E8F9;
-            --neon-green: #4ADE80;
-            --neon-red: #F87171;
-            --neon-gold: #FDE047;
-            --title-bg: rgba(30, 20, 60, 0.5);
-            --badge-bg: rgba(167, 139, 250, 0.15);
-            --sim-bg: rgba(20, 10, 40, 0.35);
-            --input-bg: rgba(20, 10, 40, 0.45);
-            --watch-bg: rgba(255, 255, 255, 0.05);
-            --watch-border: rgba(180, 140, 255, 0.18);
-            --card-shadow: rgba(80, 40, 160, 0.25);
-            --log-bg: rgba(167, 139, 250, 0.06);
-            --note-bg: rgba(253, 224, 71, 0.06);
-            --ind-badge-bg: rgba(255, 255, 255, 0.08);
-            /* === V9.1 設計系統 token（間距／圓角，統一治理 inline style）=== */
-            --space-xs: 4px; --space-sm: 8px; --space-md: 12px; --space-lg: 16px; --space-xl: 24px;
-            --radius-sm: 6px; --radius-md: 10px; --radius-lg: 15px; --radius-pill: 20px;
-            --zone-divider: var(--panel-border);
-            /* === 品牌規範 v1.1（Kuroshio Fleet 作品集）=== */
-            --kuroshio: #0b2a4a;   /* 黑潮藍：頁首色帶，兩主題相同 */
-            --plum: #c2306b;       /* 梅紅：作品章；內容區只給 #kpi-buy 與產業長條第一名 */
-            --seal: #d93a1f;       /* 印章紅：只給洋流章與 #data-stale-alert */
-            --up: #F87171;         /* 台股慣例：紅漲 */
-            --down: #4ADE80;       /* 台股慣例：綠跌 */
-            --f-d: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
-            --f-b: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
-            --f-n: "Red Hat Display", "Segoe UI", system-ui, sans-serif;
-        }
+/* =====================================================================
+   Kuroshio Fleet 視覺語言 v2（KF-V2）共用樣式　2026-12-06　Zoey
+   依據：品牌規範 v1.1＋05_kuroshio_v2_proposal.md（JW 12-06 拍板 6 題全照建議）
+   三頁（戰情室／站台／Land）各自「整段複製」進頁內 <style>，因為 artifact 不能連外部 CSS。
+   改這份檔案時，三頁要同步；檔頭版本號一起改。
 
-        /* 粉紅泡泡糖 V9.2 UI — 莓果馬卡龍版（Berry Macaron / Bubblegum Pink） */
-        [data-theme="light-ocean"] {
-            --ocean-bg:
-                radial-gradient(ellipse at 15% 12%, rgba(255, 150, 200, 0.45) 0%, transparent 55%),
-                radial-gradient(ellipse at 82% 8%, rgba(180, 140, 255, 0.30) 0%, transparent 50%),
-                radial-gradient(ellipse at 50% 100%, rgba(255, 200, 160, 0.28) 0%, transparent 55%),
-                linear-gradient(180deg, #FFF0F6 0%, #FFD6E7 48%, #F4A6C8 100%);
-            --create-glow: rgba(212, 83, 126, 0.22);
-            --chip-border: rgba(212, 83, 126, 0.35);
-            --panel-bg: rgba(255, 250, 252, 0.62);
-            --panel-border: rgba(212, 83, 126, 0.28);
-            --text-main: #4B1528;
-            --text-muted: #993556;
-            --neon-cyan: #B83A63;
-            --neon-green: #3B6D11;
-            --neon-red: #C0392B;
-            --neon-gold: #8A5807;
-            --title-bg: rgba(255, 255, 255, 0.60);
-            --badge-bg: rgba(237, 147, 177, 0.22);
-            --sim-bg: rgba(255, 244, 249, 0.60);
-            --input-bg: rgba(255, 255, 255, 0.72);
-            --watch-bg: rgba(114, 36, 62, 0.06);
-            --watch-border: rgba(153, 53, 86, 0.22);
-            --card-shadow: rgba(212, 83, 126, 0.20);
-            --log-bg: rgba(255, 214, 231, 0.40);
-            --note-bg: rgba(255, 226, 170, 0.42);
-            --ind-badge-bg: rgba(237, 147, 177, 0.20);
-            --up: #C0392B;         /* 淺底紅漲（AA 4.8） */
-            --down: #3B6D11;       /* 淺底綠跌（AA 5.5） */
-        }
+   目錄
+   1. 主題切換（夜航預設／日航）
+   2. Token：測深色票、功能色、字型、字級 8 階、間距、圓角、線
+   3. 舊變數對照（戰情室／站台用，見註解，預設不啟用）
+   4. 基礎排版（只作用在 .kf 容器內，不會影響未改版的區塊）
+   5. 頁首色帶＋等深線＋洋流
+   6. 航海日誌頭
+   7. 紋理：經緯格、刻度尺、海圖雙線框
+   8. 內容面、日誌條目、測深讀數列
+   9. 按鈕、分段切換、符號、池章、公告
+   10. 航線（港口進度）
+   11. 頁尾
+   12. 動態守則（prefers-reduced-motion）
+   ===================================================================== */
 
-        body {
-            background: var(--ocean-bg); background-attachment: fixed; color: var(--text-main);
-            font-family: var(--f-b);
-            font-size: 15px; line-height: 1.7; letter-spacing: 0.015em;
-            margin: 0; padding: 20px; min-height: 100vh;
-            -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
-            text-rendering: optimizeLegibility;
-            transition: background 0.6s ease, color 0.6s ease;
-        }
+/* ---------- 1. 主題切換 ----------
+   規則：沒有 data-theme → 跟隨系統（系統未表態時為夜航）；
+         data-theme="night" 強制夜航，data-theme="day" 強制日航。
+   戰情室沿用舊值 data-theme="light-ocean" 代表日航，已列為別名，切換 JS 不用改。 */
+:root{color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme]){color-scheme:light}}
+:root[data-theme="night"]{color-scheme:dark}
+:root[data-theme="day"],:root[data-theme="light-ocean"]{color-scheme:light}
 
-        /* 星空層 — V8.9 宇宙海洋強化（與既有 canvas/SVG 疊加） */
-        body::before {
-            content: '';
-            position: fixed; inset: 0; pointer-events: none; z-index: 0;
-            background-image:
-                radial-gradient(1px 1px at 25px 35px, rgba(255,255,255,0.7), transparent),
-                radial-gradient(1px 1px at 80px 130px, rgba(180,220,255,0.55), transparent),
-                radial-gradient(1.5px 1.5px at 150px 80px, rgba(220,200,255,0.7), transparent),
-                radial-gradient(1px 1px at 210px 220px, rgba(255,255,255,0.5), transparent),
-                radial-gradient(1px 1px at 270px 50px, rgba(180,220,255,0.55), transparent),
-                radial-gradient(2px 2px at 310px 270px, rgba(255,240,200,0.6), transparent);
-            background-repeat: repeat; background-size: 340px 340px;
-            opacity: 0.55;
-            animation: idx-twinkle 10s ease-in-out infinite alternate;
-        }
-        [data-theme="light-ocean"] body::before { opacity: 0; }
-        /* 泡泡糖版：neon-cyan 加深後，以 neon-cyan 為底的徽章改白字以維持 AA 對比 */
-        [data-theme="light-ocean"] .version-badge { color: #fff; }
-        [data-theme="light-ocean"] .pool-nav-btn.active .pool-nav-count { color: #fff; }
-        @keyframes idx-twinkle {
-            0%, 100% { opacity: 0.35; }
-            50% { opacity: 0.7; }
-        }
+/* ---------- 2. Token ---------- */
+:root{
+  /* 測深階梯：數字越大越深（兩主題共用的原色） */
+  --d0:#f6f4ee;   /* 海圖紙：日航頁底 */
+  --d1:#cfe6f5;   /* 浪花／淺灘（規範 foam） */
+  --d2:#8fb3cf;   /* 大陸棚：等深線、次要線 */
+  --d3:#2f6690;   /* 陸坡：日航連結色 */
+  --d4:#0b2a4a;   /* 黑潮藍：頁首色帶（兩主題相同） */
+  --d5:#071626;   /* 夜海：夜航頁底 */
+  --d6:#040d18;   /* 海溝：夜航頁尾 */
 
-        /* 品牌頁首色帶（品牌規範 v1，2026-12-05）：兩主題同為黑潮藍實心；原左上／右上固定按鈕收進右側 */
-        .brand-band { position: relative; z-index: 3; background: var(--kuroshio); color: #fff; margin: -20px -20px 24px; padding: 12px max(20px, env(safe-area-inset-right, 0px)) 12px max(20px, env(safe-area-inset-left, 0px)); }
-        .brand-in { max-width: 1400px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: nowrap; }
-        .brand-l, .brand-r { display: flex; align-items: center; gap: 10px; min-width: 0; }
-        .brand-r { flex-shrink: 0; gap: 8px; }
-        .brand-seal { display: inline-flex; flex: none; border-radius: 11px; }
-        .brand-seal svg { width: 48px; height: 48px; display: block; }
-        .work-mark { flex: none; width: 48px; height: 48px; border-radius: 11px; background: var(--plum); color: #fff; display: inline-flex; align-items: center; justify-content: center; font: 900 24px/1 var(--f-d); }
-        .brand-name { font: 900 20px/1.2 var(--f-d); letter-spacing: .04em; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-        .brand-band :focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-        .theme-toggle-btn, .warroom-tab-btn { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; background: rgba(255,255,255,.08); color: #fff; border: 1px solid rgba(255,255,255,.35); padding: 8px 14px; border-radius: 20px; cursor: pointer; font: 700 14px/1.2 var(--f-b); letter-spacing: .5px; text-decoration: none; transition: 0.3s ease; }
-        .theme-toggle-btn:hover, .warroom-tab-btn:hover { background: rgba(255,255,255,.16); border-color: #fff; }
-        @media (max-width: 600px) {
-            .brand-band { padding-top: 8px; padding-bottom: 8px; }
-            .brand-l, .brand-r { gap: 6px; }
-            .brand-seal svg, .work-mark { width: 28px; height: 28px; }
-            .brand-seal, .work-mark { border-radius: 7px; }
-            .work-mark { font-size: 15px; }
-            .brand-name { font-size: 15px; letter-spacing: 0; }
-            .btn-label { display: none; }
-            .theme-toggle-btn, .warroom-tab-btn { padding: 5px 9px; font-size: 16px; }
-        }
-        .top-nav { max-width: 1200px; margin: 0 auto 30px; display: flex; flex-direction: column; align-items: center; gap: 15px; border-bottom: 1px solid var(--panel-border); padding-bottom: 20px; }
-        .search-box { background: var(--panel-bg); border: 1px solid var(--neon-cyan); border-radius: 30px; padding: 10px 25px; width: 100%; max-width: 400px; box-sizing: border-box; color: var(--text-main); font-size: 16px; outline: none; box-shadow: 0 0 15px var(--card-shadow); text-align: center; transition: 0.3s ease; }
-        .header { text-align: center; width: 100%; }
-        .header h1 { margin: 0; letter-spacing: 2px; text-shadow: 0 0 10px var(--panel-border); font-size: 28px; font-family: var(--f-d); font-weight: 900; }
-        .version-badge { font-size: 14px; background: var(--neon-cyan); color: #000; padding: 3px 8px; border-radius: 6px; font-weight: bold; vertical-align: middle; }
-        .update-time { font-size: 12px; color: var(--neon-cyan); opacity: 0.8; margin-top: 5px; margin-bottom: 15px; }
+  /* 語意色（light-dark：前＝日航、後＝夜航）；括號內為對比（日／夜） */
+  --bg:      light-dark(var(--d0), var(--d5));
+  --surface: light-dark(#ffffff, #0c2136);              /* 內容面 */
+  --surface-2:light-dark(#eef2f5, #0a1c2e);             /* 次要面、表頭 */
+  --ink:     light-dark(#0e1b2a, #e4edf5);              /* 內文 (15.8 / 15.4) */
+  --ink-2:   light-dark(#4f6073, #97abbf);              /* 次要文字 (5.9 / 7.7) */
+  --ink-3:   light-dark(#6a7988, #6c8297);              /* 刻度、圖註，不給內文 (4.1 / 4.6) */
+  --rule:    light-dark(#d6dde4, #1b3651);              /* 1px 分隔線 */
+  --rule-2:  light-dark(#0e1b2a, #8fb3cf);              /* 圖廓、刻度主線 */
+  --grid:    light-dark(rgba(11,42,74,.06), rgba(207,230,245,.045));
+  --link:    light-dark(var(--d3), var(--d1));
 
-        .system-alert { background: var(--note-bg); border: 1px solid var(--neon-gold); border-radius: 8px; padding: 12px 20px; margin: 10px auto 20px; max-width: 800px; color: var(--neon-gold); font-weight: bold; font-size: 15px; letter-spacing: 1px; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 0 10px rgba(255, 215, 0, 0.2); animation: pulse-border 2s infinite; }
-        @keyframes pulse-border { 0% { box-shadow: 0 0 5px rgba(255, 215, 0, 0.2); } 50% { box-shadow: 0 0 15px rgba(255, 215, 0, 0.5); } 100% { box-shadow: 0 0 5px rgba(255, 215, 0, 0.2); } }
+  --current: light-dark(#0b7c70, #52d3c1);              /* 流心：只給洋流線與「運行中」(4.6 / 9.9) */
+  --buoy:    light-dark(#8f5b00, #e0a43a);              /* 浮標琥珀：一般注意 (5.2 / 8.3) */
+  --seal:    #d93a1f;                                   /* 印章紅：洋流章＋全頁唯一最重要警示 */
+  --up:      light-dark(#c0392b, #f87171);              /* 台股紅漲 (4.9 / 6.6) */
+  --down:    light-dark(#3b6d11, #4ade80);              /* 台股綠跌 (5.7 / 10.5) */
 
-        .info-section { width: 100%; max-width: 800px; margin: 10px auto; background: var(--log-bg); border: 1px solid var(--panel-border); border-radius: 8px; font-size: 13px; color: var(--text-muted); transition: 0.3s ease; overflow: hidden; }
-        .info-section summary { font-weight: bold; color: var(--neon-gold); cursor: pointer; padding: 10px 15px; display: flex; align-items: center; justify-content: center; letter-spacing: 1px; list-style: none; outline: none; }
-        .info-section summary::-webkit-details-marker { display: none; }
-        .log-content { padding: 15px; line-height: 1.8; text-align: left; border-top: 1px dashed var(--panel-border); }
-        .log-content b { color: var(--neon-cyan); }
-        .log-content ul { margin: 10px 0; padding-left: 20px; }
-        .log-content li { margin-bottom: 8px; }
+  /* 子品牌色：各頁自己覆寫這兩個值
+     彼夫戰情室 --sub:#c2306b --sub-hi:#e0577f｜站台 --sub:#5a6676 --sub-hi:#9aa6b4｜Land --sub:#17936b --sub-hi:#3fc29a */
+  --sub:#5a6676;
+  --sub-hi:#9aa6b4;
+  --sub-ink: light-dark(var(--sub), var(--sub-hi));     /* 子品牌色做「字」時用這個；做底時用 --sub 配白字 */
 
-        .pool-section { margin-bottom: 30px; max-width: 1400px; margin-left: auto; margin-right: auto; }
-        .pool-section summary { list-style: none; cursor: pointer; outline: none; }
-        .pool-title { font-size: 20px; font-weight: bold; color: var(--neon-cyan); background: var(--title-bg); padding: 12px 20px; border-left: 4px solid var(--neon-cyan); border-radius: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px; }
-        .pool-title::after { content: '▼'; font-size: 14px; transition: 0.3s; flex-shrink: 0; }
-        details[open] .pool-title::after { transform: rotate(180deg); }
-        .pool-desc { font-size: 12px; font-weight: normal; color: var(--text-muted); width: 100%; padding: 4px 0 0 0; border-top: 1px dashed var(--panel-border); margin-top: 4px; letter-spacing: 0.5px; line-height: 1.6; }
+  /* 字型：只用規範三套 */
+  --f-d:"Noto Serif TC","Songti TC","PMingLiU",serif;                       /* 標題 */
+  --f-b:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; /* 內文 */
+  --f-n:"Red Hat Display","Segoe UI",system-ui,sans-serif;                    /* 數字、英文眉標 */
 
-        .grid-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 25px; padding: 20px 0; }
-        
-        .industry-details { margin-top: 15px; border-bottom: 1px dashed var(--panel-border); padding-bottom: 10px; transition: 0.3s; }
-        .industry-details summary { list-style: none; cursor: pointer; outline: none; display: flex; justify-content: space-between; align-items: center; }
-        .industry-section-title { color: var(--neon-gold); font-size: 17px; font-weight: bold; letter-spacing: 1px; padding: 10px 5px; margin: 0; }
-        .ind-arrow { font-size: 12px; opacity: 0.6; transition: transform 0.3s; color: var(--neon-cyan); }
-        .industry-details[open] .ind-arrow { transform: rotate(180deg); }
+  /* 字級 8 階（不要再出現階梯外的字級） */
+  --fs-1:12px;                        /* 眉標、刻度、圖註 */
+  --fs-2:13px;                        /* 日誌數字、標籤 */
+  --fs-3:15px;                        /* 資料密集區內文（戰情室） */
+  --fs-4:16px;                        /* 一般內文 */
+  --fs-5:19px;                        /* h3、條目名 */
+  --fs-6:clamp(22px,2.6vw,28px);      /* h2 區塊標 */
+  --fs-7:clamp(28px,4.4vw,44px);      /* h1 頁名 */
+  --fs-8:clamp(40px,6vw,64px);        /* 展示數字（hero 主角數字） */
 
-        .card { background: var(--panel-bg); backdrop-filter: blur(10px); border-radius: 15px; padding: 22px; border: 1px solid var(--panel-border); border-top: 4px solid var(--text-muted); box-shadow: 0 10px 30px var(--card-shadow); transition: 0.4s ease; position: relative; }
-        .card.is-buy { border-top-color: var(--neon-green); }
-        .stock-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
-        .stock-id { font-size: 26px; font-weight: 800; color: var(--neon-cyan); font-family: var(--f-n); font-variant-numeric: tabular-nums; }
-        .industry-badge { background: var(--ind-badge-bg); color: var(--text-main); font-size: 11px; padding: 2px 6px; border-radius: 4px; }
-        
-        .data-row { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 8px; color: var(--text-muted); }
-        .data-row b { color: var(--text-main); font-size: 16px; }
-        .highlight { color: var(--neon-cyan) !important; font-size: 20px !important; }
+  /* 間距 7 階 */
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:24px; --s-6:32px; --s-7:48px;
 
-        .action-box { margin-top: 15px; padding: 10px; text-align: center; font-weight: bold; border-radius: 6px; font-size: 15px; }
-        .action-box.buy { background: rgba(0,255,0,0.1); color: var(--neon-green); border: 1px solid var(--neon-green); }
-        .action-box.watch { background: var(--watch-bg); color: var(--text-muted); border: 1px solid var(--watch-border); }
+  /* 圓角：資料面只用 0／2／4；印章類維持 11px（規範） */
+  --r-0:0; --r-1:2px; --r-2:4px; --r-chop:3px; --r-seal:11px;
 
-        .sim-panel { margin-top: 15px; padding: 12px; background: var(--sim-bg); border-radius: 8px; border-top: 1px dashed var(--panel-border); }
-        .sim-input-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-        .sim-input { width: 100%; background: var(--input-bg); border: 1px solid var(--panel-border); border-radius: 4px; color: var(--neon-cyan); padding: 5px; font-size: 13px; outline: none; }
-        .sim-result { font-size: 12px; border-top: 1px dashed var(--panel-border); padding-top: 10px; }
-        .result-row { display: flex; justify-content: space-between; margin-bottom: 5px; }
+  /* 線 */
+  --hair:1px; --line-strong:1.5px;
 
-        .footer-copyright { text-align: center; padding: 40px 20px; color: var(--text-muted); font-size: 12px; letter-spacing: .05em; }
-        .footer-copyright a { color: var(--neon-cyan); }
+  --maxw:1240px;
+}
 
-        /* =========================================
-           Dashboard 2.0 (V7.6)
-           ========================================= */
-        .dashboard-section { max-width: 1400px; margin: 0 auto 30px; }
-        .dash-grid-2 { display: grid; grid-template-columns: 260px 1fr; gap: 16px; margin-bottom: 16px; }
-        .dash-grid-1 { display: grid; grid-template-columns: 1fr; gap: 16px; }
-        .dash-card { background: var(--panel-bg); border: 1px solid var(--panel-border); border-radius: 12px; padding: 18px; backdrop-filter: blur(10px); box-shadow: 0 4px 20px var(--card-shadow); }
-        .dash-title { color: var(--neon-gold); font-size: 12px; font-weight: bold; letter-spacing: 1px; margin-bottom: 14px; }
-        .bull-bear-wrap { display: flex; align-items: center; justify-content: center; gap: 18px; }
-        .bull-bear-legend { display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--text-muted); }
-        .bull-bear-legend span { display: flex; align-items: center; gap: 6px; }
-        .legend-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
-        .pool-health-wrap { display: grid; gap: 8px; }
-        .pool-health-row { display: flex; align-items: center; gap: 10px; }
-        .pool-health-name { font-size: 12px; color: var(--text-muted); width: 130px; flex-shrink: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .pool-health-track { flex: 1; height: 12px; background: rgba(255,255,255,0.07); border-radius: 6px; overflow: hidden; }
-        .pool-health-fill { height: 100%; border-radius: 6px; transition: width 0.8s ease; }
-        .pool-health-pct { font-size: 12px; color: var(--text-main); width: 38px; text-align: right; flex-shrink: 0; }
-        @media (max-width: 768px) {
-            .dash-grid-2 { grid-template-columns: 1fr; }
-            .pool-health-name { width: 90px; font-size: 11px; }
-        }
+/* ---------- 3. 舊變數對照（貼在各頁自己的 :root 之後，取代舊值；不要兩套並存） ----------
+   戰情室 index.html（V9.2 極光／泡泡糖變數）：
+     --ocean-bg: var(--bg);           --panel-bg: var(--surface);      --panel-border: var(--rule);
+     --text-main: var(--ink);         --text-muted: var(--ink-2);      --title-bg: var(--surface-2);
+     --neon-cyan: var(--link);        --neon-gold: var(--buoy);        --neon-green: var(--down);
+     --neon-red: var(--up);           --badge-bg: var(--surface-2);    --sim-bg: var(--surface-2);
+     --input-bg: var(--surface);      --watch-bg: transparent;         --watch-border: var(--rule);
+     --card-shadow: transparent;      --log-bg: var(--surface);        --note-bg: var(--surface);
+     --ind-badge-bg: var(--surface-2);--create-glow: transparent;      --kuroshio: var(--d4);
+     --plum → 改用 --sub（並設 --sub:#c2306b; --sub-hi:#e0577f）
+   grace.html：
+     --bg0/--bg1/--bg2: var(--bg);    --panel/--panel2: var(--surface);--glass-hi: transparent;
+     --border: var(--rule);           --border-hi: var(--rule-2);      --cyan/--sky: var(--link);
+     --violet: var(--ink-2);          --gold/--flat: var(--buoy);      --red: var(--up);
+     --green/--warm: var(--down);     --muted/--cool: var(--ink-2);    --text: var(--ink);
+   站台 test.engine index.html：
+     --bg: 同名沿用；--card: var(--surface); --panel2: var(--surface-2); --border: var(--rule);
+     --hi: var(--ink); --text: var(--ink); --muted: var(--ink-2); --warn: var(--buoy); --sub: 同名沿用
+   ------------------------------------------------------------------------------------------ */
 
-        /* =========================================
-           維運狀態列 (V7.9)
-           ========================================= */
-        .moly-status-bar { max-width: 1400px; margin: 0 auto 20px; background: var(--panel-bg); border: 1px solid var(--panel-border); border-radius: 12px; padding: 14px 20px; backdrop-filter: blur(10px); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
-        .moly-bar-title { color: var(--neon-gold); font-size: 12px; font-weight: bold; letter-spacing: 1px; flex-shrink: 0; }
-        .moly-stat { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-muted); }
-        .moly-stat b { color: var(--text-main); }
-        .moly-status-badge { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; }
-        .moly-status-badge.success { background: rgba(0,230,118,0.12); color: #00E676; border: 1px solid #00E676; }
-        .moly-status-badge.holiday { background: rgba(255,215,0,0.12); color: #FFD700; border: 1px solid #FFD700; }
-        .moly-status-badge.error { background: rgba(255,82,82,0.12); color: #FF5252; border: 1px solid #FF5252; }
-        .moly-divider { width: 1px; height: 20px; background: var(--panel-border); flex-shrink: 0; }
-        @media (max-width: 600px) { .moly-divider { display: none; } .moly-status-bar { gap: 10px 16px; } }
+/* ---------- 4. 基礎排版（加在 <body class="kf"> 或要改版的區塊上） ---------- */
+.kf{background:var(--bg);color:var(--ink);font:400 var(--fs-4)/1.7 var(--f-b);
+  -webkit-font-smoothing:antialiased;font-kerning:normal}
+.kf a{color:var(--link);text-underline-offset:3px;text-decoration-thickness:1px}
+.kf :focus-visible{outline:2px solid var(--rule-2);outline-offset:3px}
+.kf-in{max-width:var(--maxw);margin:0 auto;padding-inline:max(20px,env(safe-area-inset-left,0px))}
+.kf-h1{font:900 var(--fs-7)/1.15 var(--f-d);letter-spacing:.02em;margin:0;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere} /* keep-all：中文只在空白或標點處換行，避免「語／言」被拆；太長仍會強制換行 */
+.kf-h2{font:900 var(--fs-6)/1.25 var(--f-d);letter-spacing:.02em;margin:0;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
+.kf-h3{font:700 var(--fs-5)/1.35 var(--f-d);margin:0}
+.kf-eyebrow{font:600 var(--fs-1)/1.3 var(--f-n);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2)}
+.kf-eyebrow-zh{font:500 var(--fs-1)/1.3 var(--f-b);letter-spacing:.24em;color:var(--ink-2)}
+.kf-log{font:600 var(--fs-2)/1.45 var(--f-n);font-variant-numeric:tabular-nums;letter-spacing:.02em;color:var(--ink-2)}
+.kf-num{font-family:var(--f-n);font-weight:800;font-variant-numeric:tabular-nums}
+.kf-num--hero{font:800 var(--fs-8)/1 var(--f-n);font-variant-numeric:tabular-nums;color:var(--sub-ink)}
+.kf-up{color:var(--up)} .kf-down{color:var(--down)}
+.kf-muted{color:var(--ink-2)}
+.kf-prose{max-width:70ch}
 
-        /* =========================================
-           魚池快速導航列 (V8.1)
-           ========================================= */
-        .pool-quick-nav {
-            position: sticky; top: 0; z-index: 200;
-            background: var(--panel-bg); backdrop-filter: blur(14px);
-            border-bottom: 1px solid var(--panel-border);
-            padding: 10px 16px; display: flex; gap: 8px;
-            overflow-x: auto; align-items: center;
-            box-shadow: 0 2px 12px var(--card-shadow);
-            scrollbar-width: none;
-        }
-        .pool-quick-nav::-webkit-scrollbar { display: none; }
-        .pool-nav-label { font-size: 11px; color: var(--text-muted); font-weight: bold; letter-spacing: 1px; white-space: nowrap; flex-shrink: 0; padding-right: 8px; border-right: 1px solid var(--panel-border); margin-right: 4px; }
-        .pool-nav-btn {
-            display: flex; align-items: center; gap: 5px; white-space: nowrap; flex-shrink: 0;
-            background: transparent; border: 1px solid var(--panel-border);
-            color: var(--text-muted); padding: 5px 12px; border-radius: 20px;
-            cursor: pointer; font-size: 13px; font-weight: bold;
-            transition: all 0.25s ease; font-family: inherit;
-        }
-        .pool-nav-btn:hover { background: var(--badge-bg); color: var(--neon-cyan); border-color: var(--neon-cyan); }
-        .pool-nav-btn.active { background: var(--badge-bg); color: var(--neon-cyan); border-color: var(--neon-cyan); box-shadow: 0 0 8px rgba(100,255,218,0.15); }
-        .pool-nav-count { font-size: 11px; background: var(--neon-cyan); color: #fff; border-radius: 10px; padding: 1px 6px; font-weight: bold; opacity: 0.85; }
-        .pool-nav-btn.active .pool-nav-count { opacity: 1; color: #000; }
-        /* V9.1 P1：分頁入口精簡按鈕列 */
-        .subpage-nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin: 14px 0 6px; }
-        .subpage-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 20px; text-decoration: none; font-size: 13px; font-weight: bold; letter-spacing: 1px; color: var(--sp-color, #64FFDA); background: rgba(13, 33, 55, 0.55); border: 1px solid var(--sp-color, #64FFDA); opacity: 0.88; transition: 0.25s; }
-        .subpage-btn:hover { opacity: 1; box-shadow: 0 0 14px var(--sp-color, #64FFDA); transform: translateY(-1px); }
-        /* V9.1 P4：行動版分頁入口摺疊為 icon 列（title 屬性保留完整名稱） */
-        @media (max-width: 768px) {
-            .sp-label { display: none; }
-            .subpage-btn { padding: 8px 14px; font-size: 16px; border-radius: 50%; }
-        }
-        /* V9.1 P3：緊湊列表模式（一行一股，點列展開完整戰情卡） */
-        .grid-container.compact-mode { display: flex; flex-direction: column; gap: 6px; }
-        .compact-row { border: 1px solid var(--panel-border); border-radius: 8px; background: rgba(13, 33, 55, 0.4); overflow: hidden; }
-        .compact-row.is-buy { border-left: 3px solid var(--neon-green); }
-        .compact-row > .compact-summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 56px 1fr 76px 46px 86px 84px; align-items: center; gap: 8px; padding: 8px 12px; font-size: 13px; }
-        .compact-summary::-webkit-details-marker { display: none; }
-        .compact-summary:hover { background: rgba(100, 255, 218, 0.05); }
-        .cr-id { color: var(--neon-cyan); font-weight: 800; font-family: var(--f-n); font-variant-numeric: tabular-nums; }
-        .cr-name { color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .cr-close { text-align: right; font-weight: bold; color: var(--text-main); }
-        .cr-score { text-align: right; font-weight: bold; }
-        .cr-chip { text-align: center; font-size: 12px; }
-        .cr-action { text-align: center; font-size: 12px; font-weight: bold; border-radius: 6px; padding: 3px 0; }
-        .cr-action.buy { color: var(--neon-green); background: rgba(46, 204, 113, 0.12); }
-        .cr-action.watch { color: var(--text-muted); background: rgba(139, 148, 158, 0.1); }
-        .compact-card-wrap { padding: 10px 12px 14px; border-top: 1px dashed var(--panel-border); }
-        .compact-card-wrap .card { max-width: 560px; margin: 0 auto; }
-        @media (max-width: 600px) { .compact-row > .compact-summary { grid-template-columns: 50px 1fr 64px 40px 70px; } .cr-chip { display: none; } }
+/* ---------- 5. 頁首色帶（兩主題同為黑潮藍）＋等深線＋洋流 ----------
+   結構：
+   <header class="kf-band"><svg class="kf-current">…current.svg 內容…</svg>
+     <div class="kf-band-in"><a class="kf-brand" href="作品集"><svg class="kf-seal"><use href="#seal"/></svg>
+       <span class="kf-mark">彼</span><span class="kf-band-name">彼夫有責戰情室</span></a>
+       <div class="kf-band-r">…主角數字或按鈕…</div></div></header> */
+.kf-band{position:relative;overflow:hidden;background-color:var(--d4);color:#fff;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 480 160%22 preserveAspectRatio=%22xMaxYMid slice%22%3E %3Cdefs%3E %3Cpath id=%22h%22 vector-effect=%22non-scaling-stroke%22 d=%22M-60 -18C-40 -44 6 -50 42 -38C78 -26 96 -2 84 20C72 42 30 52 -8 46C-46 40 -80 8 -60 -18Z%22/%3E %3Cpath id=%22s%22 vector-effect=%22non-scaling-stroke%22 d=%22M-30 -10C-18 -26 14 -28 30 -14C44 -2 36 18 12 22C-12 26 -42 6 -30 -10Z%22/%3E %3C/defs%3E %3Cg fill=%22none%22 stroke=%22%23cfe6f5%22 stroke-opacity=%22.12%22 stroke-width=%221%22 vector-effect=%22non-scaling-stroke%22%3E %3Cg transform=%22translate(380 74)%22%3E %3Cuse href=%22%23h%22 transform=%22scale(1.9 1.7)%22/%3E %3Cuse href=%22%23h%22 transform=%22scale(1.5 1.36) rotate(-4)%22/%3E %3Cuse href=%22%23h%22 transform=%22scale(1.12 1.02) rotate(-8)%22/%3E %3Cuse href=%22%23h%22 transform=%22scale(.74 .68) rotate(-13)%22/%3E %3Cuse href=%22%23h%22 transform=%22scale(.38 .36) rotate(-18)%22/%3E %3C/g%3E %3Cg transform=%22translate(96 118)%22%3E %3Cuse href=%22%23s%22 transform=%22scale(2.2 1.8)%22/%3E %3Cuse href=%22%23s%22 transform=%22scale(1.45 1.2) rotate(6)%22/%3E %3Cuse href=%22%23s%22 transform=%22scale(.7 .6) rotate(12)%22/%3E %3C/g%3E %3C/g%3E %3C/svg%3E");background-repeat:no-repeat;background-position:right center;background-size:auto 100%}
+.kf-band .kf-current{position:absolute;inset:auto 0 0 0;width:100%;height:70%;pointer-events:none}
+.kf-band-in{position:relative;max-width:var(--maxw);margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);
+  padding:14px max(20px,env(safe-area-inset-right,0px)) 14px max(20px,env(safe-area-inset-left,0px))}
+.kf-brand,.kf .kf-brand{display:flex;align-items:center;gap:10px;min-width:0;color:#fff;text-decoration:none}
+.kf-seal{width:44px;height:44px;flex:none;display:block}
+.kf-mark{flex:none;width:44px;height:44px;border-radius:var(--r-seal);background:var(--sub);color:#fff;display:inline-flex;align-items:center;justify-content:center;font:900 22px/1 var(--f-d)}
+.kf-band-name{font:900 20px/1.2 var(--f-d);letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.kf-band-sub{display:block;font:500 var(--fs-1)/1 var(--f-b);color:var(--d1);letter-spacing:.04em;margin-top:5px}
+.kf-band-r{flex:none;display:flex;align-items:center;gap:var(--s-2)}
+.kf-band-fig{text-align:right}
+.kf-band-fig b{display:block;font:800 30px/1 var(--f-n);font-variant-numeric:tabular-nums}
+.kf-band-fig span{font:500 var(--fs-1)/1 var(--f-b);color:var(--d1)}
+.kf-band-note{position:absolute;right:max(20px,env(safe-area-inset-right,0px));bottom:6px;display:flex;align-items:center;gap:4px;
+  font:600 11px/1 var(--f-n);letter-spacing:.08em;color:rgba(207,230,245,.7);pointer-events:none}
+.kf-band-note .kf-icon{width:14px;height:14px;transform:rotate(-20deg)}
+.kf-band .kf-btn{color:#fff;border-color:rgba(255,255,255,.45)}
+.kf-band .kf-btn:hover{background:rgba(255,255,255,.1);border-color:#fff}
+.kf-band :focus-visible{outline-color:#fff}
+@media (max-width:600px){
+  .kf-seal,.kf-mark{width:30px;height:30px}
+  .kf-mark{font-size:16px;border-radius:7px}
+  .kf-band-name{font-size:16px;letter-spacing:0}
+  .kf-band-sub,.kf-band-note{display:none}
+  .kf-band-fig b{font-size:22px}
+  .kf-btn .kf-btn-label{display:none}
+}
 
-        /* 回頂端懸浮按鈕 (V8.1) */
-        .back-to-top-btn {
-            position: fixed; bottom: 28px; right: 24px; z-index: 500;
-            width: 44px; height: 44px; border-radius: 50%;
-            background: var(--panel-bg); border: 1px solid var(--neon-cyan);
-            color: var(--neon-cyan); font-size: 20px; cursor: pointer;
-            backdrop-filter: blur(8px); box-shadow: 0 4px 16px var(--card-shadow);
-            display: none; align-items: center; justify-content: center;
-            transition: all 0.3s ease;
-        }
-        .back-to-top-btn:hover { background: var(--badge-bg); transform: translateY(-2px); }
+/* ---------- 6. 航海日誌頭（頁首色帶正下方；取代置中大標＋徽章＋公告） ----------
+   <section class="kf-loghead"><div class="kf-in">
+     <p class="kf-eyebrow">Team Stock · 航次 V9.7</p><h1 class="kf-h1">彼夫有責戰情室</h1>
+     <p class="kf-logline"><span>2026-12-06</span><span>06:00 更新</span><span class="kf-live">資料新鮮</span></p>
+   </div></section> */
+.kf-loghead{padding:var(--s-6) 0 var(--s-5);border-bottom:1px solid var(--rule)}
+.kf-loghead .kf-h1{margin:var(--s-2) 0 var(--s-3)}
+.kf-logline{display:flex;flex-wrap:wrap;gap:var(--s-1) 0;margin:0;font:600 var(--fs-2)/1.45 var(--f-n);font-variant-numeric:tabular-nums;color:var(--ink-2)}
+.kf-logline>*+*::before{content:"·";margin:0 .7em;color:var(--ink-3)}
+.kf-live{color:var(--current);white-space:nowrap}
+.kf-live::after{content:"";display:inline-block;width:6px;height:6px;margin-left:6px;vertical-align:2px;border-radius:50%;background:currentColor}
 
-        /* 頁尾版本歷程 (V8.1) */
-        .footer-log-section { max-width: 900px; margin: 0 auto 10px; padding: 0 20px; }
-        .footer-log-toggle { background: transparent; border: 1px dashed var(--panel-border); border-radius: 8px; color: var(--text-muted); font-size: 12px; cursor: pointer; padding: 8px 18px; width: 100%; text-align: center; font-family: inherit; transition: 0.3s; letter-spacing: 0.5px; }
-        .footer-log-toggle:hover { color: var(--neon-gold); border-color: var(--neon-gold); }
-        .footer-log-content { display: none; margin-top: 8px; }
-        .footer-log-content.open { display: block; }
+/* ---------- 7. 紋理 ---------- */
+/* 經緯格：淡方格，鋪在 body 或大區塊 */
+.kf-grid{background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:96px 96px;background-position:-1px -1px}
+/* 刻度尺：區塊標題上方；長刻度每 48px、短刻度每 8px */
+.kf-scale{height:8px;border-bottom:1px solid var(--rule-2);background:
+  repeating-linear-gradient(90deg,var(--rule-2) 0 1px,transparent 1px 48px) left bottom/100% 8px no-repeat,
+  repeating-linear-gradient(90deg,var(--ink-3) 0 1px,transparent 1px 8px) left bottom/100% 4px no-repeat}
+/* 區塊標：刻度尺＋眉標＋h2 一組 */
+.kf-sec-h{margin:var(--s-7) 0 var(--s-5)}
+.kf-sec-h .kf-scale{margin-bottom:var(--s-3)}
+.kf-sec-h .kf-h2{margin-top:var(--s-1)}
+/* 海圖雙線框：一頁只給最重要的一框 */
+.kf-neat{border:1px solid var(--rule-2);outline:1px solid var(--rule);outline-offset:3px;border-radius:0}
+/* 圖框四角座標註記（可選）：<div class="kf-neat kf-coords" data-tl="N25°" data-br="E122°"> */
+.kf-coords{position:relative}
+.kf-coords::before,.kf-coords::after{position:absolute;font:600 10px/1 var(--f-n);letter-spacing:.06em;color:var(--ink-3);background:var(--bg);padding:0 4px}
+.kf-coords::before{content:attr(data-tl);top:-9px;left:12px}
+.kf-coords::after{content:attr(data-br);bottom:-9px;right:12px}
 
-        /* =========================================
-           2-A Canvas 粒子 + Neural SVG 背景 (V8.6)
-           ========================================= */
-        #v86-canvas-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
-        #v86-neural-svg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; opacity: 0.13; }
-        .pool-section, .dashboard-section, .top-nav, .moly-status-bar, #search-result-container { position: relative; z-index: 1; }
-        /* V9.1 P4：導航列自 V8.6 圖層規則抽離，恢復 sticky 吸頂（z-index 高於粒子背景與各區塊） */
-        .pool-quick-nav { position: sticky; top: 0; z-index: 200; }
-        .back-to-top-btn { z-index: 500; }
+/* ---------- 8. 內容面、日誌條目、測深讀數 ---------- */
+/* 內容面：取代毛玻璃卡；沒有陰影 */
+.kf-panel{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-1);padding:var(--s-4) var(--s-5)}
+.kf-panel--sig{border-top:3px solid var(--sub)}         /* 買入／主角訊號卡：頂線子品牌色 */
+/* 日誌條目：取代卡片牆，用上緣墨線分組 */
+.kf-entry{border-top:1px solid var(--rule-2);padding:var(--s-3) 0 var(--s-4)}
+.kf-entry-h{display:flex;align-items:baseline;gap:var(--s-3);flex-wrap:wrap}
+.kf-entry-h time,.kf-entry-h .kf-log{margin-left:auto}
+.kf-entry p{margin:var(--s-1) 0 0;color:var(--ink-2)}
+/* 資料列：左標右值，值用等寬數字 */
+.kf-row{display:flex;justify-content:space-between;gap:var(--s-3);padding:5px 0;border-bottom:1px solid var(--rule);font-size:var(--fs-3)}
+.kf-row:last-child{border-bottom:0}
+.kf-row span{color:var(--ink-2)}
+.kf-row b{font:700 var(--fs-3)/1.4 var(--f-n);font-variant-numeric:tabular-nums}
+/* 測深讀數列：取代 KPI 浮卡；四格並排，格間直線分隔 */
+.kf-readings{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border-bottom:1px solid var(--rule)}
+.kf-reading{padding:var(--s-3) var(--s-4) var(--s-4);border-left:1px solid var(--rule)}
+.kf-reading:first-child{border-left:0;padding-left:0}
+.kf-reading .kf-eyebrow-zh{display:flex;align-items:center;gap:6px}
+.kf-reading b{display:block;font:800 clamp(28px,3.4vw,40px)/1.05 var(--f-n);font-variant-numeric:tabular-nums;margin-top:var(--s-2)}
+.kf-reading small{font-size:var(--fs-2);color:var(--ink-2)}
+.kf-reading--sig b{color:var(--sub-ink)}
+@media (max-width:600px){.kf-readings{grid-template-columns:1fr 1fr}.kf-reading:nth-child(odd){border-left:0;padding-left:0}.kf-reading:nth-child(n+3){border-top:1px solid var(--rule)}}
 
-        /* =========================================
-           2-B 打字機標語 (V8.6)
-           ========================================= */
-        .v86-typewriter-wrap {
-            text-align: center; padding: 6px 0 2px;
-            font-size: 13px; color: var(--neon-cyan);
-            letter-spacing: 0.08em; min-height: 22px;
-        }
-        .v86-tw-cursor::after {
-            content: '|'; animation: tw-blink 0.7s infinite;
-            color: var(--neon-gold); font-weight: bold;
-        }
-        @keyframes tw-blink { 0%,100%{opacity:1} 50%{opacity:0} }
+/* ---------- 9. 按鈕、分段切換、符號、池章、公告 ---------- */
+.kf-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;
+  font:500 14px/1 var(--f-b);color:var(--ink);background:transparent;border:1px solid var(--rule-2);border-radius:var(--r-1);cursor:pointer;text-decoration:none;white-space:nowrap}
+.kf-btn:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.kf-btn[aria-pressed="true"],.kf-btn.is-on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* 主要動作（例：買入加碼）：子品牌色實底白字；全頁同時只出現在「訊號」上 */
+.kf-btn--sig{background:var(--sub);border-color:var(--sub);color:#fff;font-weight:700}
+.kf-btn--sig:hover{background:color-mix(in srgb,var(--sub) 86%,#000)}
+/* 次要狀態（例：靜候觀察）：空心、淡字 */
+.kf-btn--quiet{border-color:var(--rule);color:var(--ink-2)}
+/* 分段切換：取代一排膠囊 */
+.kf-seg{display:inline-flex;border:1px solid var(--rule-2);border-radius:var(--r-1);overflow:hidden;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.kf-seg>*{border:0;border-left:1px solid var(--rule);border-radius:0;min-height:38px;padding:0 14px;background:transparent;color:var(--ink-2);font:500 14px/1 var(--f-b);cursor:pointer;white-space:nowrap}
+.kf-seg>*:first-child{border-left:0}
+.kf-seg>*:hover{color:var(--ink)}
+.kf-seg>[aria-pressed="true"],.kf-seg>.is-on{background:var(--ink);color:var(--bg)}
+/* 符號：<svg class="kf-icon"><use href="#kf-buoy"/></svg> */
+.kf-icon{width:20px;height:20px;flex:none;display:inline-block;vertical-align:-4px;color:inherit}
+.kf-icon--s{width:16px;height:16px;vertical-align:-3px}
+/* 池章：<span class="kf-chop">虎</span>；導覽選中加 .is-on 變實底 */
+.kf-chop{display:inline-flex;align-items:center;justify-content:center;flex:none;width:22px;height:22px;
+  border:var(--line-strong) solid currentColor;border-radius:var(--r-chop);font:900 13px/1 var(--f-d);color:var(--ink)}
+.kf-chop.is-on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.kf-chop--sig{color:var(--sub-ink)}
+.kf-chop--lg{width:30px;height:30px;font-size:17px}
+/* 公告：燈塔符號＋一行；--alert 為印章紅（全頁只准一個） */
+.kf-notice{display:flex;align-items:flex-start;gap:var(--s-2);padding:var(--s-2) 0;border-top:1px solid var(--buoy);border-bottom:1px solid var(--rule);color:var(--ink);font-size:var(--fs-3)}
+.kf-notice .kf-icon{color:var(--buoy);margin-top:3px}
+.kf-notice b{color:var(--buoy);font-weight:700;margin-right:6px}
+.kf-notice--alert{border-top-color:var(--seal)}
+.kf-notice--alert .kf-icon,.kf-notice--alert b{color:var(--seal)}
+/* 標籤：方角細框（取代膠囊 badge） */
+.kf-tag{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border:1px solid var(--rule);border-radius:var(--r-1);font:500 var(--fs-1)/1.4 var(--f-b);color:var(--ink-2);white-space:nowrap}
 
-        /* =========================================
-           2-C 卡片甜蜜點區塊 + 評分條 (V8.6)
-           ========================================= */
-        .sweet-zone {
-            margin: 12px 0 8px;
-            background: rgba(255,215,0,0.06);
-            border: 1px dashed rgba(255,215,0,0.30);
-            border-radius: 10px; padding: 10px 14px;
-        }
-        .sweet-zone-title {
-            font-size: 11px; color: var(--neon-gold);
-            font-weight: bold; letter-spacing: 0.1em;
-            margin-bottom: 7px;
-        }
-        .sweet-zone-range {
-            font-size: 17px; font-weight: bold;
-            color: var(--neon-gold); letter-spacing: 0.04em;
-        }
-        .sweet-price-row {
-            display: flex; justify-content: space-between;
-            font-size: 12px; margin-top: 8px; gap: 4px;
-        }
-        .sweet-price-item { display: flex; flex-direction: column; align-items: center; gap: 2px; flex: 1; }
-        .sweet-price-label { font-size: 10px; color: var(--text-muted); }
-        .sweet-price-val { font-size: 13px; font-weight: bold; }
+/* 海圖地名牌（Land 街區標籤、地圖上的註記）：方角、細墨線、襯線名、方形街區章；不用膠囊與陰影
+   <span class="kf-place"><i style="--c:#c2306b">03</i>Team Stock<em>11</em></span>　地理註記：<span class="kf-place kf-place--geo">雪山 <em>3886</em></span> */
+.kf-place{display:inline-flex;align-items:center;gap:6px;padding:3px 8px 3px 3px;background:rgba(255,255,255,.9);color:#0e1b2a;
+  border:1px solid #0e1b2a;border-radius:var(--r-1);font:700 14px/1 var(--f-d);white-space:nowrap}
+.kf-place i{font:600 11px/1 var(--f-n);font-style:normal;color:#fff;background:var(--c,#0b2a4a);width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--r-1)}
+.kf-place em{font:600 12px/1 var(--f-n);font-style:normal;color:#4f6073;font-variant-numeric:tabular-nums}
+.kf-place--geo{padding:2px 6px;border-color:transparent;background:rgba(255,255,255,.72);font-size:12px;color:#33414f}
 
-        /* 強勢評分進度條 */
-        .score-bar-wrap { margin: 4px 0; }
-        .score-bar-track { height: 6px; border-radius: 3px; background: rgba(255,255,255,0.08); overflow: hidden; margin-top: 4px; }
-        .score-bar-fill { height: 100%; border-radius: 3px; transition: width 0.8s ease; }
+/* ---------- 10. 航線（港口進度；站台 Phase、grace 題材鏈可用） ----------
+   <ol class="kf-route"><li class="is-past">…</li><li class="is-now">…</li><li>…</li></ol> */
+.kf-route{list-style:none;margin:0;padding:var(--s-6) var(--s-4) var(--s-4);display:grid;grid-auto-flow:column;grid-auto-columns:1fr;position:relative;counter-reset:port}
+.kf-route::before{content:"";position:absolute;left:var(--s-4);right:var(--s-4);top:calc(var(--s-6) + 9px);border-top:1.5px dashed var(--ink-3)}
+.kf-route li{position:relative;padding-top:30px;padding-right:var(--s-2);counter-increment:port}
+.kf-route li::before{content:"";position:absolute;top:2px;left:0;width:14px;height:14px;border-radius:50%;border:1.5px solid var(--ink-2);background:var(--bg)}
+.kf-route li.is-past::before{background:var(--ink-2)}
+.kf-route li.is-now::before{width:18px;height:18px;top:0;left:-2px;background:var(--sub);border-color:var(--sub);box-shadow:0 0 0 4px var(--bg),0 0 0 5px var(--sub)}
+.kf-route .kf-log{display:block}
+.kf-route b{display:block;font:700 var(--fs-3)/1.35 var(--f-d)}
+.kf-route li.is-now b{color:var(--sub-ink)}
+@media (max-width:640px){
+  .kf-route{grid-auto-flow:row;padding:var(--s-3) 0 var(--s-3) var(--s-6)}
+  .kf-route::before{left:calc(var(--s-6) - 17px);right:auto;top:var(--s-3);bottom:var(--s-3);border-top:0;border-left:1.5px dashed var(--ink-3)}
+  .kf-route li{padding:0 0 var(--s-4)}
+  .kf-route li::before{left:-23px;top:3px}
+  .kf-route li.is-now::before{left:-25px;top:1px}
+}
 
-        /* inst_grade 徽章 */
-        .grade-badge { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 11px; font-weight: bold; }
-        .grade-S { background: rgba(255,215,0,0.18); color: #FFD700; border: 1px solid rgba(255,215,0,0.5); }
-        .grade-A { background: rgba(100,255,218,0.12); color: #64FFDA; border: 1px solid rgba(100,255,218,0.4); }
-        .grade-B { background: rgba(0,230,118,0.12); color: #00E676; border: 1px solid rgba(0,230,118,0.4); }
-        .grade-C { background: rgba(136,146,176,0.12); color: #8892B0; border: 1px solid rgba(136,146,176,0.3); }
-        .grade-X { background: rgba(255,82,82,0.10); color: #FF5252; border: 1px solid rgba(255,82,82,0.3); }
+/* ---------- 11. 頁尾（規範 v1.1：一行，作品名・負責人・更新節奏・回作品集） ---------- */
+.kf-foot{background:var(--d4);color:var(--d1);font-size:var(--fs-2);padding:18px 0 calc(18px + env(safe-area-inset-bottom,0px))}
+:root[data-theme="night"] .kf-foot{background:var(--d6)}
+@media (prefers-color-scheme:dark){:root:not([data-theme]) .kf-foot{background:var(--d6)}}
+.kf-foot .kf-in{display:flex;flex-wrap:wrap;align-items:center;gap:6px 0}
+.kf-foot .kf-in>*+*::before{content:"·";margin:0 .7em;opacity:.6}
+.kf-foot svg{width:22px;height:22px;vertical-align:-6px;margin-right:8px}
+.kf-foot a,.kf .kf-foot a{color:#fff}
 
-        /* V8.7 甜蜜點信心等級 */
-        .sweet-conf-HIGH { color: #ffd700; font-weight: 700; }
-        .sweet-conf-MID  { color: #58a6ff; font-weight: 600; }
-        .sweet-conf-LOW  { color: #8b949e; font-weight: 500; }
+/* ---------- 12. 動態守則 ----------
+   全頁只允許洋流在動（current.svg 的 .flow；Land 為東岸黑潮流帶）。
+   其他轉場 ≤120ms、只動透明度；禁止 translateY 上浮、光暈呼吸、閃爍、打字機游標。 */
+.kf-current .flow{stroke-dasharray:2 10;animation:kf-drift 24s linear infinite}
+@keyframes kf-drift{to{stroke-dashoffset:-240}}
+@media (prefers-reduced-motion:reduce){
+  .kf-current .flow{animation:none}
+  .kf *{transition:none!important;scroll-behavior:auto!important}
+}
 
-        /* V8.7 標籤基礎 + 題材分色 */
-        .tag { display:inline-block; border-radius:4px; padding:2px 6px; font-size:.68rem; border:1px solid transparent; }
-        .tag-theme { background:rgba(188,140,255,.1); color:var(--neon-cyan); font-size:.68rem; }
-        .tag-theme[data-type="ai"]    { background:rgba(255,215,0,.1);   color:#ffd700; }
-        .tag-theme[data-type="semi"]  { background:rgba(88,166,255,.1);  color:#58a6ff; }
-        .tag-theme[data-type="bio"]   { background:rgba(63,185,80,.1);   color:#3fb950; }
-        .tag-theme[data-type="ship"]  { background:rgba(79,195,247,.1);  color:#4fc3f7; }
-        .tag-theme[data-type="green"] { background:rgba(102,187,106,.1); color:#66bb6a; }
-        /* 2026-12-05 題材觀察池子類標籤：同一大題材同色（子類以 emoji 區分），對比度實算 AA（極光 ≥5.4／泡泡糖 ≥4.5） */
-        .tag-theme[data-type="substrate"] { background:rgba(255,166,87,.12);  color:#ffa657; }  /* CCL/PCB/玻纖布/樹脂 */
-        .tag-theme[data-type="memory"]    { background:rgba(45,212,191,.12);  color:#2dd4bf; }  /* 記憶體/HDD */
-        .tag-theme[data-type="osat"]      { background:rgba(165,180,252,.12); color:#a5b4fc; }  /* 封測 */
-        .tag-theme[data-type="power"]     { background:rgba(255,123,114,.12); color:#ff7b72; }  /* 散熱/電源 */
-        .tag-theme[data-type="soft"]      { background:rgba(190,242,100,.12); color:#bef264; }  /* 資安/軟體 */
-        .tag-theme[data-type="chem"]      { background:rgba(244,114,182,.12); color:#f472b6; }  /* 特用化學 */
-        /* 泡泡糖淺底：改深色系（原 5 色在淺底對比僅 1.1～1.8，一併修正） */
-        [data-theme="light-ocean"] .tag-theme[data-type="ai"]        { background:rgba(107,78,0,.10);  color:#6b4e00; }
-        [data-theme="light-ocean"] .tag-theme[data-type="semi"]      { background:rgba(31,79,168,.10); color:#1f4fa8; }
-        [data-theme="light-ocean"] .tag-theme[data-type="bio"]       { background:rgba(29,90,38,.10);  color:#1d5a26; }
-        [data-theme="light-ocean"] .tag-theme[data-type="ship"]      { background:rgba(11,92,128,.10); color:#0b5c80; }
-        [data-theme="light-ocean"] .tag-theme[data-type="green"]     { background:rgba(37,90,40,.10);  color:#255a28; }
-        [data-theme="light-ocean"] .tag-theme[data-type="substrate"] { background:rgba(124,58,0,.10);  color:#7c3a00; }
-        [data-theme="light-ocean"] .tag-theme[data-type="memory"]    { background:rgba(11,90,82,.10);  color:#0b5a52; }
-        [data-theme="light-ocean"] .tag-theme[data-type="osat"]      { background:rgba(67,56,202,.10); color:#4338ca; }
-        [data-theme="light-ocean"] .tag-theme[data-type="power"]     { background:rgba(155,28,20,.10); color:#9b1c14; }
-        [data-theme="light-ocean"] .tag-theme[data-type="soft"]      { background:rgba(63,88,0,.10);   color:#3f5800; }
-        [data-theme="light-ocean"] .tag-theme[data-type="chem"]      { background:rgba(134,25,143,.10);color:#86198f; }
+/* =====================================================================
+   彼夫有責戰情室 index.html — KF-V2 套用層（2026-12-06 Left，依 Zoey 方案 05）
+   上方為共用件 kuroshio.css 原文；本段：子品牌色、舊變數別名、戰情室元件改版
+   ===================================================================== */
+:root{
+  --sub:#c2306b; --sub-hi:#e0577f;   /* 彼夫梅紅：作品章、#kpi-buy、買入訊號、產業長條第一名 */
+  /* 舊變數 → KF-V2 別名（保留變數名，inline style 免逐行改） */
+  --ocean-bg: var(--bg);           --panel-bg: var(--surface);      --panel-border: var(--rule);
+  --text-main: var(--ink);         --text-muted: var(--ink-2);      --title-bg: var(--surface-2);
+  --neon-cyan: var(--link);        --neon-gold: var(--buoy);        --neon-green: var(--down);
+  --neon-red: var(--up);           --badge-bg: var(--surface-2);    --sim-bg: var(--surface-2);
+  --input-bg: var(--surface);      --watch-bg: transparent;         --watch-border: var(--rule);
+  --card-shadow: transparent;      --log-bg: var(--surface);        --note-bg: var(--surface);
+  --ind-badge-bg: var(--surface-2);--create-glow: transparent;      --kuroshio: var(--d4);
+  --plum: var(--sub);
+  --space-xs:4px; --space-sm:8px; --space-md:12px; --space-lg:16px; --space-xl:24px;
+  --radius-sm:2px; --radius-md:2px; --radius-lg:4px; --radius-pill:2px;
+  --zone-divider: var(--rule);
+  --wr-max:1400px;   /* 戰情室資料區版心 */
+}
 
-        /* =========================================
-           V8.6 四大概念 chip 標語
-           ========================================= */
-        .concept-chips {
-            display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
-            margin: 10px auto 2px; padding: 0 10px;
-        }
-        .concept-chip {
-            background: rgba(100, 255, 218, 0.10); color: var(--neon-cyan);
-            border: 1px solid var(--neon-cyan); border-radius: 20px;
-            padding: 4px 14px; font-size: 12px; font-weight: bold; letter-spacing: 0.5px;
-            cursor: default; transition: all 0.3s ease; white-space: nowrap; user-select: none;
-        }
-        .concept-chip:hover {
-            background: var(--create-glow); box-shadow: 0 0 10px var(--create-glow);
-            transform: translateY(-1px);
-        }
-        [data-theme="light-ocean"] .concept-chip {
-            background: rgba(255, 126, 200, 0.13); color: var(--neon-cyan);
-            border-color: var(--chip-border, rgba(120, 230, 240, 0.4));
-        }
-        [data-theme="light-ocean"] .concept-chip:hover {
-            background: var(--create-glow); box-shadow: 0 0 10px var(--create-glow);
-        }
+html,body{overflow-x:hidden}
+body{margin:0;padding:0;min-height:100vh;font-size:var(--fs-3)}
+.wr-page{max-width:var(--wr-max);margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) var(--s-7) max(16px,env(safe-area-inset-left,0px))}
+.kf-band-in{max-width:var(--wr-max)}
+.brand-txt{display:flex;flex-direction:column;min-width:0}
+.kf-band-in{padding-bottom:24px}
+.theme-seg{border-color:rgba(255,255,255,.45);background:var(--d4)}
+.kf-band-r .kf-btn{background:var(--d4)}
+.theme-seg>button{display:inline-flex;align-items:center;gap:6px;padding:0 12px;color:rgba(207,230,245,.85);border-left-color:rgba(255,255,255,.25)}
+.theme-seg>button:hover{color:#fff}
+.theme-seg>button[aria-pressed="true"]{background:#fff;color:var(--d4)}
+@media (max-width:600px){
+  .kf-band-in{padding-bottom:12px}
+  .theme-seg .kf-btn-label{display:none}
+  .theme-seg>button{padding:0 9px;min-height:34px}
+  .warroom-tab-btn{min-height:34px;padding:0 9px}
+}
 
-        /* V8.6 猛虎倒計時徽章 */
-        .tiger-countdown {
-            position: absolute; top: 8px; right: 8px;
-            background: rgba(255, 140, 0, 0.15); color: #FF8C00;
-            border: 1px solid rgba(255, 140, 0, 0.45); border-radius: 12px;
-            padding: 2px 8px; font-size: 11px; font-weight: bold; white-space: nowrap;
-            pointer-events: none;
-        }
+/* 頁尾與日誌行：分隔符掛在前一項右側，換行時不會落在行首（修共用件已知問題） */
+.kf-logline>*+*::before,.kf-foot .kf-in>*+*::before{content:none}
+.kf-logline>*:not(:last-child)::after{content:"·";margin:0 .7em;color:var(--ink-3)}
+.kf-foot .kf-in>*:not(:last-child)::after{content:"·";margin:0 .7em;opacity:.6}
+.kf-foot b{color:#fff;font-weight:700}
+.kf-foot .foot-seal{display:inline-flex}
 
-        /* V8.6 全展開/收合快捷列 */
-        .pool-quick-actions {
-            display: flex; gap: 8px; padding: 4px 16px 8px;
-            max-width: 1400px; margin: 0 auto; justify-content: flex-end;
-            position: relative; z-index: 1;
-        }
-        .pool-action-btn {
-            background: transparent; border: 1px solid var(--panel-border);
-            color: var(--text-muted); padding: 4px 12px; border-radius: 6px;
-            cursor: pointer; font-size: 12px; font-family: inherit; transition: 0.3s;
-        }
-        .pool-action-btn:hover { color: var(--neon-cyan); border-color: var(--neon-cyan); }
+/* ---------- 航海日誌頭 ---------- */
+.kf-loghead{padding:var(--s-5) 0 var(--s-4)}
+.kf-loghead .kf-h1{margin:var(--s-2) 0 var(--s-2)}
+#lh-fresh.is-stale{color:var(--buoy)}
+#lh-fresh.is-stale::after{display:none}
+#data-stale-alert{margin-top:var(--s-3)}
+#market-regime-banner{margin-top:var(--s-3);padding:var(--s-2) var(--s-3);border-left:3px solid var(--rule-2);background:var(--surface);font:500 var(--fs-2)/1.6 var(--f-b);color:var(--ink)}
+#market-regime-banner b{font-weight:700}
+.sys-notice{margin-top:var(--s-3);display:block}
+.sys-notice>summary{list-style:none;cursor:pointer;display:flex;align-items:flex-start;gap:var(--s-2)}
+.sys-notice>summary::-webkit-details-marker{display:none}
+.sys-notice .sn-more{margin-left:auto;flex:none;font:600 var(--fs-1)/1.6 var(--f-n);color:var(--ink-3);letter-spacing:.08em}
+.sys-notice[open] .sn-more{color:var(--ink-2)}
+.sys-notice .sn-body{margin:var(--s-2) 0 var(--s-1) 28px;color:var(--ink-2);font-size:var(--fs-2);line-height:1.8}
+.lh-tools{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-3);margin-top:var(--s-4)}
+.subpage-nav{display:flex;flex-wrap:wrap;gap:var(--s-2)}
+.subpage-btn .kf-icon{color:var(--ink-2)}
+.search-box{flex:1 1 260px;max-width:420px;min-height:40px;box-sizing:border-box;padding:0 12px;background:var(--surface);color:var(--ink);
+  border:1px solid var(--rule-2);border-radius:var(--r-1);font:400 var(--fs-4)/1 var(--f-b);outline:none}
+.search-box::placeholder{color:var(--ink-3)}
+.search-box:focus-visible{outline:2px solid var(--rule-2);outline-offset:2px}
 
-        /* 2-D 公式橫幅 */
-        .v86-formula-banner {
-            max-width: 1400px; margin: 0 auto 24px;
-            background: linear-gradient(135deg,rgba(231,76,60,.10),rgba(243,156,18,.10),rgba(39,174,96,.10),rgba(142,68,173,.10));
-            border: 1px solid rgba(255,215,0,0.22); border-radius: 14px;
-            padding: 18px 28px; text-align: center; position: relative; z-index: 1;
-        }
-        .v86-formula-text {
-            font-size: clamp(0.85rem,2.2vw,1.12rem);
-            font-weight: 700; letter-spacing: 0.06em; color: #fff;
-        }
-        .v86-formula-text .fo { color: var(--neon-gold); margin: 0 8px; }
-        @media(max-width:600px){ .v86-formula-banner{padding:12px 14px;} }
+/* ---------- 測深讀數列（KPI） ---------- */
+.kpi-wrap{margin:var(--s-4) 0 var(--s-5)}
+.kpi-wrap .kf-scale{margin-bottom:var(--s-1)}
+.kf-reading .kf-chop{width:18px;height:18px;font-size:11px;border-width:1.5px}
+.kf-reading .kf-icon{color:var(--ink-2)}
+.kf-reading--sig .kf-icon{color:var(--sub-ink)}
+#kpi-regime{font-size:clamp(22px,2.6vw,28px)}
 
-        /* =========================================
-           V9.1 計畫B：頂部 KPI 摘要列（一眼掌握全局）
-           ========================================= */
-        .kpi-bar { max-width: 1400px; margin: 0 auto 22px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; position: relative; z-index: 1; }
-        .kpi-card { background: var(--panel-bg); border: 1px solid var(--panel-border); border-radius: var(--radius-md); padding: 14px 18px; backdrop-filter: blur(10px); box-shadow: 0 4px 20px var(--card-shadow); display: flex; flex-direction: column; gap: 6px; transition: 0.3s ease; }
-        .kpi-card:hover { border-color: var(--neon-cyan); transform: translateY(-2px); }
-        .kpi-label { font-size: 12px; color: var(--text-muted); letter-spacing: 0.5px; display: flex; align-items: center; gap: 6px; font-weight: bold; }
-        .kpi-value { font-size: 28px; font-weight: 800; color: var(--neon-cyan); line-height: 1.05; font-family: var(--f-n); font-variant-numeric: tabular-nums; }
-        #kpi-buy { color: var(--plum); }  /* 品牌規範 v1：梅紅只給今日買入訊號 */
-        .kpi-sub { font-size: 11px; color: var(--text-muted); letter-spacing: 0.3px; }
-        @media (max-width: 768px) { .kpi-bar { grid-template-columns: repeat(2, 1fr); gap: 10px; } .kpi-value { font-size: 24px; } }
+/* ---------- 魚池導覽（分段切換）＋快捷列 ---------- */
+.pool-quick-nav{position:sticky;top:0;z-index:200;display:flex;align-items:stretch;gap:0;overflow-x:auto;scrollbar-width:none;
+  background:var(--bg);border-top:1px solid var(--rule-2);border-bottom:1px solid var(--rule-2);margin:0 calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding:0 max(16px,env(safe-area-inset-left,0px))}
+.pool-quick-nav::-webkit-scrollbar{display:none}
+.pool-nav-label{flex:none;align-self:center;padding-right:var(--s-3);font:600 var(--fs-1)/1 var(--f-n);letter-spacing:.16em;color:var(--ink-3);white-space:nowrap}
+.pool-nav-btn{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 12px;background:transparent;border:0;border-left:1px solid var(--rule);
+  color:var(--ink-2);font:500 14px/1 var(--f-b);cursor:pointer;white-space:nowrap}
+.pool-nav-btn:last-child{border-right:1px solid var(--rule)}
+.pool-nav-btn:hover{color:var(--ink)}
+.pool-nav-btn .kf-chop{width:20px;height:20px;font-size:12px;color:inherit}
+.pool-nav-btn.active{color:var(--ink);box-shadow:inset 0 -2px 0 var(--ink)}
+.pool-nav-btn.active .kf-chop{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.pool-nav-count{font:600 var(--fs-1)/1 var(--f-n);font-variant-numeric:tabular-nums;color:var(--ink-3)}
+.pool-quick-actions{display:flex;justify-content:flex-end;padding:var(--s-3) 0 var(--s-1)}
+.pool-quick-actions .kf-seg>*{min-height:34px;font-size:13px}
 
-        /* =========================================
-           V9.1 計畫B：股票卡片三區塊化（①價格動能 ②籌碼評級 ③操作決策）
-           ========================================= */
-        .card-zone { margin-top: var(--space-lg); padding-top: var(--space-md); border-top: 1px solid var(--zone-divider); }
-        .card-zone:first-of-type { border-top: none; padding-top: 0; margin-top: var(--space-md); }
-        .zone-label { font-size: 11px; color: var(--neon-gold); font-weight: bold; letter-spacing: 1.5px; margin-bottom: var(--space-sm); display: flex; align-items: center; gap: 5px; opacity: 0.85; }
+/* ---------- 魚池區塊 ---------- */
+.pool-section{margin:0 0 var(--s-2)}
+.pool-section>summary,.pool-section summary{list-style:none;cursor:pointer;outline:none}
+.pool-section>summary::-webkit-details-marker,.pool-section summary::-webkit-details-marker{display:none}
+.pool-title{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px var(--s-3);padding:var(--s-3) 0;
+  border-top:1px solid var(--rule-2);font:900 var(--fs-5)/1.35 var(--f-d);color:var(--ink);background:none}
+.pool-title .pt-name{display:inline-flex;align-items:center;gap:10px}
+.pool-title::after{content:"▾";font:600 14px/1 var(--f-n);color:var(--ink-3);flex-shrink:0}
+details[open]>summary .pool-title::after{content:"▴"}
+.pool-title::after{order:4}
+.pool-title .pool-sort-select{order:3}
+.pool-desc{order:9;width:100%;font:400 var(--fs-2)/1.6 var(--f-b);color:var(--ink-2);letter-spacing:0}
+.pool-sort-select{background:var(--surface)!important;border:1px solid var(--rule)!important;color:var(--ink-2)!important;border-radius:var(--r-1)!important;font:500 13px/1 var(--f-b)!important;min-height:32px}
+.grid-container{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:var(--s-4);padding:var(--s-3) 0 var(--s-5)}
+@media (max-width:420px){.grid-container{grid-template-columns:1fr}}
+.industry-details{margin-top:var(--s-2);border-bottom:1px solid var(--rule);padding-bottom:var(--s-1)}
+.industry-details summary{list-style:none;cursor:pointer;outline:none;display:flex;justify-content:space-between;align-items:center}
+.industry-section-title{margin:0;padding:var(--s-2) 0;font:700 var(--fs-4)/1.4 var(--f-d);color:var(--ink)}
+.ind-arrow{font:600 12px/1 var(--f-n);color:var(--ink-3);margin-left:6px}
+.industry-details[open] .ind-arrow{display:inline-block;transform:rotate(180deg)}
 
-        /* 品牌改版 2026-12-05：使用者偏好減少動態時停用 CSS 動畫（星空閃爍／橫幅脈動／打字游標） */
-        @media (prefers-reduced-motion: reduce) {
-            body::before, .system-alert, .v86-tw-cursor::after { animation: none !important; }
-        }
+/* ---------- 海圖卡（個股） ---------- */
+.card{position:relative;background:var(--surface);border:1px solid var(--rule);border-top:1px solid var(--rule);border-radius:var(--r-1);padding:var(--s-4) var(--s-5) var(--s-4)}
+.card.is-buy{border-top:3px solid var(--sub)}
+.stock-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--s-2)}
+.stock-id{font:800 24px/1.1 var(--f-n);font-variant-numeric:tabular-nums;color:var(--ink);margin-right:6px}
+.stock-name{font-weight:700;color:var(--ink)}
+.stock-badges{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.industry-badge{display:inline-flex;align-items:center;padding:1px 6px;border:1px solid var(--rule);border-radius:var(--r-1);background:transparent;color:var(--ink-2);font:500 var(--fs-1)/1.4 var(--f-b)}
+.data-row{display:flex;justify-content:space-between;gap:var(--s-3);font-size:14px;margin-bottom:6px;color:var(--ink-2)}
+.data-row b{color:var(--ink);font:700 15px/1.4 var(--f-n);font-variant-numeric:tabular-nums}
+.highlight{color:var(--ink)!important;font:800 19px/1.2 var(--f-n)!important}
+.data-row.dr-box{padding:5px 0 5px 10px;border-left:2px solid var(--rule);margin-bottom:6px}
+.data-row.dr-note{padding:5px 0 5px 10px;border-left:2px solid var(--buoy);color:var(--buoy);font-size:var(--fs-2);justify-content:flex-start;align-items:flex-start;gap:6px}
+.data-row.dr-note .kf-icon{margin-top:2px;color:var(--buoy)}
+.card-zone{margin-top:var(--s-4);padding-top:var(--s-3);border-top:1px solid var(--rule)}
+.card-zone:first-of-type{border-top:none;padding-top:0;margin-top:var(--s-3)}
+.zone-label{display:flex;align-items:center;gap:6px;margin-bottom:var(--s-2);font:500 var(--fs-1)/1.3 var(--f-b);letter-spacing:.24em;color:var(--ink-2)}
+.action-row{display:flex;gap:var(--s-2);align-items:stretch}
+.action-box{flex:2;cursor:default;min-height:40px}
+.action-box:hover{background:inherit}
+.action-box.kf-btn--sig:hover{background:var(--sub)}
+.card-link{flex:1;padding:0 8px;font-size:13px;color:var(--ink)}
+.sim-panel{margin-top:var(--s-2);padding:var(--s-3);background:var(--surface-2);border-radius:var(--r-1);border-top:1px solid var(--rule)}
+.sim-summary{list-style:none;outline:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--rule);font:500 var(--fs-2)/1.3 var(--f-b);color:var(--ink-2);user-select:none}
+.sim-summary::-webkit-details-marker{display:none}
+.sim-input-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.sim-input{width:100%;box-sizing:border-box;background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-1);color:var(--ink);padding:6px;font:600 13px/1.2 var(--f-n);outline:none}
+.sim-input:focus-visible{outline:2px solid var(--rule-2);outline-offset:1px}
+.sim-label{font-size:var(--fs-1);color:var(--ink-2)}
+.sim-result{font-size:var(--fs-2);border-top:1px solid var(--rule);padding-top:10px}
+.result-row{display:flex;justify-content:space-between;margin-bottom:5px}
+.result-row b{font-family:var(--f-n);font-variant-numeric:tabular-nums}
 
+/* 甜蜜點區塊 */
+.sweet-zone{margin:0 0 var(--s-2);padding:var(--s-2) 0 var(--s-1);border-top:1px solid var(--buoy);border-bottom:1px solid var(--rule)}
+.sweet-zone-title{display:flex;align-items:center;gap:8px;font:500 var(--fs-1)/1.3 var(--f-b);letter-spacing:.16em;color:var(--buoy);margin-bottom:4px}
+.sweet-zone-range{font:800 var(--fs-5)/1.3 var(--f-n);font-variant-numeric:tabular-nums;color:var(--ink)}
+.sweet-price-row{display:flex;justify-content:space-between;gap:4px;margin-top:6px}
+.sweet-price-item{display:flex;flex-direction:column;align-items:flex-start;gap:1px;flex:1}
+.sweet-price-item:last-child{flex:1.8}
+.sweet-price-label{font-size:var(--fs-1);color:var(--ink-2)}
+.sweet-price-val{font:700 var(--fs-2)/1.3 var(--f-n);font-variant-numeric:tabular-nums}
+.sweet-price-pct{font:600 var(--fs-1)/1.2 var(--f-n);font-variant-numeric:tabular-nums}
+.sweet-conf-HIGH{color:var(--buoy);font-weight:700;letter-spacing:0}
+.sweet-conf-MID{color:var(--link);font-weight:600;letter-spacing:0}
+.sweet-conf-LOW{color:var(--ink-3);font-weight:500;letter-spacing:0}
+
+/* 評分條 */
+.score-bar-wrap{margin:4px 0}
+.score-bar-track{height:4px;background:var(--rule);overflow:hidden;margin-top:4px}
+.score-bar-fill{height:100%}
+
+/* 法人評級章（方角） */
+.grade-badge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;padding:0 5px;border:1.5px solid currentColor;border-radius:var(--r-chop);font:800 12px/1.5 var(--f-n)}
+.grade-S{color:var(--buoy)} .grade-A{color:var(--link)} .grade-B{color:var(--ink)} .grade-C{color:var(--ink-3)} .grade-X{color:var(--ink-3);border-style:dashed}
+
+/* 標籤（方角細框） */
+.tag{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border:1px solid color-mix(in srgb,currentColor 40%,transparent);border-radius:var(--r-1);font:500 var(--fs-1)/1.45 var(--f-b);color:var(--ink-2);background:transparent;white-space:nowrap}
+.tag.t-up{color:var(--up)} .tag.t-buoy{color:var(--buoy)} .tag.t-link{color:var(--link)} .tag.t-mute{color:var(--ink-3)} .tag.t-ink{color:var(--ink-2)}
+.tag-theme{color:var(--link)}
+/* 題材子類配色（2026-12-05 JW 指定 6 色）：日航用深色系、夜航用亮色系，對比沿用原實算值 */
+.tag-theme[data-type="ai"]       {color:light-dark(#6b4e00,#f5c84c)}
+.tag-theme[data-type="semi"]     {color:light-dark(#1f4fa8,#58a6ff)}
+.tag-theme[data-type="bio"]      {color:light-dark(#1d5a26,#3fb950)}
+.tag-theme[data-type="ship"]     {color:light-dark(#0b5c80,#4fc3f7)}
+.tag-theme[data-type="green"]    {color:light-dark(#255a28,#66bb6a)}
+.tag-theme[data-type="substrate"]{color:light-dark(#7c3a00,#ffa657)}
+.tag-theme[data-type="memory"]   {color:light-dark(#0b5a52,#2dd4bf)}
+.tag-theme[data-type="osat"]     {color:light-dark(#4338ca,#a5b4fc)}
+.tag-theme[data-type="power"]    {color:light-dark(#9b1c14,#ff7b72)}
+.tag-theme[data-type="soft"]     {color:light-dark(#3f5800,#bef264)}
+.tag-theme[data-type="chem"]     {color:light-dark(#86198f,#f472b6)}
+
+/* 猛虎倒數（觀察水域卡右上） */
+.tiger-countdown{position:absolute;top:10px;right:10px;display:inline-flex;align-items:center;gap:5px;padding:1px 7px;border:1px solid var(--buoy);border-radius:var(--r-1);
+  color:var(--buoy);font:600 var(--fs-1)/1.5 var(--f-b);white-space:nowrap;pointer-events:none;background:var(--surface)}
+.tiger-countdown .kf-chop{width:16px;height:16px;font-size:10px;border-width:1px;color:var(--buoy)}
+
+/* ---------- 緊湊列表 ---------- */
+.grid-container.compact-mode{display:flex;flex-direction:column;gap:0;border-bottom:1px solid var(--rule)}
+.compact-row{border-top:1px solid var(--rule);background:transparent;overflow:hidden}
+.compact-row.is-buy{box-shadow:inset 3px 0 0 var(--sub)}
+.compact-row>.compact-summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:56px 1fr 76px 46px 86px 84px;align-items:center;gap:8px;padding:8px 12px;font-size:14px}
+.compact-summary::-webkit-details-marker{display:none}
+.compact-summary:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.cr-id{color:var(--ink);font:800 14px/1 var(--f-n);font-variant-numeric:tabular-nums}
+.cr-name{color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cr-close,.cr-score{text-align:right;font:700 14px/1 var(--f-n);font-variant-numeric:tabular-nums;color:var(--ink)}
+.cr-chip{text-align:center;font-size:var(--fs-1)}
+.cr-action{text-align:center;font-size:var(--fs-1);font-weight:700;border-radius:var(--r-1);padding:4px 0;display:inline-flex;align-items:center;justify-content:center;gap:3px}
+.cr-action .kf-icon{width:13px;height:13px;vertical-align:0}
+.cr-action.buy{background:var(--sub);color:#fff}
+.cr-action.watch{border:1px solid var(--rule);color:var(--ink-2)}
+.compact-card-wrap{padding:10px 12px 14px;border-top:1px solid var(--rule)}
+.compact-card-wrap .card{max-width:560px;margin:0 auto}
+@media (max-width:600px){.compact-row>.compact-summary{grid-template-columns:48px minmax(0,1fr) 62px 34px 64px;padding:8px 4px}.cr-chip{display:none}}
+
+/* ---------- 儀表板 ---------- */
+.dashboard-section{margin:var(--s-6) 0 var(--s-5)}
+.dash-grid-2{display:grid;grid-template-columns:340px 1fr;gap:var(--s-4);margin-bottom:var(--s-4)}
+.dash-grid-1{display:grid;grid-template-columns:1fr;gap:var(--s-4)}
+.dash-card{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-1);padding:var(--s-4) var(--s-5)}
+.dash-title{font:500 var(--fs-1)/1.3 var(--f-b);letter-spacing:.24em;color:var(--ink-2);margin-bottom:var(--s-3)}
+.bull-bear-wrap{display:flex;align-items:center;justify-content:center;gap:18px}
+.bull-bear-legend{display:flex;flex-direction:column;gap:8px;font-size:var(--fs-2);color:var(--ink-2)}
+.bull-bear-legend span{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.bull-bear-legend b{color:var(--ink);font-family:var(--f-n)}
+.legend-dot{width:10px;height:10px;display:inline-block;flex-shrink:0}
+.pool-health-wrap{display:grid;gap:8px}
+.pool-health-row{display:flex;align-items:center;gap:10px}
+.pool-health-name{display:flex;align-items:center;gap:6px;font-size:var(--fs-2);color:var(--ink-2);width:150px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pool-health-name .kf-chop{width:18px;height:18px;font-size:11px;border-width:1px}
+.pool-health-track{flex:1;height:10px;background:var(--surface-2);border:1px solid var(--rule);overflow:hidden}
+.pool-health-fill{height:100%}
+.pool-health-pct{font:700 var(--fs-2)/1.2 var(--f-n);font-variant-numeric:tabular-nums;color:var(--ink);width:44px;text-align:right;flex-shrink:0}
+.pool-health-pct small{font-size:var(--fs-1);color:var(--ink-3);font-weight:600}
+@media (max-width:768px){.dash-grid-2{grid-template-columns:1fr}.pool-health-name{width:100px}}
+
+/* ---------- 回測 ---------- */
+.bt-pool{margin-bottom:var(--s-3);border:1px solid var(--rule);border-radius:var(--r-1);padding:var(--s-3);background:var(--surface)}
+.bt-pool table{width:100%;border-collapse:collapse;font-size:var(--fs-2)}
+.bt-pool th{font-weight:500;color:var(--ink-2);border-bottom:1px solid var(--rule-2)}
+.bt-pool td{border-bottom:1px solid var(--rule);font-family:var(--f-n);font-variant-numeric:tabular-nums}
+.bt-pname{display:flex;align-items:center;gap:8px;font:700 var(--fs-4)/1.4 var(--f-d);margin-bottom:6px}
+
+/* ---------- 公式句、維運列、頁尾歷程 ---------- */
+.v86-formula-banner{margin:var(--s-6) 0 var(--s-5);padding:var(--s-4) 0;border-top:1px solid var(--rule-2);border-bottom:1px solid var(--rule)}
+.v86-formula-text{font:900 var(--fs-6)/1.4 var(--f-d);color:var(--ink);letter-spacing:.04em}
+.v86-formula-text .fo{color:var(--ink-3);margin:0 8px;font-family:var(--f-n)}
+.v86-formula-text .fo-sig{color:var(--sub-ink)}
+.v86-formula-banner p{margin:var(--s-2) 0 0;color:var(--ink-2);font-size:var(--fs-2)}
+.moly-status-bar{margin:0 0 var(--s-5);display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:var(--s-3) 0;border-top:1px solid var(--rule-2);border-bottom:1px solid var(--rule)}
+.moly-bar-title{display:inline-flex;align-items:center;gap:6px;font:500 var(--fs-1)/1.3 var(--f-b);letter-spacing:.24em;color:var(--ink-2);flex-shrink:0}
+.moly-stat{display:flex;align-items:center;gap:6px;font-size:var(--fs-2);color:var(--ink-2)}
+.moly-stat b{color:var(--ink);font-family:var(--f-n);font-variant-numeric:tabular-nums}
+.moly-status-badge{display:inline-flex;align-items:center;padding:1px 8px;border:1px solid currentColor;border-radius:var(--r-1);font:700 var(--fs-1)/1.5 var(--f-b)}
+.moly-status-badge.success{color:var(--current)}
+.moly-status-badge.holiday{color:var(--buoy)}
+.moly-status-badge.error{color:var(--seal)}
+.moly-divider{width:1px;height:16px;background:var(--rule);flex-shrink:0}
+@media (max-width:600px){.moly-divider{display:none}.moly-status-bar{gap:6px 16px}}
+.footer-log-section{max-width:900px;margin:0 0 var(--s-6)}
+.footer-log-toggle{width:100%;justify-content:flex-start}
+.footer-log-content{display:none;margin-top:8px}
+.footer-log-content.open{display:block}
+.info-section{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-1);font-size:var(--fs-2);color:var(--ink-2)}
+.log-content{padding:var(--s-4);line-height:1.8;text-align:left}
+.log-content b{color:var(--ink)}
+.log-content ul{margin:10px 0;padding-left:20px}
+.log-content li{margin-bottom:8px}
+
+/* 回頂端：羅經花 */
+.back-to-top-btn{position:fixed;bottom:24px;right:20px;z-index:500;width:42px;height:42px;display:none;align-items:center;justify-content:center;
+  background:var(--surface);border:1px solid var(--rule-2);border-radius:var(--r-1);color:var(--ink);cursor:pointer}
+.back-to-top-btn:hover{background:var(--surface-2)}
+
+@media (max-width:600px){
+  .kf-loghead{padding-top:var(--s-4)}
+  .card{padding:var(--s-3) var(--s-4)}
+  .v86-formula-text{font-size:19px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
     </style>
 </head>
-<body>
+<body class="kf kf-grid">
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- KF-V2 海圖線描符號 sprite：20×20、線寬 1.5、顏色跟隨 currentColor。
+       用法：<svg class="kf-icon"><use href="#kf-anchor"/></svg>（sprite 請 inline 貼在 <body> 開頭）
+       11 組：錨、旗號、浮標、燈塔、暗礁、潮流箭頭、測深點、羅經花、港口、日誌、日航／夜航（日、月兩個 symbol 算一組） -->
+  <symbol id="kf-anchor" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="3.6" r="1.6"/><path d="M10 5.2V17.2M6.6 8.2H13.4M3.6 12.4Q4.4 17.2 10 17.2T16.4 12.4M2.4 13.8 3.6 12.4 5 13.4M15 13.4 16.4 12.4 17.6 13.8"/></g></symbol>
+  <symbol id="kf-flag" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18V2.5"/><path d="M5 3H15.5L12.8 6.6 15.5 10.2H5"/></g></symbol>
+  <symbol id="kf-buoy" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 14.6 10 3.6 13 14.6Z"/><path d="M8.1 10.6H11.9"/><path d="M2.5 17.4Q4.3 16.2 6.1 17.4T9.7 17.4 13.3 17.4 16.9 17.4"/></g></symbol>
+  <symbol id="kf-light" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 17 8.8 7.4H11.2L12 17Z"/><path d="M8.6 7.4V5.2H11.4V7.4M9 5.2 10 3.6 11 5.2"/><path d="M13.6 5.4 17.2 4M13.6 7.2 17.2 8.4M6.4 5.4 2.8 4M6.4 7.2 2.8 8.4M5.4 17H14.6"/></g></symbol>
+  <symbol id="kf-reef" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M10 3.5V16.5M3.5 10H16.5"/></g><g fill="currentColor"><circle cx="6" cy="6" r="1.1"/><circle cx="14" cy="6" r="1.1"/><circle cx="6" cy="14" r="1.1"/><circle cx="14" cy="14" r="1.1"/></g></symbol>
+  <symbol id="kf-arrow" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10H16.6M12.8 6.4 16.6 10 12.8 13.6"/><path d="M3 10 1.8 7.4M5.6 10 4.4 7.4M8.2 10 7 7.4"/></g></symbol>
+  <symbol id="kf-sound" viewBox="0 0 20 20"><circle cx="4.8" cy="10" r="1.7" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7.2 10.4 6V14.2"/><path d="M13 8Q13.6 6 15.4 6.2T16.6 8.6Q16 10.4 13 14.2H17"/></g></symbol>
+  <symbol id="kf-rose" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M10 1.5 11.8 8.2 18.5 10 11.8 11.8 10 18.5 8.2 11.8 1.5 10 8.2 8.2Z"/><circle cx="10" cy="10" r="1.2"/></g></symbol>
+  <symbol id="kf-port" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 16A6.6 6.6 0 0 1 8.4 9.6M11.6 9.6A6.6 6.6 0 0 1 16.4 16"/><path d="M10 2.6V11.4M7.8 9.2 10 11.4 12.2 9.2"/><path d="M1.8 17.6H18.2"/></g></symbol>
+  <symbol id="kf-log" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5.4C8 4 5 3.8 2.5 4.5V16C5 15.3 8 15.5 10 16.9 12 15.5 15 15.3 17.5 16V4.5C15 3.8 12 4 10 5.4Z"/><path d="M10 5.4V16.9M4.6 8H8M4.6 10.6H8M12 8H15.4"/></g></symbol>
+  <symbol id="kf-sun" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="10" r="3.4"/><path d="M10 2V3.8M10 16.2V18M2 10H3.8M16.2 10H18M4.3 4.3 5.6 5.6M14.4 14.4 15.7 15.7M4.3 15.7 5.6 14.4M14.4 5.6 15.7 4.3"/></g></symbol>
+  <symbol id="kf-moon" viewBox="0 0 20 20"><path d="M15.8 12.6A6.6 6.6 0 0 1 7.4 4.2 6.6 6.6 0 1 0 15.8 12.6Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+  <!-- 品牌洋流章（規範 v1.1 原樣，供頁首使用） -->
+  <symbol id="seal" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="11" fill="#d93a1f"/><text x="24" y="22" text-anchor="middle" font-family="Red Hat Display,Segoe UI,sans-serif" font-weight="800" font-size="15" fill="#fff">JW</text><path d="M9 30c5-4 10 4 15 0s10-4 15 0M9 37c5-4 10 4 15 0s10-4 15 0" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></symbol>
+</svg>
 
-    <!-- 2-A Canvas 粒子 + Neural SVG V8.6 -->
-    <canvas id="v86-canvas-bg"></canvas>
-    <svg id="v86-neural-svg" xmlns="http://www.w3.org/2000/svg"></svg>
-
-    <!-- 品牌規範 v1（2026-12-05）：洋流章 symbol，取自作品集 deliverables_index.html -->
-    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-      <symbol id="seal" viewBox="0 0 48 48">
-        <rect x="1" y="1" width="46" height="46" rx="11" fill="#d93a1f"/>
-        <text x="24" y="22" text-anchor="middle" font-family="Red Hat Display,Segoe UI,sans-serif" font-weight="800" font-size="15" fill="#fff">JW</text>
-        <path d="M9 30c5-4 10 4 15 0s10-4 15 0M9 37c5-4 10 4 15 0s10-4 15 0" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
-      </symbol>
-    </svg>
-    <!-- 品牌頁首色帶：洋流章（回作品集）＋作品章「彼」；原固定按鈕收進右側 -->
-    <header class="brand-band">
-        <div class="brand-in">
-            <div class="brand-l">
-                <a class="brand-seal" href="https://claude.ai/artifact/S1PYa8dW6PTvEvRM4jGWu2" target="_blank" rel="noopener" title="Kuroshio Fleet 作品集" aria-label="回 Kuroshio Fleet 作品集"><svg aria-hidden="true"><use href="#seal"/></svg></a>
-                <span class="work-mark" aria-hidden="true">彼</span>
-                <span class="brand-name">彼夫有責戰情室</span>
-            </div>
-            <div class="brand-r">
-                <a href="warroom.html" class="warroom-tab-btn" title="辰希抱爆報">📰<span class="btn-label"> 辰希抱爆報</span></a>
-                <button id="theme-toggle" class="theme-toggle-btn" title="切換粉紅泡泡糖版">🌸<span class="btn-label"> 切換粉紅泡泡糖版</span></button>
+    <!-- 頁首色帶（KF-V2）：洋流章（回作品集）＋作品章「彼」＋頁名；右側辰希抱爆報與日航／夜航 -->
+    <header class="kf-band">
+<svg xmlns="http://www.w3.org/2000/svg" class="kf-current" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+  <!-- KF-V2 頁首洋流：7 條平行細流線，由左下往右上（黑潮由南往北）。
+       只有中間第 4 條（.flow）流動；prefers-reduced-motion 時靜止。
+       建議 inline 貼進頁首色帶（外連 <img> 時部分瀏覽器不跑 CSS 動畫）。 -->
+  <style>
+    .kf-current path{fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke}
+    .kf-current .flow{stroke-dasharray:2 10;animation:kf-drift 24s linear infinite}
+    @keyframes kf-drift{to{stroke-dashoffset:-240}}
+    @media (prefers-reduced-motion:reduce){.kf-current .flow{animation:none}}
+  </style>
+  <g stroke="#cfe6f5" stroke-width="1">
+    <path d="M0 74C260 74 420 22 660 30S1020 4 1200 -8" stroke-opacity=".12"/>
+    <path d="M0 84C260 84 420 32 660 40S1020 14 1200 2" stroke-opacity=".24"/>
+    <path d="M0 94C260 94 420 42 660 50S1020 24 1200 12" stroke-opacity=".16"/>
+    <path d="M0 114C260 114 420 62 660 70S1020 44 1200 32" stroke-opacity=".16"/>
+    <path d="M0 124C260 124 420 72 660 80S1020 54 1200 42" stroke-opacity=".32"/>
+    <path d="M0 134C260 134 420 82 660 90S1020 64 1200 52" stroke-opacity=".12"/>
+  </g>
+  <path class="flow" d="M0 104C260 104 420 52 660 60S1020 34 1200 22" stroke="#52d3c1" stroke-width="1.5"/>
+</svg>
+        <div class="kf-band-in">
+            <a class="kf-brand" href="https://claude.ai/artifact/S1PYa8dW6PTvEvRM4jGWu2" target="_blank" rel="noopener" title="Kuroshio Fleet 作品集" aria-label="回 Kuroshio Fleet 作品集">
+                <svg class="kf-seal" aria-hidden="true"><use href="#seal"/></svg>
+                <span class="kf-mark" aria-hidden="true">彼</span>
+                <span class="brand-txt"><span class="kf-band-name">彼夫有責戰情室</span><span class="kf-band-sub">Team Stock · Kuroshio Fleet</span></span>
+            </a>
+            <div class="kf-band-r">
+                <a href="warroom.html" class="kf-btn warroom-tab-btn" title="辰希抱爆報"><svg class="kf-icon kf-icon--s" aria-hidden="true"><use href="#kf-log"/></svg><span class="kf-btn-label">辰希抱爆報</span></a>
+                <div class="kf-seg theme-seg" id="theme-toggle" role="group" aria-label="切換日航／夜航">
+                    <button type="button" data-theme-set="day" aria-pressed="false" aria-label="日航（淺色）" title="日航"><svg class="kf-icon kf-icon--s" aria-hidden="true"><use href="#kf-sun"/></svg><span class="kf-btn-label">日航</span></button>
+                    <button type="button" data-theme-set="night" aria-pressed="false" aria-label="夜航（深色）" title="夜航"><svg class="kf-icon kf-icon--s" aria-hidden="true"><use href="#kf-moon"/></svg><span class="kf-btn-label">夜航</span></button>
+                </div>
             </div>
         </div>
+        <div class="kf-band-note" aria-hidden="true"><svg class="kf-icon"><use href="#kf-arrow"/></svg>黑潮 2.5 kn</div>
     </header>
 
-    <div class="top-nav">
-        <header class="header">
-            <h1>🌌 彼夫有責模擬選股戰情室 <span class="version-badge">V9.7</span></h1>
-            <div id="update-time" class="update-time">衛星同步中...</div>
-            <div id="data-stale-alert" style="display:none; font-size:12px; font-weight:bold; margin-top:3px; text-align:center;"></div>
-            <!-- 🆕 V8.9 任務3：大盤環境燈號橫幅（^TWII vs MA60） -->
-            <div id="market-regime-banner" style="display:none; margin:10px auto 4px; max-width:820px; padding:9px 18px; border-radius:12px; font-size:13px; font-weight:bold; text-align:center; letter-spacing:.04em; border:1px solid; backdrop-filter:blur(4px);"></div>
-            <div class="system-alert">⚡ 核心引擎 V9.7 上線｜六大題材觀察＋題材鏈：CCL/PCB/玻纖布/樹脂・記憶體/HDD・封測・散熱/電源・資安/軟體・特用化學，連動題材於 Grace 頁置頂成鏈｜猛虎晉升 28 天滑動窗口｜停牌／資料落後守門：當日無成交或股價日期落後即暫停訊號｜全市場空跑保護：資料整批失敗即中止，保留前一輪戰報不覆寫｜姊夫爆發小魚池為貴金屬ETF戰術池（黃金／黃金正2／黃金反1／白銀）｜本地無菌主算 + 雲端靜態展示｜創造 × 創新 × 創意 × 全能</div>
-            <!-- 分頁導覽（V9.1 P1：大型入口卡縮為精簡按鈕列，釋放首屏給決策資訊） -->
-            <div class="subpage-nav">
-                <a href="mengong.html" class="subpage-btn" style="--sp-color:#64FFDA;" title="孟恭道路指引｜GOOAYE STRATEGY NAVIGATOR">🎙️<span class="sp-label"> 孟恭道路指引</span></a>
-                <a href="stellar_blueprint.html" class="subpage-btn" style="--sp-color:#4fc3f7;" title="深海戰術藍圖｜雙峰巨礁與雙子海溝">🌊<span class="sp-label"> 深海戰術藍圖</span></a>
-                <a href="grace.html" class="subpage-btn" style="--sp-color:#ffd700;" title="彼神題材鏈｜Grace 七大題材觀測站 每日更新">🔗<span class="sp-label"> 彼神題材鏈</span></a>
-            </div>
-            <!-- V8.6 四大概念 chip 標語 -->
-            <div class="concept-chips">
-                <span class="concept-chip">🔬 創造</span>
-                <span class="concept-chip">⚡ 創新</span>
-                <span class="concept-chip">🎨 創意</span>
-                <span class="concept-chip">🌐 全能</span>
-            </div>
-        <!-- 2-B 打字機動態標語 V8.6 -->
-        <div class="v86-typewriter-wrap"><span id="v86-tw" class="v86-tw-cursor"></span></div>
-        </header>
-
+<div class="wr-page">
+    <!-- 航海日誌頭：取代置中大標＋版本徽章＋公告（#update-time／#data-stale-alert／#market-regime-banner 三個 id 保留） -->
+    <section class="kf-loghead top-nav">
+        <p class="kf-eyebrow">Team Stock · 模擬選股 · 航次 V9.7</p>
+        <h1 class="kf-h1">彼夫有責戰情室</h1>
+        <p class="kf-logline"><span id="update-time">衛星同步中...</span><span id="lh-regime">大盤 —</span><span id="lh-fresh" class="kf-live">資料新鮮</span></p>
+        <div id="data-stale-alert" class="kf-notice" style="display:none;"></div>
+        <div id="market-regime-banner" style="display:none;"></div>
+        <details class="kf-notice sys-notice system-alert">
+            <summary><svg class="kf-icon" aria-hidden="true"><use href="#kf-light"/></svg><span><b>航行公告</b>核心引擎 V9.7 上線｜六大題材觀察＋題材鏈</span><span class="sn-more">展開</span></summary>
+            <div class="sn-body">CCL/PCB/玻纖布/樹脂・記憶體/HDD・封測・散熱/電源・資安/軟體・特用化學，連動題材於 Grace 頁置頂成鏈｜猛虎晉升 28 天滑動窗口｜停牌／資料落後守門：當日無成交或股價日期落後即暫停訊號｜全市場空跑保護：資料整批失敗即中止，保留前一輪戰報不覆寫｜姊夫爆發小魚池為貴金屬ETF戰術池（黃金／黃金正2／黃金反1／白銀）｜本地無菌主算 + 雲端靜態展示｜創造 × 創新 × 創意 × 全能</div>
+        </details>
+        <div class="lh-tools">
+            <!-- 分頁入口（港口符號＋名稱） -->
+            <nav class="subpage-nav" aria-label="分頁入口">
+                <a href="mengong.html" class="kf-btn subpage-btn" title="孟恭道路指引｜GOOAYE STRATEGY NAVIGATOR"><svg class="kf-icon kf-icon--s" aria-hidden="true"><use href="#kf-port"/></svg>孟恭道路指引</a>
+                <a href="stellar_blueprint.html" class="kf-btn subpage-btn" title="深海戰術藍圖｜雙峰巨礁與雙子海溝"><svg class="kf-icon kf-icon--s" aria-hidden="true"><use href="#kf-port"/></svg>深海戰術藍圖</a>
+                <a href="grace.html" class="kf-btn subpage-btn" title="彼神題材鏈｜Grace 七大題材觀測站 每日更新"><svg class="kf-icon kf-icon--s" aria-hidden="true"><use href="#kf-port"/></svg>彼神題材鏈</a>
+            </nav>
+            <input type="text" id="global-search" class="search-box" placeholder="聲納探測：輸入代碼或股名" aria-label="搜尋個股代碼或股名">
+        </div>
         <!-- 版本歷程移至頁尾 (V8.1) -->
         <details class="info-section" style="display:none;">
-            <summary>📜 改版歷程細節</summary>
+            <summary>改版歷程細節</summary>
             <div class="log-content">
-                <b>🚀 V8.0 基地遷移＋本地自動化架構（2026-05-08）：</b>
+                <b>V8.0 基地遷移＋本地自動化架構（2026-05-08）：</b>
                 <ul>
                     <li><b>系統架構重大變革：</b>捨棄 GitHub Actions 線上運算，改採「本地無菌主算 + 雲端靜態展示」雙軌架構，本地端負責全部運算與 push，GitHub Pages 僅作靜態展示節點。</li>
                     <li><b>極速偵測技術：</b>整合 FinMind Cache 快取機制，掃描全市場 API 消耗較舊架構降低 80%，單次完整掃描已可在 <b>1 分鐘內</b>完成。</li>
@@ -553,7 +686,7 @@
                     <li><b>通訊模組預備：</b>底層程式碼重構完成 Line Notify 擴充介面，後續可一鍵接入訊號推播通知。</li>
                 </ul>
                 <hr style="border: 0; border-top: 1px dashed var(--panel-border); margin: 15px 0;">
-                <b>🆕 V8.0 互動排序 + 搜尋增強（2026-05-07）：</b>
+                <b>V8.0 互動排序 + 搜尋增強（2026-05-07）：</b>
                 <ul>
                     <li><b>各魚池排序選擇器：</b>在每個魚池標題列右側新增下拉菜單，支援四種排序模式：預設（法人買超）、法人買超、現價高低、成交量大小，一鍵重排卡片。</li>
                     <li><b>模糊搜尋 + 股名支援：</b>搜尋框從精確匹配改為 <code>includes()</code> 模糊搜尋，同時支援股號代碼與股名搜尋，輸入一個字元即可觸發。</li>
@@ -563,17 +696,17 @@
         </details>
 
         <details class="info-section" style="display:none;">
-            <summary>🌊 汪洋大魚 & 🐅 三日成虎 選股邏輯</summary>
+            <summary>汪洋大魚 &  三日成虎 選股邏輯</summary>
             <div class="log-content">
-                <b>🌊 汪洋大魚 (第一階段初選 — V7.6 三關篩選)：</b>
+                <b>汪洋大魚 (第一階段初選 — V7.6 三關篩選)：</b>
                 <ul>
                     <li><b>1. 動能：</b>當日成交量 <b>>= 2,000 張</b>（V7.5 升級縮圈）。</li>
                     <li><b>2. 趨勢：</b>股價站穩 30 日均線（30MA）。</li>
-                    <li><b>3. 🆕 MA5 前置預判：</b>股價 >= 5 日均線（MA5），排除短線弱勢股，大幅降低無效 API 呼叫。</li>
+                    <li><b>3.  MA5 前置預判：</b>股價 >= 5 日均線（MA5），排除短線弱勢股，大幅降低無效 API 呼叫。</li>
                     <li><b>4. 籌碼：</b>近 30 日三大法人合計呈現「淨買超」（通過前三關才呼叫 FinMind）。</li>
                 </ul>
                 <hr style="border: 0; border-top: 1px dashed var(--panel-border); margin: 15px 0;">
-                <b>🐅 三日成猛虎 (第二階段晉升)：</b>
+                <b>三日成猛虎 (第二階段晉升)：</b>
                 <ul>
                     <li><b>1. 持續力：</b>連續 3 個交易日皆符合「汪洋大魚」入池標準。</li>
                     <li><b>2. 戰略意義：</b>代表籌碼與趨勢具備極強的延續性，為主力的波段進貨特徵。</li>
@@ -581,48 +714,50 @@
             </div>
         </details>
 
-        <input type="text" id="global-search" class="search-box" placeholder="🛸 啟動聲納：輸入代碼開啟模擬探測...">
+    </section>
+
+    <!-- 測深讀數列（取代 KPI 四張浮卡）：只有今日買入訊號用梅紅 -->
+    <div class="kpi-wrap" id="kpi-bar" style="display:none;">
+        <div class="kf-scale"></div>
+        <div class="kf-readings">
+            <div class="kf-reading kf-reading--sig">
+                <span class="kf-eyebrow-zh"><svg class="kf-icon kf-icon--s" aria-hidden="true"><use href="#kf-flag"/></svg>今日買入訊號</span>
+                <b id="kpi-buy">--</b>
+                <small>全魚池「買入加碼」合計</small>
+            </div>
+            <div class="kf-reading">
+                <span class="kf-eyebrow-zh"><span class="kf-chop" aria-hidden="true">虎</span>三日猛虎</span>
+                <b id="kpi-tiger">--</b>
+                <small>強勢連續晉升</small>
+            </div>
+            <div class="kf-reading">
+                <span class="kf-eyebrow-zh"><span class="kf-chop" aria-hidden="true">洋</span>汪洋大魚</span>
+                <b id="kpi-ocean">--</b>
+                <small>全市場掃出強勢股</small>
+            </div>
+            <div class="kf-reading">
+                <span class="kf-eyebrow-zh"><svg class="kf-icon kf-icon--s" aria-hidden="true"><use href="#kf-rose"/></svg>大盤環境</span>
+                <b id="kpi-regime">--</b>
+                <small id="kpi-regime-sub">^TWII vs MA60</small>
+            </div>
+        </div>
     </div>
 
-    <!-- ===== V9.1 計畫B：頂部 KPI 摘要列 ===== -->
-    <div class="kpi-bar" id="kpi-bar" style="display:none;">
-        <div class="kpi-card">
-            <div class="kpi-label">🚀 今日買入訊號</div>
-            <div class="kpi-value" id="kpi-buy">--</div>
-            <div class="kpi-sub">全魚池「買入加碼」合計</div>
-        </div>
-        <div class="kpi-card">
-            <div class="kpi-label">🐅 三日猛虎</div>
-            <div class="kpi-value" id="kpi-tiger">--</div>
-            <div class="kpi-sub">強勢連續晉升</div>
-        </div>
-        <div class="kpi-card">
-            <div class="kpi-label">🌊 汪洋大魚</div>
-            <div class="kpi-value" id="kpi-ocean">--</div>
-            <div class="kpi-sub">全市場掃出強勢股</div>
-        </div>
-        <div class="kpi-card">
-            <div class="kpi-label">🧭 大盤環境</div>
-            <div class="kpi-value" id="kpi-regime" style="font-size:22px;">--</div>
-            <div class="kpi-sub" id="kpi-regime-sub">^TWII vs MA60</div>
-        </div>
-    </div>
-
-    <!-- ===== V8.1 魚池快速導航列 ===== -->
-    <nav class="pool-quick-nav" id="pool-quick-nav">
-        <span class="pool-nav-label">跳至魚池</span>
-        <!-- V9.1 P1：按鈕由 initPoolNav() 依 POOL_ORDER 動態生成，與魚池排列永遠同步 -->
+    <!-- 魚池導覽列（池章＋簡稱＋檔數，按鈕由 initPoolNav() 依 POOL_ORDER 動態生成） -->
+    <nav class="pool-quick-nav" id="pool-quick-nav" aria-label="跳至魚池">
+        <span class="pool-nav-label">魚池</span>
     </nav>
-    <!-- V8.6 全展開/全收合快捷列 -->
     <div class="pool-quick-actions">
-        <button class="pool-action-btn" id="expand-all-pools">⊞ 全展開</button>
-        <button class="pool-action-btn" id="collapse-all-pools">⊟ 全收合</button>
-        <button class="pool-action-btn" id="view-mode-toggle">⚡ 緊湊列表</button>
+        <div class="kf-seg" role="group" aria-label="魚池檢視">
+            <button class="pool-action-btn" id="expand-all-pools" type="button">全展開</button>
+            <button class="pool-action-btn" id="collapse-all-pools" type="button">全收合</button>
+            <button class="pool-action-btn" id="view-mode-toggle" type="button">緊湊列表</button>
+        </div>
     </div>
 
     <div id="search-result-container" class="pool-section" style="display:none;">
         <details open>
-            <summary><div class="pool-title">🛰️ 搜尋結果探測</div></summary>
+            <summary><div class="pool-title"><span class="pt-name"><svg class="kf-icon" aria-hidden="true"><use href="#kf-sound"/></svg>搜尋結果</span></div></summary>
             <div id="search-grid" class="grid-container"></div>
         </details>
     </div>
@@ -630,76 +765,71 @@
 
     <main id="main-container"></main>
 
-    <!-- ===== Dashboard 2.0（V9.1 P1：移至魚池主戰區之後） ===== -->
+    <!-- 儀表板（魚池主戰區之後） -->
     <div class="dashboard-section" id="dashboard-section" style="display:none;">
+        <div class="kf-sec-h"><div class="kf-scale"></div><p class="kf-eyebrow">Dashboard · 戰情儀表</p><h2 class="kf-h2">魚池全局</h2></div>
         <div class="dash-grid-2">
             <div class="dash-card">
-                <div class="dash-title">⚖️ 魚池多空佔比</div>
+                <div class="dash-title">魚池多空佔比</div>
                 <div class="bull-bear-wrap">
                     <canvas id="chart-bull-bear" width="160" height="160" style="max-width:160px;max-height:160px;"></canvas>
                     <div class="bull-bear-legend" id="bull-bear-legend"></div>
                 </div>
             </div>
             <div class="dash-card">
-                <div class="dash-title">🌡️ 汪洋大魚產業熱力分佈 TOP 10</div>
-                <canvas id="chart-industry" style="width:100%;max-height:220px;"></canvas>
+                <div class="dash-title">汪洋大魚產業分佈 TOP 10</div>
+                <div style="position:relative;height:220px;"><canvas id="chart-industry"></canvas></div>
             </div>
         </div>
         <div class="dash-grid-1">
             <div class="dash-card">
-                <div class="dash-title">🎯 各魚池買入加碼健康指數</div>
+                <div class="dash-title">各魚池買入加碼健康指數</div>
                 <div class="pool-health-wrap" id="pool-health-wrap"></div>
             </div>
         </div>
     </div>
 
-    <!-- 🏆 回測績效報告（任務1：backtest_report.json，持股回顧版，每週更新） -->
+    <!-- 回測績效報告（backtest_report.json，持股回顧版，每週更新） -->
     <section id="backtest-section" class="pool-section" style="display:none;">
         <details>
             <summary><div class="pool-title">
-                <span>🏆 魚池回測績效報告</span>
-                <span id="backtest-meta" style="font-size:11px;color:var(--text-muted);margin-left:auto;font-weight:normal;"></span>
+                <span class="pt-name"><svg class="kf-icon" aria-hidden="true"><use href="#kf-log"/></svg>魚池回測績效報告</span>
+                <span id="backtest-meta" class="kf-log" style="margin-left:auto;font-weight:600;"></span>
             </div></summary>
-            <div class="pool-desc">💬 對各魚池<b>目前成員</b>計算 5／30／126 交易日持有回顧績效（勝率｜平均報酬｜超額報酬 vs 加權指數）。註：採當前成員，含存活者偏誤，屬持股回顧。</div>
-            <div id="backtest-body" style="padding:8px 4px;"></div>
+            <div class="pool-desc">對各魚池<b>目前成員</b>計算 5／30／126 交易日持有回顧績效（勝率｜平均報酬｜超額報酬 vs 加權指數）。註：採當前成員，含存活者偏誤，屬持股回顧。</div>
+            <div id="backtest-body" style="padding:8px 0;"></div>
         </details>
     </section>
 
-    <!-- 2-D 戰情室公式橫幅 V8.6 -->
+    <!-- 戰情室公式句 -->
     <div class="v86-formula-banner">
         <div class="v86-formula-text">
-            <span style="color:#e74c3c">📡 題材優先</span>
-            <span class="fo">×</span>
-            <span style="color:#2980b9">🔢 籌碼確認</span>
-            <span class="fo">×</span>
-            <span style="color:#27ae60">📈 型態突破</span>
-            <span class="fo">=</span>
-            <span style="color:var(--neon-cyan)">🏆 彼夫有責 勝率最大化</span>
+            <span>題材優先</span><span class="fo">×</span><span>籌碼確認</span><span class="fo">×</span><span>型態突破</span><span class="fo">=</span><span class="fo-sig">彼夫有責 勝率最大化</span>
         </div>
-        <p style="color:var(--text-muted);font-size:.8rem;margin-top:7px;letter-spacing:.05em">先選對題材，再看籌碼與型態，量比價先，量增價漲做多 ✦ 彼夫有責戰情室 V9.7</p>
+        <p>先選對題材，再看籌碼與型態，量比價先，量增價漲做多　彼夫有責戰情室 V9.7</p>
     </div>
 
-    <!-- ===== V7.9 維運狀態列（V9.1 P1：移至頁尾前） ===== -->
+    <!-- 維運狀態列 -->
     <div class="moly-status-bar" id="moly-status-bar" style="display:none;">
-        <div class="moly-bar-title">📡 Moly 維運狀態</div>
+        <div class="moly-bar-title"><svg class="kf-icon kf-icon--s" aria-hidden="true"><use href="#kf-anchor"/></svg>Moly 維運狀態</div>
         <div class="moly-divider"></div>
-        <div class="moly-stat">🕐 最後掃描：<b id="moly-last-update">--</b></div>
+        <div class="moly-stat">最後掃描 <b id="moly-last-update">--</b></div>
         <div class="moly-divider"></div>
-        <div class="moly-stat">狀態：<span id="moly-status-badge" class="moly-status-badge">--</span></div>
+        <div class="moly-stat">狀態 <span id="moly-status-badge" class="moly-status-badge">--</span></div>
         <div class="moly-divider"></div>
-        <div class="moly-stat">⚡ API 消耗：<b id="moly-api-count">--</b> 次</div>
+        <div class="moly-stat">API 消耗 <b id="moly-api-count">--</b> 次</div>
         <div class="moly-divider"></div>
-        <div class="moly-stat">💾 快取命中：<b id="moly-cache-hits">--</b> 次</div>
+        <div class="moly-stat">快取命中 <b id="moly-cache-hits">--</b> 次</div>
         <div class="moly-divider"></div>
-        <div class="moly-stat">📊 處理檔數：<b id="moly-stocks">--</b> 支</div>
+        <div class="moly-stat">處理檔數 <b id="moly-stocks">--</b> 支</div>
     </div>
 
-    <!-- ===== 頁尾版本歷程 (V8.1) ===== -->
+    <!-- 頁尾版本歷程 -->
     <div class="footer-log-section">
-        <button class="footer-log-toggle" id="footer-log-toggle">📜 展開改版歷程 ▾</button>
+        <button class="kf-btn footer-log-toggle" id="footer-log-toggle" type="button"><svg class="kf-icon kf-icon--s" aria-hidden="true"><use href="#kf-log"/></svg><span>展開改版歷程</span></button>
         <div class="footer-log-content info-section" id="footer-log-content">
             <div class="log-content">
-                <b>🌊 汪洋大魚選股邏輯（多關篩選，門檻隨大盤環境三段式調整）：</b>
+                <b>汪洋大魚選股邏輯（多關篩選，門檻隨大盤環境三段式調整）：</b>
                 <ul>
                     <li><b>1. 動能：</b>成交量 >= 2,000 張（多頭2,000／中性2,500／空頭3,000）</li>
                     <li><b>2. 趨勢：</b>股價站穩 30MA</li>
@@ -708,53 +838,84 @@
                     <li><b>5. 籌碼方向：</b>近 30 日三大法人合計淨買超 > 0，且外資或投信至少一方同向買超，剔除「假合計正」（V9.0 強化）</li>
                     <li><b>6. 追高防護：</b>RSI &lt; 上限（多頭80／中性75／空頭70），避免買在波段高點（V9.0 新增）</li>
                 </ul>
-                <b>🐅 三日成猛虎：</b>連續 3 個交易日符合汪洋大魚標準，自動晉升，代表籌碼與趨勢具高延續性。
+                <b>三日成猛虎：</b>連續 3 個交易日符合汪洋大魚標準，自動晉升，代表籌碼與趨勢具高延續性。
                 <hr style="border: 0; border-top: 1px dashed var(--panel-border); margin: 15px 0;">
-                <b>🔗 V9.7（2026-10-19）：</b>題材觀察擴充 — 在既有被動元件之外，新增六大題材觀察池（CCL/PCB/玻纖布/樹脂、記憶體/HDD、封測、散熱/電源、資安/軟體、特用化學，共 54 檔），與被動卡娃同為純展示：不參與篩選、不影響猛虎晉升、不計入儀表板統計。Grace 題材頁改版為「題材區塊鏈」：每個題材以區塊呈現熱度（站上 MA5 比例、5 日報酬、平均評分），題材間以近 20 日日報酬相關計算連動，門檻隨大盤共同漲跌自適應（ρ ≥ max(0.6, 兩兩平均 ρ＋0.15)），雙方非降溫且至少一方升溫即串成「主題鏈」置頂；版面改為太空星空＋海浪波濤風格。<br>
-                <b>🐅 V9.6（2026-10-18）：</b>猛虎晉升改 28 天滑動窗口 — 記憶海累計次數只增不減，已有過半個股達標而失去鑑別度；改為當日汪洋命中且近 28 天內出現 ≥ 3 次才晉升，猛虎倒數徽章同步改用窗口次數。<br>
-                <b>⏸️ V9.5（2026-10-18）：</b>停牌／資料落後守門 — 🃏 被動卡娃池 6173 信昌電辦理 6% 現金減資，10/7～10/16 停止買賣，Yahoo 在停牌期間補上「收盤凍結、量 0」的資料，5 日後 MA5 等於收盤價，「收盤 ≥ MA5」一直成立，加上 30 日法人買超為正，10/14 起被判成「買入加碼」。本版在動作訊號產出後加一道守門：當日成交量為 0，或股價日期落後全市場最新交易日，一律改為「靜候觀察」並在卡片標註「訊號暫停」；汪洋大魚掃描、各魚池（含姊夫 ETF 池）與被動卡娃池皆適用，A1／A2 閘門與強勢評分不變。離線回歸測試新增 19 項。<br>
-                <b>🛡️ V9.4（2026-09-17）：</b>全市場空跑保護 —2026-09-16 那輪因機器剛喚醒、網路未就緒，yfinance 全市場下載 0 檔成功，程式仍產出全「無資料」戰報（price_date 全為 0000-00-00、汪洋大魚 0 支、猛虎池從輸出消失）、維運日誌卻回報 Success 並照常推上線；隔日 06:30 的 Grace 題材分頁再吃下這份壞檔，資料基準日變成 0000-00-00。本版於下載完成、進入雷達濾網之前加上攔截：有效股價低於 100 檔或覆蓋率低於 30% 即中止，保留前一輪戰報不覆寫、不更新記憶海、不推送，維運狀態改 Failed-NoData 供看板告警；門檻取寬（正常執行覆蓋率約 78%），只擋明顯整批失敗，不誤殺部分個股抓不到的常態。Grace 產生器同步加上第二道防線，來源戰報無效時保留既有題材檔。離線回歸測試 75 → 89 項全過。<br>
-                <b>🔁 V9.4 維運補強（2026-09-29～30）：</b>推送失敗自癒 — 09-29 21:17 排程推送遭 GitHub 短暫回 500（Internal Server Error）而失敗，戰報 commit 滯留本機，且原補推指令因「無新變更」直接略過、實際未推。git_sync 升 V1.4：無新變更時改檢查本機領先遠端的 commit 並補推，任一後續排程（孟恭 21:00／Grace 06:00／隔日雷達）即自動帶走滯留戰報；push 重試改為 4 次、退避 15→45→90 秒；雷達等待逾時同步放寬至 720 秒。新增 git_sync 離線測試 22 項，離線回歸合計 111 項全過。前端表頭版本徽章同步改為 V9.4（原「V9.2 UI」）。<br>
-                <b>🥇 V9.3（2026-08-22）：</b>姊夫爆發小魚池重新設計 — 移除 V9.2 全部 5 道動態條件（法人S/A級＋趨勢品質＋MA5突破1~3日＋金融傳產排除＋融資遽增閘門），改為貴金屬期貨 ETF 固定池：00635U 黃金期貨、00708L 黃金正2、00674R 黃金反1、00738U 白銀期貨。改因實測 34 個掃描日中 19 日掛零（56%），「趨勢已走5~8日」與「MA5剛上穿MA30 1~3日」兩條件交集過窄，本池已失去每日可用性。停損停利改依商品槓桿分級（原型／反向 -7%/+8%，正2倍槓桿 -10%/+12%），建議部位依停損幅度反推自動縮放（29,000／20,000 元）；動作訊號改純技術雙確認（收盤≥MA5 且 量比≥1.0），因期貨ETF法人買賣以自營商避險造市為主、沿用法人條件會失真；反向ETF卡片加註「訊號成立＝偏向金價下跌方向」避免誤讀。<br>
-                <b>🎨 V9.2 UI（2026-07-08）：</b>Dashboard 2.0 視覺改版 — 深海太空版換裝「極光玻璃」（紫青極光漸層背景＋磨砂玻璃質感面板＋漸層文字標題）；粉色海洋版換裝「粉紅泡泡糖・莓果馬卡龍」（淺色泡泡糖粉底＋莓紅／薰衣草／蜜桃三色光暈，深莓文字確保對比度，關閉星空層還原亮系質感）；極光版保留星空層，兩版既有版面結構不變，僅重製配色 token（--ocean-bg／--panel-bg／--neon-* 等），元件邏輯不變。<br>
-                <b>🔥 V9.2（2026-07-07）：</b>姊夫爆發小魚池改造 — 固定清單改為動態篩選（短線精銳池）：法人30日買超≥1000張（inst_grade S/A）＋趨勢向上（trend_quality STRONG/HEALTHY）＋剛站上均線（1~3日內突破）＋剔除金融/傳產，依強勢評分取前8檔；停損停利改專屬固定 -7%／+8%（強制執行，取代全局ATR動態停損）；卡片新增「建議部位」（10萬本金・單筆2%曝險反推）與「董監持股人工複核」提示；新增融資10日遽增風控閘門（FinMind，增幅≥30%自動剔除）。<br>
-                <b>🎨 V9.1 UI（2026-07-04）：</b>P1 資訊層級重排 — KPI 與魚池導航緊貼頁首、魚池主戰區前移，Dashboard／回測／公式橫幅／Moly 維運列移至魚池之後；魚池順序改決策優先（猛虎→汪洋→黃金→爆發→永動→觀察→卡娃）；導航列改由 JS 依同一順序動態生成，根除順序漂移；猛虎池預設展開；三張分頁入口卡縮為精簡按鈕列。P2 池內排序升級 — 新增「強勢評分」排序並設為預設、「買入加碼」卡片一律置頂、排序選擇 localStorage 跨日記憶。P3 卡片密度 — 新增「⚡ 緊湊列表」檢視切換（一行一股：代碼｜股名｜現價｜評分｜籌碼｜動作，點列展開完整戰情卡，選擇 localStorage 記憶，行動版自動隱藏籌碼欄）；卡片徽章雙列合併單列，卡高再減約 10%。P4 行動版動線 — 修復魚池導航列 sticky 吸頂（自 V8.6 起被圖層規則覆寫失效）；768px 以下分頁入口摺疊為 icon 圓鈕；行動版未手動選擇時預設緊湊列表。<br>
-                <b>🎯 V9.0（2026-06-08）：</b>汪洋大魚選股階段一升級（零新增 FinMind API，僅作用於汪洋大魚入池）— A1 籌碼方向閘門：第五關於合計淨買超 > 0 之外，加碼要求外資或投信至少一方同向買超，剔除「外資大賣＋投信亦賣但合計被拉正」之假合計正；A2 追高防護：新增 RSI 上限三段式（多頭 &lt;80／中性 &lt;75／空頭 &lt;70），避免追在波段高點；market_regime 新增 rsi_ceiling 欄位，戰報加列兩道關卡攔截統計。<br>
-                <b>🐟 V8.9 魚池更新（2026-06-06）：</b>🌟 彼神黃金魚池 移除 3028、新增 3675；🔭 測試員觀察水域 移除 3675（晉升彼神黃金）；🔥 姊夫爆發小魚池 縮編為 1711、1519 雙核心，另新增 4966、5312、4534、6153 四檔（版本維持 V8.9，僅調整名單）。<br>
-                <b>🌊 V8.9（2026-06-01）：</b>新增「深海戰術藍圖（雙峰巨礁與雙子海溝）」獨立分頁（stellar_blueprint.html）— 雙頂(M頭)/雙底(W底)型態戰術解析系統，含交戰藍圖 SVG 沙盤、航海防衛三階段指引、參數模擬器；聲納掃描儀以 Yahoo 奇摩股市 / Yahoo Finance 為資料源（經 CORS 代理），單一輸入框同時支援台股（自動嘗試上市 .TW／上櫃 .TWO）與美股（AAPL、NVDA 等），即時撈取日線後純前端自動偵測型態並推算頸線、等幅打擊目標與停損（幣別自動辨識 NT$／US$），結果回灌沙盤；修復 Lucide 圖示就地替換破壞 React 虛擬 DOM（removeChild 崩潰）之隱藏 Bug；主頁導覽列加入分頁入口卡片。<br>
-                <b>🚀 V8.8（2026-05-21）：</b>五大強化 — PLAN G：3/5/8 趨勢品質法則（STRONG/HEALTHY/WATCH/WEAK），卡片新增趨勢品質徽章 + 站上MA5天數徽章；PLAN I：突破天數強勢加分（最高 +8 分，與 PLAN G 最多疊加 +20）；PLAN F：量比第四關縮圈（量比 >= 1.2），預估 API 消耗降至 130–240 次；PLAN J：猛虎池精銳上限 8 支（依強勢評分保留）；PLAN H：低分股快取預篩（TTL 24h，strength_score < 15 自動跳過）；姊夫爆發小魚池 1605 華新 → 1711 永光。<br>
-                <b>🎙️ V8.8（2026-05-23）：</b>新增孟恭的道路指引獨立分頁（mengong.html）— 股癌（Gooaye）PODCAST 集數彙整分析系統，含每集 TL;DR 摘要、戰術行動修正、關鍵字搜尋、資料同步與 AI 顧問（Gemini）；主頁導覽列同步加入品牌入口按鈕。<br>
-                <b>🚀 V8.7（2026-05-17）：</b>三大功能升級 + Bug 修復 — PLAN C：MA5 突破日數追蹤（ma5_breakout_day / breakout_label / ma5_above_ma10_days），橘色徽章顯示突破天數、綠色徽章顯示 MA5↑ 持續天數；PLAN A：甜蜜點三段式升級（HIGH/MID/LOW 信心等級 sweet_confidence），⭐高信心追漲型 / 🔵中信心標準型 / ⚪觀察型回測型；PLAN B：題材標籤 15 大擴充（含 CoWoS、HBM、LEO、OLED、MLCC 等英文關鍵字，yfinance info 7 日快取），AI 金色 / 半導體藍色 / 生技綠色分色顯示；Bug-01 修復：price_date 欄位補齊（前端 Date-Lock 日期防呆修復）。<br>
-                <b>🚀 V8.6（2026-05-16）：</b>全能戰情室 UI 升級 — 引入「🔬 創造 ⚡ 創新 🎨 創意 🌐 全能」四大概念標語 chip；Noto Sans TC + Inter 字體現代化；深海太空星雲感三色背景、粉色海洋更飽和漸層、主題新增 <code>--create-glow</code> 光暈變數；Zoey 測試員體驗三優化：猛虎倒計時徽章（觀察水域卡片右上角顯示距晉升剩餘次數）、全展開/全收合快捷按鈕、資料時效警示燈（>24h 橘 / >48h 紅）。<br>
-                <b>🆕 V8.5（2026-05-14）：</b>股票卡片新增六大籌碼與技術欄位 — 籌碼訊號（雙買／投信單買／外資單買）、法人評級、強勢評分（/100）、RSI14、量比、均線排列（多頭／非多頭）；均線顯示補上 MA10；法人列 UI 重排優化間距。<br>
-                <b>🆕 V8.4（2026-05-13）：</b>新增回測績效報告區塊（backtest_report.json），展示各魚池 5/30/126 日勝率、平均報酬、超額報酬，支援展開個股明細。<br>
-                <b>🆕 V8.3（2026-05-13）：</b>移除不穩定的 Goodinfo 按鈕；行動訊號 + 鉅亨新聞 + Yahoo 報價合併為單列；輕淡海洋主題改版為粉色海洋（`[data-theme="light-ocean"]` 全色系替換）。<br>
-                <b>🆕 V8.2（2026-05-12）：</b>每張股票卡新增三大資訊入口 — 📰 鉅亨新聞、📊 Yahoo 報價、📋 Goodinfo 深度研究；移除原 Yahoo 新聞單鈕，改為三欄等寬連結列。<br>
-                <b>🚀 V8.1（2026-05-10）：</b>柔霧深洋主題、魚池快速導航列、版本歷程移至頁尾、回頂端按鈕。<br>
-                <b>🚀 V8.0（2026-05-08）：</b>本地無菌主算 + 雲端靜態展示雙軌架構、Path Immunity 設計；互動排序（法人買超/現價/成交量）、模糊搜尋支援股名、模擬倉折疊化。
+                <b>KF-V2（2026-12-06）：</b>黑潮視覺語言 v2 — 依 Zoey 方案 05（JW 12-06 拍板）：極光／星空／毛玻璃／粒子背景／打字機／呼吸框全數移除；粉紅泡泡糖淺色版改為「日航」海圖版，切換鈕改日航／夜航並記住選擇；頁首改航海日誌頭、KPI 改測深讀數列、個股卡改海圖卡；「買入加碼」改梅紅實底白字＋旗號（原綠色違反紅漲綠跌）；頁面 emoji 改海圖符號與單字池章（資料與推播不動）；全頁只留頁首洋流在動。<br>
+                <b>V9.7（2026-10-19）：</b>題材觀察擴充 — 在既有被動元件之外，新增六大題材觀察池（CCL/PCB/玻纖布/樹脂、記憶體/HDD、封測、散熱/電源、資安/軟體、特用化學，共 54 檔），與被動卡娃同為純展示：不參與篩選、不影響猛虎晉升、不計入儀表板統計。Grace 題材頁改版為「題材區塊鏈」：每個題材以區塊呈現熱度（站上 MA5 比例、5 日報酬、平均評分），題材間以近 20 日日報酬相關計算連動，門檻隨大盤共同漲跌自適應（ρ ≥ max(0.6, 兩兩平均 ρ＋0.15)），雙方非降溫且至少一方升溫即串成「主題鏈」置頂；版面改為太空星空＋海浪波濤風格。<br>
+                <b>V9.6（2026-10-18）：</b>猛虎晉升改 28 天滑動窗口 — 記憶海累計次數只增不減，已有過半個股達標而失去鑑別度；改為當日汪洋命中且近 28 天內出現 ≥ 3 次才晉升，猛虎倒數徽章同步改用窗口次數。<br>
+                <b>V9.5（2026-10-18）：</b>停牌／資料落後守門 —  被動卡娃池 6173 信昌電辦理 6% 現金減資，10/7～10/16 停止買賣，Yahoo 在停牌期間補上「收盤凍結、量 0」的資料，5 日後 MA5 等於收盤價，「收盤 ≥ MA5」一直成立，加上 30 日法人買超為正，10/14 起被判成「買入加碼」。本版在動作訊號產出後加一道守門：當日成交量為 0，或股價日期落後全市場最新交易日，一律改為「靜候觀察」並在卡片標註「訊號暫停」；汪洋大魚掃描、各魚池（含姊夫 ETF 池）與被動卡娃池皆適用，A1／A2 閘門與強勢評分不變。離線回歸測試新增 19 項。<br>
+                <b>V9.4（2026-09-17）：</b>全市場空跑保護 —2026-09-16 那輪因機器剛喚醒、網路未就緒，yfinance 全市場下載 0 檔成功，程式仍產出全「無資料」戰報（price_date 全為 0000-00-00、汪洋大魚 0 支、猛虎池從輸出消失）、維運日誌卻回報 Success 並照常推上線；隔日 06:30 的 Grace 題材分頁再吃下這份壞檔，資料基準日變成 0000-00-00。本版於下載完成、進入雷達濾網之前加上攔截：有效股價低於 100 檔或覆蓋率低於 30% 即中止，保留前一輪戰報不覆寫、不更新記憶海、不推送，維運狀態改 Failed-NoData 供看板告警；門檻取寬（正常執行覆蓋率約 78%），只擋明顯整批失敗，不誤殺部分個股抓不到的常態。Grace 產生器同步加上第二道防線，來源戰報無效時保留既有題材檔。離線回歸測試 75  89 項全過。<br>
+                <b>V9.4 維運補強（2026-09-29～30）：</b>推送失敗自癒 — 09-29 21:17 排程推送遭 GitHub 短暫回 500（Internal Server Error）而失敗，戰報 commit 滯留本機，且原補推指令因「無新變更」直接略過、實際未推。git_sync 升 V1.4：無新變更時改檢查本機領先遠端的 commit 並補推，任一後續排程（孟恭 21:00／Grace 06:00／隔日雷達）即自動帶走滯留戰報；push 重試改為 4 次、退避 154590 秒；雷達等待逾時同步放寬至 720 秒。新增 git_sync 離線測試 22 項，離線回歸合計 111 項全過。前端表頭版本徽章同步改為 V9.4（原「V9.2 UI」）。<br>
+                <b>V9.3（2026-08-22）：</b>姊夫爆發小魚池重新設計 — 移除 V9.2 全部 5 道動態條件（法人S/A級＋趨勢品質＋MA5突破1~3日＋金融傳產排除＋融資遽增閘門），改為貴金屬期貨 ETF 固定池：00635U 黃金期貨、00708L 黃金正2、00674R 黃金反1、00738U 白銀期貨。改因實測 34 個掃描日中 19 日掛零（56%），「趨勢已走5~8日」與「MA5剛上穿MA30 1~3日」兩條件交集過窄，本池已失去每日可用性。停損停利改依商品槓桿分級（原型／反向 -7%/+8%，正2倍槓桿 -10%/+12%），建議部位依停損幅度反推自動縮放（29,000／20,000 元）；動作訊號改純技術雙確認（收盤≥MA5 且 量比≥1.0），因期貨ETF法人買賣以自營商避險造市為主、沿用法人條件會失真；反向ETF卡片加註「訊號成立＝偏向金價下跌方向」避免誤讀。<br>
+                <b>V9.2 UI（2026-07-08）：</b>Dashboard 2.0 視覺改版 — 深海太空版換裝「極光玻璃」（紫青極光漸層背景＋磨砂玻璃質感面板＋漸層文字標題）；粉色海洋版換裝「粉紅泡泡糖・莓果馬卡龍」（淺色泡泡糖粉底＋莓紅／薰衣草／蜜桃三色光暈，深莓文字確保對比度，關閉星空層還原亮系質感）；極光版保留星空層，兩版既有版面結構不變，僅重製配色 token（--ocean-bg／--panel-bg／--neon-* 等），元件邏輯不變。<br>
+                <b>V9.2（2026-07-07）：</b>姊夫爆發小魚池改造 — 固定清單改為動態篩選（短線精銳池）：法人30日買超≥1000張（inst_grade S/A）＋趨勢向上（trend_quality STRONG/HEALTHY）＋剛站上均線（1~3日內突破）＋剔除金融/傳產，依強勢評分取前8檔；停損停利改專屬固定 -7%／+8%（強制執行，取代全局ATR動態停損）；卡片新增「建議部位」（10萬本金・單筆2%曝險反推）與「董監持股人工複核」提示；新增融資10日遽增風控閘門（FinMind，增幅≥30%自動剔除）。<br>
+                <b>V9.1 UI（2026-07-04）：</b>P1 資訊層級重排 — KPI 與魚池導航緊貼頁首、魚池主戰區前移，Dashboard／回測／公式橫幅／Moly 維運列移至魚池之後；魚池順序改決策優先（猛虎汪洋黃金爆發永動觀察卡娃）；導航列改由 JS 依同一順序動態生成，根除順序漂移；猛虎池預設展開；三張分頁入口卡縮為精簡按鈕列。P2 池內排序升級 — 新增「強勢評分」排序並設為預設、「買入加碼」卡片一律置頂、排序選擇 localStorage 跨日記憶。P3 卡片密度 — 新增「 緊湊列表」檢視切換（一行一股：代碼｜股名｜現價｜評分｜籌碼｜動作，點列展開完整戰情卡，選擇 localStorage 記憶，行動版自動隱藏籌碼欄）；卡片徽章雙列合併單列，卡高再減約 10%。P4 行動版動線 — 修復魚池導航列 sticky 吸頂（自 V8.6 起被圖層規則覆寫失效）；768px 以下分頁入口摺疊為 icon 圓鈕；行動版未手動選擇時預設緊湊列表。<br>
+                <b>V9.0（2026-06-08）：</b>汪洋大魚選股階段一升級（零新增 FinMind API，僅作用於汪洋大魚入池）— A1 籌碼方向閘門：第五關於合計淨買超 > 0 之外，加碼要求外資或投信至少一方同向買超，剔除「外資大賣＋投信亦賣但合計被拉正」之假合計正；A2 追高防護：新增 RSI 上限三段式（多頭 &lt;80／中性 &lt;75／空頭 &lt;70），避免追在波段高點；market_regime 新增 rsi_ceiling 欄位，戰報加列兩道關卡攔截統計。<br>
+                <b>V8.9 魚池更新（2026-06-06）：</b> 彼神黃金魚池 移除 3028、新增 3675； 測試員觀察水域 移除 3675（晉升彼神黃金）； 姊夫爆發小魚池 縮編為 1711、1519 雙核心，另新增 4966、5312、4534、6153 四檔（版本維持 V8.9，僅調整名單）。<br>
+                <b>V8.9（2026-06-01）：</b>新增「深海戰術藍圖（雙峰巨礁與雙子海溝）」獨立分頁（stellar_blueprint.html）— 雙頂(M頭)/雙底(W底)型態戰術解析系統，含交戰藍圖 SVG 沙盤、航海防衛三階段指引、參數模擬器；聲納掃描儀以 Yahoo 奇摩股市 / Yahoo Finance 為資料源（經 CORS 代理），單一輸入框同時支援台股（自動嘗試上市 .TW／上櫃 .TWO）與美股（AAPL、NVDA 等），即時撈取日線後純前端自動偵測型態並推算頸線、等幅打擊目標與停損（幣別自動辨識 NT$／US$），結果回灌沙盤；修復 Lucide 圖示就地替換破壞 React 虛擬 DOM（removeChild 崩潰）之隱藏 Bug；主頁導覽列加入分頁入口卡片。<br>
+                <b>V8.8（2026-05-21）：</b>五大強化 — PLAN G：3/5/8 趨勢品質法則（STRONG/HEALTHY/WATCH/WEAK），卡片新增趨勢品質徽章 + 站上MA5天數徽章；PLAN I：突破天數強勢加分（最高 +8 分，與 PLAN G 最多疊加 +20）；PLAN F：量比第四關縮圈（量比 >= 1.2），預估 API 消耗降至 130–240 次；PLAN J：猛虎池精銳上限 8 支（依強勢評分保留）；PLAN H：低分股快取預篩（TTL 24h，strength_score < 15 自動跳過）；姊夫爆發小魚池 1605 華新  1711 永光。<br>
+                <b>V8.8（2026-05-23）：</b>新增孟恭的道路指引獨立分頁（mengong.html）— 股癌（Gooaye）PODCAST 集數彙整分析系統，含每集 TL;DR 摘要、戰術行動修正、關鍵字搜尋、資料同步與 AI 顧問（Gemini）；主頁導覽列同步加入品牌入口按鈕。<br>
+                <b>V8.7（2026-05-17）：</b>三大功能升級 + Bug 修復 — PLAN C：MA5 突破日數追蹤（ma5_breakout_day / breakout_label / ma5_above_ma10_days），橘色徽章顯示突破天數、綠色徽章顯示 MA5 持續天數；PLAN A：甜蜜點三段式升級（HIGH/MID/LOW 信心等級 sweet_confidence），高信心追漲型 / 中信心標準型 / 觀察型回測型；PLAN B：題材標籤 15 大擴充（含 CoWoS、HBM、LEO、OLED、MLCC 等英文關鍵字，yfinance info 7 日快取），AI 金色 / 半導體藍色 / 生技綠色分色顯示；Bug-01 修復：price_date 欄位補齊（前端 Date-Lock 日期防呆修復）。<br>
+                <b>V8.6（2026-05-16）：</b>全能戰情室 UI 升級 — 引入「 創造  創新  創意  全能」四大概念標語 chip；Noto Sans TC + Inter 字體現代化；深海太空星雲感三色背景、粉色海洋更飽和漸層、主題新增 <code>--create-glow</code> 光暈變數；Zoey 測試員體驗三優化：猛虎倒計時徽章（觀察水域卡片右上角顯示距晉升剩餘次數）、全展開/全收合快捷按鈕、資料時效警示燈（>24h 橘 / >48h 紅）。<br>
+                <b>V8.5（2026-05-14）：</b>股票卡片新增六大籌碼與技術欄位 — 籌碼訊號（雙買／投信單買／外資單買）、法人評級、強勢評分（/100）、RSI14、量比、均線排列（多頭／非多頭）；均線顯示補上 MA10；法人列 UI 重排優化間距。<br>
+                <b>V8.4（2026-05-13）：</b>新增回測績效報告區塊（backtest_report.json），展示各魚池 5/30/126 日勝率、平均報酬、超額報酬，支援展開個股明細。<br>
+                <b>V8.3（2026-05-13）：</b>移除不穩定的 Goodinfo 按鈕；行動訊號 + 鉅亨新聞 + Yahoo 報價合併為單列；輕淡海洋主題改版為粉色海洋（`[data-theme="light-ocean"]` 全色系替換）。<br>
+                <b>V8.2（2026-05-12）：</b>每張股票卡新增三大資訊入口 —  鉅亨新聞、 Yahoo 報價、 Goodinfo 深度研究；移除原 Yahoo 新聞單鈕，改為三欄等寬連結列。<br>
+                <b>V8.1（2026-05-10）：</b>柔霧深洋主題、魚池快速導航列、版本歷程移至頁尾、回頂端按鈕。<br>
+                <b>V8.0（2026-05-08）：</b>本地無菌主算 + 雲端靜態展示雙軌架構、Path Immunity 設計；互動排序（法人買超/現價/成交量）、模糊搜尋支援股名、模擬倉折疊化。
             </div>
         </div>
     </div>
+</div><!-- /.wr-page -->
 
-    <footer class="footer-copyright">
-        <p>彼夫有責戰情室｜Team Stock｜每日｜<a href="https://claude.ai/artifact/S1PYa8dW6PTvEvRM4jGWu2" target="_blank" rel="noopener">回作品集</a></p>
-    </footer>
+    <footer class="kf-foot"><div class="kf-in">
+        <span><a class="foot-seal" href="https://claude.ai/artifact/S1PYa8dW6PTvEvRM4jGWu2" target="_blank" rel="noopener" title="Kuroshio Fleet 作品集" aria-label="回 Kuroshio Fleet 作品集"><svg aria-hidden="true"><use href="#seal"/></svg></a><b>彼夫有責戰情室</b></span><span>Team Stock</span><span>每日更新</span><span>僅供 Magic Lab 內部參考</span><span>Kuroshio Fleet — by JW Labs／黑潮船隊・姐夫實驗室出品</span><a href="https://claude.ai/artifact/S1PYa8dW6PTvEvRM4jGWu2" target="_blank" rel="noopener">回作品集</a>
+    </div></footer>
 
-    <!-- ===== V8.1 回頂端懸浮按鈕 ===== -->
-    <button class="back-to-top-btn" id="back-to-top" title="回到頂端">↑</button>
-
+    <!-- 回頂端：羅經花 -->
+    <button class="back-to-top-btn" id="back-to-top" title="回到頂端" aria-label="回到頂端" type="button"><svg class="kf-icon" aria-hidden="true"><use href="#kf-rose"/></svg></button>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
     <script>
-        // 1. 初始化與主題切換
-        const themeBtn = document.getElementById('theme-toggle');
+        // ===== KF-V2 顯示層工具（2026-12-06）=====
+        // 池章對照：魚池名（含 emoji 的資料 key）→ 單字池章。「測」「卡」待 JW 確認，改這一處即全頁同步
+        const POOL_CHOP = { '猛虎': '虎', '汪洋': '洋', '黃金': '金', '爆發': '爆', '楓大': '楓', '觀察水域': '測', '卡娃': '卡', '題材觀察': '題' };
+        function poolChopChar(name) {
+            for (const [k, v] of Object.entries(POOL_CHOP)) if (String(name).includes(k)) return v;
+            return '';
+        }
+        // 只在顯示層去 emoji：JSON、POOL_ORDER／POOL_SHORT 字串、LINE 推播都不動
+        function deEmoji(s) {
+            return String(s == null ? '' : s).replace(/\p{Extended_Pictographic}️?‍?|️/gu, '').replace(/\s{2,}/g, ' ').trim();
+        }
+        function poolLabelHTML(name, extraCls = '') {
+            const c = poolChopChar(name);
+            return (c ? `<span class="kf-chop ${extraCls}" aria-hidden="true">${c}</span>` : '') + `<span>${deEmoji(name)}</span>`;
+        }
+        const ICON = (id, cls = 'kf-icon kf-icon--s') => `<svg class="${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
+        // CSS 變數 → 實際色碼（light-dark() 需經瀏覽器解析，Chart.js 用）
+        const _probe = document.createElement('i'); _probe.style.display = 'none'; document.body.appendChild(_probe);
+        function cssColor(v) { _probe.style.color = `var(${v})`; return getComputedStyle(_probe).color; }
 
-        themeBtn.addEventListener('click', () => {
-            const isLight = document.documentElement.getAttribute('data-theme') === 'light-ocean';
-            document.documentElement.setAttribute('data-theme', isLight ? '' : 'light-ocean');
-            const label = isLight ? '切換粉紅泡泡糖版' : '切換極光玻璃版';
-            themeBtn.innerHTML = (isLight ? '🌸' : '🌌') + '<span class="btn-label"> ' + label + '</span>';
-            themeBtn.title = label;
-        });
+        // 1. 日航／夜航切換：沒選過跟隨系統；選過存 localStorage「kf-theme」（day／night，與站台共用）
+        //    日航寫入舊值 data-theme="light-ocean"（共用件已列為日航別名）
+        function curTheme() {
+            const t = document.documentElement.getAttribute('data-theme');
+            if (t === 'light-ocean' || t === 'day') return 'day';
+            if (t === 'night') return 'night';
+            return matchMedia('(prefers-color-scheme: light)').matches ? 'day' : 'night';
+        }
+        function syncTheme() {
+            const t = curTheme();
+            document.querySelectorAll('[data-theme-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeSet === t)));
+            if (fullData) { try { renderDashboard(fullData.dashboard_stats); } catch (e) { console.warn('Dashboard re-render error:', e); } }
+        }
+        document.querySelectorAll('[data-theme-set]').forEach(b => b.addEventListener('click', () => {
+            const t = b.dataset.themeSet;
+            document.documentElement.setAttribute('data-theme', t === 'day' ? 'light-ocean' : 'night');
+            try { localStorage.setItem('kf-theme', t); } catch (e) {}
+            syncTheme();
+        }));
+        matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { if (!document.documentElement.hasAttribute('data-theme')) syncTheme(); });
 
         // V9.1 P1：魚池排列順序（決策池優先）。導航列與主戰區共用此順序，改一處即全站同步
         const POOL_ORDER = ["🐅 三日成猛虎水池", "🌊 汪洋大魚", "🌟 彼神黃金魚池", "🔥 姊夫爆發小魚池", "🍁 楓大永動魚池", "🔭 測試員觀察水域", "🃏 被動卡娃魚池"];
@@ -773,7 +934,7 @@
         // V9.1 P3：卡片／緊湊列表檢視切換 — 寫入 localStorage，並觸發各魚池排序選單重繪
         const viewModeBtn = document.getElementById('view-mode-toggle');
         function syncViewModeBtn() {
-            if (viewModeBtn) viewModeBtn.textContent = getViewMode() === 'compact' ? '🃏 戰情卡片' : '⚡ 緊湊列表';
+            if (viewModeBtn) viewModeBtn.textContent = getViewMode() === 'compact' ? '戰情卡片' : '緊湊列表';
         }
         if (viewModeBtn) viewModeBtn.addEventListener('click', () => {
             localStorage.setItem('viewMode', getViewMode() === 'compact' ? 'card' : 'compact');
@@ -845,17 +1006,18 @@
             const trustColor = (s.trust_buy !== undefined) ? (s.trust_buy > 0 ? 'var(--up)' : 'var(--down)') : 'var(--text-main)';
 
             const isTrustBuying = s.trust_buy > 0;
-            const trustBadge = isTrustBuying ? `<span style="color:var(--neon-red); font-size:12px; font-weight:bold; margin-left:8px;">🔥 投信認養</span>` : '';
+            const trustBadge = isTrustBuying ? `<span class="tag t-up">投信認養</span>` : '';
 
+            // KF-V2：台股紅漲綠跌 — 偏多（高分、法人買、多頭排列）用 --up，次一級用浮標琥珀，其餘次要字
             const scoreVal = s.strength_score ?? 0;
-            const scoreColor = scoreVal >= 70 ? 'var(--neon-green)' : scoreVal >= 50 ? 'var(--neon-gold)' : 'var(--text-muted)';
+            const scoreColor = scoreVal >= 70 ? 'var(--up)' : scoreVal >= 50 ? 'var(--buoy)' : 'var(--ink-2)';
             const chipSignal = s.chip_signal || '無買';
-            const chipColor = chipSignal === '雙買' ? 'var(--neon-green)' : chipSignal === '投信單買' ? 'var(--neon-red)' : chipSignal === '外資單買' ? 'var(--neon-cyan)' : 'var(--text-muted)';
+            const chipColor = chipSignal === '雙買' ? 'var(--up)' : (chipSignal === '投信單買' || chipSignal === '外資單買') ? 'var(--buoy)' : 'var(--ink-2)';
             const instGrade = s.inst_grade || 'X';
             const rsi14Val = s.rsi14 != null ? s.rsi14.toFixed(1) : '--';
             const volRatioVal = s.vol_ratio != null ? s.vol_ratio.toFixed(2) : '--';
-            const bullAlignText = s.bull_align ? '✅ 多頭排列' : '⚠️ 非多頭';
-            const bullAlignColor = s.bull_align ? 'var(--neon-green)' : 'var(--text-muted)';
+            const bullAlignText = s.bull_align ? '多頭排列' : '非多頭';
+            const bullAlignColor = s.bull_align ? 'var(--up)' : 'var(--ink-2)';
 
             const indText = s.industry || '未分類';
             const uniqueId = prefix + s.stock_id;
@@ -864,15 +1026,9 @@
             const histCount = oceanHistoryMap[s.stock_id] || 0;
             const isWatchPool = poolName === '🔭 測試員觀察水域';
             const tigerCountdown = (isWatchPool && histCount > 0 && histCount < 3)
-                ? `<span class="tiger-countdown">${histCount === 2 ? '⚡ 再 1 次晉猛虎！' : '🐯 猛虎倒數 ' + (3 - histCount)}</span>`
+                ? `<span class="tiger-countdown"><span class="kf-chop" aria-hidden="true">虎</span>${histCount === 2 ? '再 1 次晉猛虎' : '猛虎倒數 ' + (3 - histCount)}</span>`
                 : '';
 
-            // V8.6 chip_signal 頂部色帶
-            const chipBorderColor = chipSignal==='雙買' ? '#FFD700'
-                : chipSignal==='投信單買' ? '#00E676'
-                : chipSignal==='外資單買' ? '#4fc3f7'
-                : 'var(--text-muted)';
-            const chipGlow = chipSignal==='雙買' ? '0 0 14px rgba(255,215,0,0.22)' : 'none';
             // V8.6 甜蜜點
             const sweetLow   = s.sweet_buy_low  || 0;
             const sweetHigh  = s.sweet_buy_high || 0;
@@ -901,35 +1057,27 @@
             };
             const themeType = themeTypeMap[s.theme_tag] || '';
             const themeTag = s.theme_tag
-                ? `<span class="tag tag-theme" data-type="${themeType}">${s.theme_tag}</span>`
+                ? `<span class="tag tag-theme" data-type="${themeType}">${deEmoji(s.theme_tag)}</span>`
                 : '';
 
             // V8.7 突破標籤
-            const breakoutLabel = s.breakout_label || '';
-            const breakoutBadge = breakoutLabel
-                ? `<span class="tag" style="background:rgba(255,160,0,.13);color:#ffb347;border:1px solid rgba(255,160,0,.3);font-size:.68rem">${breakoutLabel}</span>`
-                : '';
+            const breakoutLabel = deEmoji(s.breakout_label || '');
+            const breakoutBadge = breakoutLabel ? `<span class="tag t-buoy">${breakoutLabel}</span>` : '';
             const ma5Days = s.ma5_above_ma10_days || 0;
-            const ma5DaysBadge = ma5Days >= 5
-                ? `<span class="tag" style="background:rgba(63,185,80,.1);color:#3fb950;font-size:.67rem">MA5↑ 持續 ${ma5Days}日</span>`
-                : '';
+            const ma5DaysBadge = ma5Days >= 5 ? `<span class="tag t-ink">MA5↑ 持續 ${ma5Days}日</span>` : '';
 
             // V8.8 PLAN G：趨勢品質徽章
             const trendQuality = s.trend_quality || 'N/A';
             const trendStreak  = s.above_ma5_streak || 0;
             const tqConfig = {
-                'STRONG':  { icon: '🏔', label: '趨勢強健', bg: 'rgba(63,185,80,.13)',  color: '#3fb950', border: 'rgba(63,185,80,.35)' },
-                'HEALTHY': { icon: '📈', label: '趨勢健康', bg: 'rgba(100,255,218,.1)', color: '#64ffda', border: 'rgba(100,255,218,.3)' },
-                'WATCH':   { icon: '👀', label: '趨勢觀察', bg: 'rgba(255,160,0,.1)',   color: '#ffb347', border: 'rgba(255,160,0,.3)' },
-                'WEAK':    { icon: '📉', label: '趨勢弱',   bg: 'rgba(139,148,158,.1)', color: '#8b949e', border: 'rgba(139,148,158,.25)' },
+                'STRONG':  { label: '趨勢強健', cls: 't-up' },
+                'HEALTHY': { label: '趨勢健康', cls: 't-link' },
+                'WATCH':   { label: '趨勢觀察', cls: 't-buoy' },
+                'WEAK':    { label: '趨勢弱',   cls: 't-mute' },
             };
             const tqCfg = tqConfig[trendQuality];
-            const trendQualityBadge = tqCfg
-                ? `<span class="tag" style="background:${tqCfg.bg};color:${tqCfg.color};border:1px solid ${tqCfg.border};font-size:.68rem">${tqCfg.icon} ${tqCfg.label}</span>`
-                : '';
-            const trendStreakBadge = trendStreak >= 3
-                ? `<span class="tag" style="background:rgba(63,185,80,.08);color:#3fb950;border:1px solid rgba(63,185,80,.2);font-size:.67rem">站上MA5 ${trendStreak}日</span>`
-                : '';
+            const trendQualityBadge = tqCfg ? `<span class="tag ${tqCfg.cls}">${tqCfg.label}</span>` : '';
+            const trendStreakBadge = trendStreak >= 3 ? `<span class="tag t-ink">站上MA5 ${trendStreak}日</span>` : '';
 
             // V9.2 Zoey：姊夫池動態停利% 標籤（取代固定 +15%/+50% 文字，避免與短打-7%/+8%參數不符）
             const firstTargetPct = (slClose && firstTarget) ? ((firstTarget / slClose - 1) * 100).toFixed(1) : null;
@@ -937,160 +1085,153 @@
             const showFinalTarget = s.target_price !== firstTarget;
             // V9.2 Zoey：姊夫池專屬欄位（建議部位／董監持股人工複核提示）
             const suggestedPosition = s.suggested_position || 0;
-            const directorNote = s.director_holding_note || '';
+            const directorNote = deEmoji(s.director_holding_note || '');
             // V9.3：姊夫池貴金屬 ETF 專屬欄位（商品風險說明／訊號方向／籌碼解讀）
-            const etfNote      = s.etf_note || '';
+            const etfNote      = deEmoji(s.etf_note || '');
             const etfKind      = s.etf_kind || '';
-            const signalDirNote = s.signal_direction_note || '';
-            const chipNote     = s.chip_note || '';
+            const signalDirNote = deEmoji(s.signal_direction_note || '');
+            const chipNote     = deEmoji(s.chip_note || '');
             // V9.5：停牌／資料落後守門提示（radar.py _apply_trading_halt_guard）
-            const dataNote     = s.data_note || '';
-            const etfKindColor = etfKind === '槓桿' ? '#ff6b6b' : etfKind === '反向' ? '#c792ea' : '#ffd166';
+            const dataNote     = deEmoji(s.data_note || '');
+            const etfKindColor = etfKind === '槓桿' ? 'var(--buoy)' : etfKind === '反向' ? 'var(--link)' : 'var(--ink-2)';
+            const etfKindCls   = etfKind === '槓桿' ? 't-buoy' : etfKind === '反向' ? 't-link' : 't-ink';
             const etfLev = Math.abs(s.etf_leverage || 1);
             const etfBadgeText = etfKind === '槓桿' ? `正${etfLev}倍槓桿` : etfKind === '反向' ? `反向${etfLev}倍` : '原型';
 
             const hasSweetData = sweetLow > 0 && isBuy;
-            // V8.6 評分條漸層
-            const scoreBarGrad = scoreVal>=70 ? 'linear-gradient(90deg,#00E676,#64FFDA)'
-                : scoreVal>=50 ? 'linear-gradient(90deg,#f39c12,#FFD700)'
-                : 'linear-gradient(90deg,#555,#8892B0)';
-            // V8.6 grade 徽章
+            const scoreBarColor = scoreVal >= 70 ? 'var(--up)' : scoreVal >= 50 ? 'var(--buoy)' : 'var(--ink-3)';
             const gradeBadge = `<span class="grade-badge grade-${instGrade}">${instGrade}</span>`;
+            const badges = [`<span class="industry-badge">${indText}</span>`,
+                etfKind ? `<span class="tag ${etfKindCls}">${etfBadgeText}</span>` : '', themeTag, trustBadge].join('');
+            const confText = ({'HIGH':'高信心','MID':'中信心','LOW':'觀察型'})[s.sweet_confidence||'MID'] || '中信心';
+            const confCls = ({'HIGH':'sweet-conf-HIGH','MID':'sweet-conf-MID','LOW':'sweet-conf-LOW'})[s.sweet_confidence||'MID'] || 'sweet-conf-MID';
 
             return `
-                <div class="card ${isBuy ? 'is-buy' : ''}" style="border-top-color:${chipBorderColor};box-shadow:${chipGlow};">
+                <div class="card ${isBuy ? 'is-buy' : ''}">
                     ${tigerCountdown}
                     <div class="stock-header">
                         <div>
-                            <span class="stock-id">${s.stock_id}</span>
-                            <span class="stock-name">${s.stock_name} <span class="industry-badge">${indText}</span>${etfKind ? `<span class="tag" style="background:rgba(255,209,102,.1);color:${etfKindColor};border:1px solid ${etfKindColor}55;font-size:.66rem;margin-left:4px;">${etfBadgeText}</span>` : ''}${themeTag ? `<span style="margin-left:4px;">${themeTag}</span>` : ''}${trustBadge}</span>
+                            <span class="stock-id">${s.stock_id}</span><span class="stock-name">${s.stock_name}</span>
+                            <div class="stock-badges">${badges}</div>
                         </div>
                     </div>
 
                     <!-- ① 價格動能 -->
                     <div class="card-zone">
-                        <div class="zone-label">📈 價格動能</div>
+                        <div class="zone-label">價格動能</div>
                         <div class="data-row"><span>現價</span><b class="highlight">${s.close}</b></div>
                         <div class="data-row"><span>成交量</span><b>${s.volume.toLocaleString()}</b></div>
                         <div class="data-row"><span>5MA/10MA/30MA</span><b>${s.ma5} / ${s.ma10 ?? '--'} / ${s.ma30}</b></div>
                         <div class="score-bar-wrap">
                             <div class="data-row" style="margin-bottom:3px;">
                                 <span>強勢評分</span>
-                                <b style="color:${scoreColor};font-size:17px;font-weight:bold;">${scoreVal}<span style="font-size:11px;opacity:.55;">/100</span></b>
+                                <b style="color:${scoreColor};font-size:17px;">${scoreVal}<span style="font-size:12px;color:var(--ink-3);">/100</span></b>
                             </div>
-                            <div class="score-bar-track"><div class="score-bar-fill" style="width:${scoreVal}%;background:${scoreBarGrad};"></div></div>
+                            <div class="score-bar-track"><div class="score-bar-fill" style="width:${scoreVal}%;background:${scoreBarColor};"></div></div>
                         </div>
                         <div class="data-row"><span>RSI14 / 量比</span><b>${rsi14Val} / ${volRatioVal}x</b></div>
                         <div class="data-row"><span>均線排列</span><b style="color: ${bullAlignColor};">${bullAlignText}</b></div>
-                        ${(breakoutBadge || ma5DaysBadge || trendQualityBadge || trendStreakBadge) ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 0;">${breakoutBadge}${ma5DaysBadge}${trendQualityBadge}${trendStreakBadge}</div>` : ''}
+                        ${(breakoutBadge || ma5DaysBadge || trendQualityBadge || trendStreakBadge) ? `<div style="display:flex;gap:4px;flex-wrap:wrap;margin:6px 0 0;">${breakoutBadge}${ma5DaysBadge}${trendQualityBadge}${trendStreakBadge}</div>` : ''}
                     </div>
 
                     <!-- ② 籌碼評級 -->
                     <div class="card-zone">
-                        <div class="zone-label">🔢 籌碼評級 <span style="margin-left:auto;color:${instColor};font-size:11px;font-weight:bold;">總法人 ${instText}</span></div>
-                        <div class="data-row" style="background: rgba(255,215,0,0.05); padding: 6px 10px; border-radius: var(--radius-sm); border-left: 3px solid var(--neon-gold); margin-bottom: 8px;">
-                            <span style="font-size: 13px; color: var(--text-muted);">30日外資 <b style="color: ${foreignColor}; font-weight: bold;">${foreignText}</b></span>
-                            <span style="font-size: 13px; color: var(--text-muted);">30日投信 <b style="color: ${trustColor}; font-size: 15px; font-weight: bold;">${trustText}</b></span>
+                        <div class="zone-label">籌碼評級 <span style="margin-left:auto;color:${instColor};font:700 12px/1 var(--f-n);letter-spacing:0;">總法人 ${instText}</span></div>
+                        <div class="data-row dr-box">
+                            <span style="font-size: 13px;">30日外資 <b style="color: ${foreignColor};">${foreignText}</b></span>
+                            <span style="font-size: 13px;">30日投信 <b style="color: ${trustColor};">${trustText}</b></span>
                         </div>
-                        <div class="data-row" style="background: rgba(100,255,218,0.04); padding: 6px 10px; border-radius: var(--radius-sm); border-left: 3px solid var(--neon-cyan); margin-bottom: 0;">
-                            <span style="font-size: 13px; color: var(--text-muted);">籌碼訊號 <b style="color: ${chipColor}; font-weight: bold;">${chipSignal}</b></span>
-                            <span style="font-size: 13px; color: var(--text-muted);">評級 ${gradeBadge}</span>
+                        <div class="data-row dr-box" style="margin-bottom:0;">
+                            <span style="font-size: 13px;">籌碼訊號 <b style="color: ${chipColor};font-family:var(--f-b);">${chipSignal}</b></span>
+                            <span style="font-size: 13px;">評級 ${gradeBadge}</span>
                         </div>
                     </div>
 
                     <!-- ③ 操作決策 -->
                     <div class="card-zone">
-                        <div class="zone-label">🎯 操作決策</div>
+                        <div class="zone-label">操作決策</div>
                         ${hasSweetData ? `
-                        <div class="sweet-zone" style="margin-top:0;">
-                            <div class="sweet-zone-title">🍬 甜蜜買進區間 <span class="${({'HIGH':'sweet-conf-HIGH','MID':'sweet-conf-MID','LOW':'sweet-conf-LOW'})[s.sweet_confidence||'MID']||'sweet-conf-MID'}">${({'HIGH':'⭐ 高信心','MID':'🔵 中信心','LOW':'⚪ 觀察型'})[s.sweet_confidence||'MID']}</span></div>
-                            <div class="sweet-zone-range">NTD ${sweetLow} ～ NTD ${sweetHigh}</div>
+                        <div class="sweet-zone">
+                            <div class="sweet-zone-title">甜蜜買進區間 <span class="${confCls}">${confText}</span></div>
+                            <div class="sweet-zone-range">NTD ${sweetLow} ～ ${sweetHigh}</div>
                             <div class="sweet-price-row">
                                 <div class="sweet-price-item">
-                                    <span class="sweet-price-label">🎯 第一停利</span>
-                                    <span class="sweet-price-val" style="color:var(--up);">NTD ${firstTarget}</span>
-                                    <span style="font-size:10px;color:var(--up);opacity:.8;">${firstTargetPct !== null ? '+' + firstTargetPct + '%' : ''}</span>
+                                    <span class="sweet-price-label">第一停利</span>
+                                    <span class="sweet-price-val" style="color:var(--up);">${firstTarget}</span>
+                                    <span class="sweet-price-pct" style="color:var(--up);">${firstTargetPct !== null ? '+' + firstTargetPct + '%' : ''}</span>
                                 </div>
                                 ${showFinalTarget ? `
                                 <div class="sweet-price-item">
-                                    <span class="sweet-price-label">🏆 最終目標</span>
-                                    <span class="sweet-price-val" style="color:var(--neon-gold);">NTD ${s.target_price}</span>
-                                    <span style="font-size:10px;color:var(--neon-gold);opacity:.8;">${finalTargetPct !== null ? '+' + finalTargetPct + '%' : ''}</span>
+                                    <span class="sweet-price-label">最終目標</span>
+                                    <span class="sweet-price-val" style="color:var(--buoy);">${s.target_price}</span>
+                                    <span class="sweet-price-pct" style="color:var(--buoy);">${finalTargetPct !== null ? '+' + finalTargetPct + '%' : ''}</span>
                                 </div>` : ''}
                                 <div class="sweet-price-item">
-                                    <span class="sweet-price-label">🛡️ 停損價</span>
-                                    <span class="sweet-price-val" style="color:var(--down);">NTD ${s.stop_loss}</span>
-                                    <span style="font-size:10px;color:var(--down);opacity:.8;">${slLabel}</span>
+                                    <span class="sweet-price-label">停損價</span>
+                                    <span class="sweet-price-val" style="color:var(--down);">${s.stop_loss}</span>
+                                    <span class="sweet-price-pct" style="color:var(--down);">${slLabel}</span>
                                 </div>
                             </div>
                         </div>` : ''}
                         ${suggestedPosition ? `
-                        <div class="data-row" style="background: rgba(100,255,218,0.04); padding: 6px 10px; border-radius: var(--radius-sm); border-left: 3px solid var(--neon-cyan); margin-top: 8px;">
-                            <span style="font-size: 13px; color: var(--text-muted);">💰 建議部位（10萬本金・單筆2%曝險）</span>
-                            <b style="color: var(--neon-cyan);">NTD ${suggestedPosition.toLocaleString()}</b>
+                        <div class="data-row dr-box">
+                            <span style="font-size: 13px;">建議部位（10萬本金・單筆2%曝險）</span>
+                            <b>NTD ${suggestedPosition.toLocaleString()}</b>
                         </div>` : ''}
                         ${directorNote ? `
-                        <div class="data-row" style="background: rgba(255,160,0,.08); padding: 6px 10px; border-radius: var(--radius-sm); border-left: 3px solid #ffb347; margin-top: 6px;">
-                            <span style="font-size: 12px; color: #ffb347;">${directorNote}</span>
-                        </div>` : ''}
+                        <div class="data-row dr-note">${ICON('kf-light')}<span>${directorNote}</span></div>` : ''}
                         ${(etfNote && !hasSweetData) ? `
-                        <div class="data-row" style="background: rgba(100,255,218,0.04); padding: 6px 10px; border-radius: var(--radius-sm); border-left: 3px solid var(--neon-cyan); margin-top: 6px;">
-                            <span style="font-size: 13px; color: var(--text-muted);">🛡️ 停損 ／ 🎯 停利</span>
+                        <div class="data-row dr-box">
+                            <span style="font-size: 13px;">停損 ／ 停利</span>
                             <b><span style="color:var(--down);">${s.stop_loss}</span> ／ <span style="color:var(--up);">${s.target_price}</span></b>
                         </div>` : ''}
                         ${etfNote ? `
-                        <div style="display:block; background: rgba(255,160,0,.08); padding: 7px 10px; border-radius: var(--radius-sm); border-left: 3px solid ${etfKindColor}; margin-top: 6px;">
-                            <div style="font-size: 12px; color: ${etfKindColor}; line-height: 1.55;">${etfNote}</div>
-                            ${signalDirNote ? `<div style="font-size: 12px; color: var(--text-muted); margin-top: 4px; line-height: 1.5;">${signalDirNote}</div>` : ''}
-                            ${chipNote ? `<div style="font-size: 11px; color: var(--text-muted); opacity: .8; margin-top: 4px; line-height: 1.5;">${chipNote}</div>` : ''}
+                        <div style="display:block; padding: 6px 0 6px 10px; border-left: 2px solid ${etfKindColor}; margin: 6px 0;">
+                            <div style="font-size: 13px; color: ${etfKindColor}; line-height: 1.55;">${etfNote}</div>
+                            ${signalDirNote ? `<div style="font-size: 13px; color: var(--ink-2); margin-top: 4px; line-height: 1.5;">${signalDirNote}</div>` : ''}
+                            ${chipNote ? `<div style="font-size: 12px; color: var(--ink-3); margin-top: 4px; line-height: 1.5;">${chipNote}</div>` : ''}
                         </div>` : ''}
                         ${dataNote ? `
-                        <div class="data-row" style="background: rgba(255,160,0,.08); padding: 6px 10px; border-radius: var(--radius-sm); border-left: 3px solid #ffb347; margin-top: 6px;">
-                            <span style="font-size: 12px; color: #ffb347;">${dataNote}</span>
-                        </div>` : ''}
-                        <div style="display: flex; gap: 8px; margin-top: ${hasSweetData ? '12px' : '0'};">
-                            <div class="action-box ${isBuy ? 'buy' : 'watch'}" style="flex: 2; margin-top: 0;">
-                                ${isBuy ? '🚀 買入加碼' : '📡 靜候觀察'}
-                            </div>
-                            <a href="https://www.cnyes.com/twstock/${s.stock_id}" target="_blank" style="text-decoration: none; flex: 1; display: flex; align-items: center; justify-content: center; padding: 0 6px; background: rgba(100, 255, 218, 0.05); color: var(--neon-cyan); border: 1px solid var(--panel-border); border-radius: var(--radius-sm); font-size: 12px; font-weight: bold; transition: 0.3s; white-space: nowrap;" title="鉅亨網 — 即時新聞">
-                                📰 鉅亨
-                            </a>
-                            <a href="https://tw.stock.yahoo.com/quote/${s.stock_id}" target="_blank" style="text-decoration: none; flex: 1; display: flex; align-items: center; justify-content: center; padding: 0 6px; background: rgba(100, 255, 218, 0.05); color: var(--neon-cyan); border: 1px solid var(--panel-border); border-radius: var(--radius-sm); font-size: 12px; font-weight: bold; transition: 0.3s; white-space: nowrap;" title="Yahoo Finance — 即時股價">
-                                📊 Yahoo
-                            </a>
+                        <div class="data-row dr-note">${ICON('kf-reef')}<span>${dataNote}</span></div>` : ''}
+                        <div class="action-row" style="margin-top: ${hasSweetData ? '10px' : '4px'};">
+                            ${isBuy
+                                ? `<div class="kf-btn kf-btn--sig action-box buy">${ICON('kf-flag')}買入加碼</div>`
+                                : `<div class="kf-btn kf-btn--quiet action-box watch">${ICON('kf-buoy')}靜候觀察</div>`}
+                            <a class="kf-btn card-link" href="https://www.cnyes.com/twstock/${s.stock_id}" target="_blank" rel="noopener" title="鉅亨網 — 即時新聞">鉅亨</a>
+                            <a class="kf-btn card-link" href="https://tw.stock.yahoo.com/quote/${s.stock_id}" target="_blank" rel="noopener" title="Yahoo Finance — 即時股價">Yahoo</a>
                         </div>
                     </div>
 
-                    <details style="margin-top: 15px;">
-                        <summary style="list-style: none; outline: none; cursor: pointer; background: rgba(0, 0, 0, 0.2); padding: 10px 12px; border-radius: 6px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--neon-gold); font-weight: bold; letter-spacing: 0.5px; user-select: none;">
-                            <span>🛠️ Beta user 模擬倉</span>
-                            <span style="font-size: 10px; transition: transform 0.3s;">▼</span>
+                    <details style="margin-top: 12px;">
+                        <summary class="sim-summary">
+                            <span>Beta user 模擬倉</span>
+                            <span style="font-size: 12px; transition: transform 0.12s;">▾</span>
                         </summary>
                         <style>
-                            details[open] > summary span:last-child { transform: rotate(180deg); }
+                            details[open] > summary.sim-summary span:last-child { transform: rotate(180deg); }
                         </style>
-                        <div class="sim-panel" style="margin-top: 10px;">
+                        <div class="sim-panel">
                             <div class="sim-input-grid">
-                                <div style="display: flex; flex-direction: column; gap: 4px;">
-                                    <span style="font-size: 10px; color: var(--text-muted); padding-left: 2px;">持股價位</span>
+                                <label style="display: flex; flex-direction: column; gap: 4px;">
+                                    <span class="sim-label">持股價位</span>
                                     <input type="number" id="price-${uniqueId}" class="sim-input" placeholder="${hasSweetData ? sweetLow : '0.0'}" value="${hasSweetData ? sweetLow : ''}" oninput="updateSim('${uniqueId}')">
-                                </div>
-                                <div style="display: flex; flex-direction: column; gap: 4px;">
-                                    <span style="font-size: 10px; color: var(--text-muted); padding-left: 2px;">持股股數</span>
+                                </label>
+                                <label style="display: flex; flex-direction: column; gap: 4px;">
+                                    <span class="sim-label">持股股數</span>
                                     <input type="number" id="shares-${uniqueId}" class="sim-input" placeholder="1000">
-                                </div>
-                                <div style="display: flex; flex-direction: column; gap: 4px;">
-                                    <span style="font-size: 10px; color: var(--text-muted); padding-left: 2px;">停利比例 (%)</span>
+                                </label>
+                                <label style="display: flex; flex-direction: column; gap: 4px;">
+                                    <span class="sim-label">停利比例 (%)</span>
                                     <input type="number" id="target-pct-${uniqueId}" class="sim-input" value="50" oninput="updateSim('${uniqueId}')">
-                                </div>
-                                <div style="display: flex; flex-direction: column; gap: 4px;">
-                                    <span style="font-size: 10px; color: var(--text-muted); padding-left: 2px;">停損比例 (%)</span>
+                                </label>
+                                <label style="display: flex; flex-direction: column; gap: 4px;">
+                                    <span class="sim-label">停損比例 (%)</span>
                                     <input type="number" id="stop-pct-${uniqueId}" class="sim-input" value="10" oninput="updateSim('${uniqueId}')">
-                                </div>
+                                </label>
                             </div>
                             <div class="sim-result">
-                                <div class="result-row"><span>🎯 模擬停利點參考</span><b id="profit-${uniqueId}" style="color: var(--up);">--</b></div>
-                                <div class="result-row"><span>✂️ 模擬停損點參考</span><b id="loss-${uniqueId}" style="color: var(--down);">--</b></div>
+                                <div class="result-row"><span>模擬停利點參考</span><b id="profit-${uniqueId}" style="color: var(--up);">--</b></div>
+                                <div class="result-row"><span>模擬停損點參考</span><b id="loss-${uniqueId}" style="color: var(--down);">--</b></div>
                             </div>
                         </div>
                     </details>
@@ -1098,7 +1239,7 @@
             `;
         }
 
-        // 4. 儀表板渲染（Dashboard 2.0）
+        // 4. 儀表板渲染（Dashboard 2.0）— KF-V2：顏色全讀 CSS 變數，切換日航／夜航時重繪
         let bullBearChart = null;
         let industryChart = null;
 
@@ -1107,14 +1248,16 @@
             if (typeof Chart === 'undefined') { console.warn('Chart.js not loaded, skipping dashboard'); return; }
             document.getElementById('dashboard-section').style.display = 'block';
 
-            const CYAN   = 'rgba(100,255,218,0.75)';
-            const GREEN  = 'rgba(0,230,118,0.85)';
-            const MUTED  = 'rgba(136,146,176,0.45)';
-            const GOLD   = 'rgba(255,215,0,0.75)';
-            const GRID   = 'rgba(100,255,218,0.08)';
-            const TICK   = '#8892B0';
+            const SUB   = cssColor('--sub');
+            const MUTED = cssColor('--d2');
+            const RULE  = cssColor('--rule');
+            const INK   = cssColor('--ink');
+            const TICK  = cssColor('--ink-2');
+            const SURF  = cssColor('--surface');
+            const FONT_N = getComputedStyle(document.documentElement).getPropertyValue('--f-n').trim() || 'sans-serif';
+            const FONT_B = getComputedStyle(document.documentElement).getPropertyValue('--f-b').trim() || 'sans-serif';
 
-            // ① 多空佔比 Doughnut
+            // ① 多空佔比 Doughnut（買入＝梅紅，與買入訊號同色）
             const buy   = stats.action_ratio?.buy   || 0;
             const watch = stats.action_ratio?.watch || 0;
             const total = buy + watch;
@@ -1127,14 +1270,15 @@
                     labels: ['買入加碼', '靜候觀察'],
                     datasets: [{
                         data: [buy, watch],
-                        backgroundColor: [GREEN, MUTED],
-                        borderColor: ['#00E676', '#8892B0'],
+                        backgroundColor: [SUB, MUTED],
+                        borderColor: [SURF, SURF],
                         borderWidth: 2,
-                        hoverOffset: 6,
+                        hoverOffset: 0,
                     }]
                 },
                 options: {
                     responsive: false,
+                    animation: false,
                     cutout: '68%',
                     plugins: {
                         legend: { display: false },
@@ -1148,25 +1292,25 @@
                     beforeDraw(chart) {
                         const { width, height, ctx: c } = chart;
                         c.save();
-                        c.font = 'bold 22px PingFang TC, sans-serif';
-                        c.fillStyle = '#64FFDA';
+                        c.font = `800 26px ${FONT_N}`;
+                        c.fillStyle = INK;
                         c.textAlign = 'center';
                         c.textBaseline = 'middle';
                         c.fillText(buyPct + '%', width / 2, height / 2 - 8);
-                        c.font = '11px PingFang TC, sans-serif';
-                        c.fillStyle = '#8892B0';
-                        c.fillText('買入', width / 2, height / 2 + 14);
+                        c.font = `500 12px ${FONT_B}`;
+                        c.fillStyle = TICK;
+                        c.fillText('買入', width / 2, height / 2 + 16);
                         c.restore();
                     }
                 }]
             });
 
             document.getElementById('bull-bear-legend').innerHTML = `
-                <span><i class="legend-dot" style="background:#00E676"></i>買入加碼 <b style="color:#E6F1FF">${buy} 支</b></span>
-                <span><i class="legend-dot" style="background:#8892B0"></i>靜候觀察 <b style="color:#E6F1FF">${watch} 支</b></span>
-                <span style="font-size:11px;margin-top:4px;">共 ${total} 支持股</span>`;
+                <span><i class="legend-dot" style="background:var(--sub)"></i>買入加碼 <b>${buy} 支</b></span>
+                <span><i class="legend-dot" style="background:var(--d2)"></i>靜候觀察 <b>${watch} 支</b></span>
+                <span style="font-size:12px;margin-top:4px;">共 ${total} 支持股</span>`;
 
-            // ② 產業熱力分佈 Horizontal Bar
+            // ② 產業分佈 Horizontal Bar（第一名梅紅、其餘大陸棚色）
             const indData = (stats.industry_distribution || []).slice(0, 10);
             if (industryChart) industryChart.destroy();
             industryChart = new Chart(document.getElementById('chart-industry'), {
@@ -1176,24 +1320,22 @@
                     datasets: [{
                         label: '進場支數',
                         data: indData.map(d => d.count),
-                        backgroundColor: indData.map((_, i) =>
-                            i === 0 ? '#c2306b' :  /* 品牌規範 v1：梅紅只給第一名 */
-                            i <= 2  ? 'rgba(100,255,218,0.6)'  :
-                            i <= 5  ? 'rgba(100,255,218,0.4)'  : 'rgba(136,146,176,0.35)'),
-                        borderRadius: 4,
+                        backgroundColor: indData.map((_, i) => i === 0 ? SUB : MUTED),
+                        borderRadius: 0,
                     }]
                 },
                 options: {
                     indexAxis: 'y',
                     responsive: true,
                     maintainAspectRatio: false,
+                    animation: false,
                     plugins: {
                         legend: { display: false },
                         tooltip: { callbacks: { label: ctx => ` ${ctx.raw} 支` }}
                     },
                     scales: {
-                        x: { grid: { color: GRID }, ticks: { color: TICK, stepSize: 1 } },
-                        y: { grid: { display: false }, ticks: { color: TICK, font: { size: 11 } } }
+                        x: { grid: { color: RULE }, border: { color: RULE }, ticks: { color: TICK, stepSize: 1, font: { family: FONT_N, size: 12 } } },
+                        y: { grid: { display: false }, border: { color: RULE }, ticks: { color: TICK, font: { family: FONT_B, size: 12 } } }
                     }
                 }
             });
@@ -1207,15 +1349,14 @@
                 const d = poolStats[pname];
                 if (!d) return;
                 const pct = d.total > 0 ? Math.round(d.buy / d.total * 100) : 0;
-                const color = pct >= 50 ? '#00E676' : pct > 0 ? '#FFD700' : '#8892B0';
-                const shortName = pname.replace(/[🔥🍁🌟🔭🐅]/u, '').trim();
+                const color = pct >= 50 ? 'var(--d3)' : pct > 0 ? 'var(--d2)' : 'var(--rule)';
                 wrap.innerHTML += `
                     <div class="pool-health-row">
-                        <div class="pool-health-name" title="${pname}">${shortName}</div>
+                        <div class="pool-health-name" title="${deEmoji(pname)}">${poolLabelHTML(pname)}</div>
                         <div class="pool-health-track">
                             <div class="pool-health-fill" style="width:${pct}%;background:${color};"></div>
                         </div>
-                        <div class="pool-health-pct" style="color:${color}">${pct}%<br><span style="font-size:10px;color:#8892B0">${d.buy}/${d.total}</span></div>
+                        <div class="pool-health-pct">${pct}%<br><small>${d.buy}/${d.total}</small></div>
                     </div>`;
             });
         }
@@ -1246,9 +1387,9 @@
         function createCompactRow(s, isWangYang, poolName) {
             const isBuy = s.action === '買入加碼';
             const scoreVal = s.strength_score ?? 0;
-            const scoreColor = scoreVal >= 70 ? 'var(--neon-green)' : scoreVal >= 50 ? 'var(--neon-gold)' : 'var(--text-muted)';
+            const scoreColor = scoreVal >= 70 ? 'var(--up)' : scoreVal >= 50 ? 'var(--buoy)' : 'var(--ink-2)';
             const chipSignal = s.chip_signal || '無買';
-            const chipColor = chipSignal === '雙買' ? 'var(--neon-green)' : chipSignal === '投信單買' ? 'var(--neon-red)' : chipSignal === '外資單買' ? 'var(--neon-cyan)' : 'var(--text-muted)';
+            const chipColor = chipSignal === '雙買' ? 'var(--up)' : (chipSignal === '投信單買' || chipSignal === '外資單買') ? 'var(--buoy)' : 'var(--ink-2)';
             return `<details class="compact-row ${isBuy ? 'is-buy' : ''}">
                 <summary class="compact-summary">
                     <span class="cr-id">${s.stock_id}</span>
@@ -1256,7 +1397,7 @@
                     <span class="cr-close">${s.close}</span>
                     <span class="cr-score" style="color:${scoreColor};">${scoreVal}</span>
                     <span class="cr-chip" style="color:${chipColor};">${chipSignal}</span>
-                    <span class="cr-action ${isBuy ? 'buy' : 'watch'}">${isBuy ? '🚀 買入' : '📡 觀察'}</span>
+                    <span class="cr-action ${isBuy ? 'buy' : 'watch'}">${isBuy ? ICON('kf-flag', 'kf-icon') + '買入' : '觀察'}</span>
                 </summary>
                 <div class="compact-card-wrap">${createCard(s, isWangYang, 'main-', poolName)}</div>
             </details>`;
@@ -1272,9 +1413,9 @@
             // 🃏 被動卡娃魚池：依 Tier 分層展示（純展示，不參與篩選）
             if (poolName === '🃏 被動卡娃魚池') {
                 const tierLabel = {
-                    'Tier 1': '🥇 Tier 1 核心',
-                    'Tier 2': '🥈 Tier 2 主力',
-                    'Tier 3': '🥉 Tier 3 衛星'
+                    'Tier 1': 'Tier 1 核心',
+                    'Tier 2': 'Tier 2 主力',
+                    'Tier 3': 'Tier 3 衛星'
                 };
                 const tierOrder = ['Tier 1', 'Tier 2', 'Tier 3'];
                 const tierGroups = {};
@@ -1292,7 +1433,7 @@
                     const tierDetails = document.createElement('details');
                     tierDetails.className = 'industry-details';
                     tierDetails.setAttribute('open', '');
-                    tierDetails.innerHTML = `<summary><div class="industry-section-title">${tierLabel[t] || t} (${tierGroups[t].length} 檔) <span class="ind-arrow">▼</span></div></summary>`;
+                    tierDetails.innerHTML = `<summary><div class="industry-section-title">${tierLabel[t] || t} (${tierGroups[t].length} 檔) <span class="ind-arrow">▾</span></div></summary>`;
                     const tierGrid = document.createElement('div');
                     tierGrid.className = gridClass;
                     tierGrid.style.paddingTop = '5px';
@@ -1315,7 +1456,7 @@
                 for (const [ind, indStocks] of Object.entries(industryGroups)) {
                     const indDetails = document.createElement('details');
                     indDetails.className = 'industry-details';
-                    indDetails.innerHTML = `<summary><div class="industry-section-title">🏷️ 【${ind}】族群 (${indStocks.length} 檔) <span class="ind-arrow">▼</span></div></summary>`;
+                    indDetails.innerHTML = `<summary><div class="industry-section-title">【${ind}】族群 (${indStocks.length} 檔) <span class="ind-arrow">▾</span></div></summary>`;
 
                     const indGrid = document.createElement('div');
                     indGrid.className = gridClass;
@@ -1342,21 +1483,25 @@
                 // 更新時間顯示 + V8.6 時效警示燈
                 const updateTimeEl = document.getElementById('update-time');
                 if(updateTimeEl && json_data.last_updated) {
-                    updateTimeEl.innerText = "⏱️ 雷達更新：" + json_data.last_updated;
+                    updateTimeEl.innerText = "雷達更新 " + json_data.last_updated;
                     try {
                         const rawStr = json_data.last_updated.replace(/\//g, '-').replace(' ', 'T');
                         const lastDate = new Date(rawStr);
                         const diffHours = (Date.now() - lastDate.getTime()) / 3600000;
                         const staleEl = document.getElementById('data-stale-alert');
+                        const freshEl = document.getElementById('lh-fresh');
+                        // KF-V2：逾 48h 用印章紅（全頁唯一最重要警示）、逾 24h 用浮標琥珀；日誌行同步改字
+                        const showStale = (alert, title, msg) => {
+                            staleEl.className = 'kf-notice' + (alert ? ' kf-notice--alert' : '');
+                            staleEl.innerHTML = `${ICON(alert ? 'kf-reef' : 'kf-light', 'kf-icon')}<span><b>${title}</b>${msg}</span>`;
+                            staleEl.style.display = 'flex';
+                            if (freshEl) { freshEl.textContent = title; freshEl.classList.add('is-stale'); }
+                        };
                         if (staleEl && diffHours > 0) {
                             if (diffHours > 48) {
-                                staleEl.innerText = '🔴 資料過期（已逾 48h），建議立即執行掃描';
-                                staleEl.style.color = 'var(--seal)';
-                                staleEl.style.display = 'block';
+                                showStale(true, '資料過期', '已逾 48h，建議立即執行掃描');
                             } else if (diffHours > 24) {
-                                staleEl.innerText = '🟡 資料已逾 24h，請確認掃描狀態';
-                                staleEl.style.color = 'var(--neon-gold)';
-                                staleEl.style.display = 'block';
+                                showStale(false, '資料已逾 24h', '請確認掃描狀態（週末與休市日屬正常）');
                             }
                         }
                     } catch(e) {}
@@ -1393,7 +1538,7 @@
                         if (autoOpenPools.includes(poolName)) section.setAttribute('open', '');
 
                         const desc = poolDescriptions[poolName] || '';
-                        const descHtml = desc ? `<div class="pool-desc">💬 ${desc}</div>` : '';
+                        const descHtml = desc ? `<div class="pool-desc">${deEmoji(desc)}</div>` : '';
                         // V9.1 P2：預設排序改強勢評分，選擇寫入 localStorage 跨日記憶
                         const savedSort = localStorage.getItem('poolSort:' + poolName) || 'score';
                         const sortSelector = `<select class="pool-sort-select" style="background: var(--input-bg); border: 1px solid var(--panel-border); color: var(--text-muted); padding: 4px 8px; border-radius: 4px; font-size: 12px; cursor: pointer; margin-left: auto; flex-shrink: 0;">
@@ -1403,7 +1548,7 @@
                             <option value="volume"${savedSort === 'volume' ? ' selected' : ''}>排序：成交量</option>
                         </select>`;
 
-                        section.innerHTML = `<summary><div class="pool-title"><span>${poolName}</span>${sortSelector}${descHtml}</div></summary>`;
+                        section.innerHTML = `<summary><div class="pool-title"><span class="pt-name">${poolLabelHTML(poolName, 'kf-chop--lg')}</span>${sortSelector}${descHtml}</div></summary>`;
 
                         const gridContainer = document.createElement('div');
                         gridContainer.className = 'pool-grid-container';
@@ -1432,7 +1577,7 @@
                     if (!displayOrder.includes(poolName) && stocks.length > 0) {
                         const section = document.createElement('details');
                         section.className = 'pool-section';
-                        section.innerHTML = `<summary><div class="pool-title">${poolName}</div></summary>`;
+                        section.innerHTML = `<summary><div class="pool-title"><span class="pt-name">${poolLabelHTML(poolName, 'kf-chop--lg')}</span></div></summary>`;
                         const grid = renderGrid(stocks, false, poolName);
                         section.appendChild(grid);
                         container.appendChild(section);
@@ -1441,7 +1586,7 @@
             })
             .catch(err => {
                 console.error("JSON 讀取失敗:", err);
-                document.getElementById('update-time').innerText = "❌ 數據載入失敗，請檢查 JSON 檔案";
+                document.getElementById('update-time').innerText = "數據載入失敗，請檢查 JSON 檔案";
             });
 
         // 5-A. 大盤環境燈號渲染（任務3：market_regime）
@@ -1449,19 +1594,19 @@
             const el = document.getElementById('market-regime-banner');
             if (!el || !mr || !mr.regime) return;
             const themeMap = {
-                '多頭': { bg: 'rgba(231,76,60,0.12)', border: 'var(--up)', color: 'var(--up)' },
-                '中性': { bg: 'rgba(241,196,15,0.12)', border: 'var(--neon-gold)', color: 'var(--neon-gold)' },
-                '空頭': { bg: 'rgba(46,204,113,0.12)', border: 'var(--down)', color: 'var(--down)' },
+                '多頭': { color: 'var(--up)' },
+                '中性': { color: 'var(--buoy)' },
+                '空頭': { color: 'var(--down)' },
             };
             const t = themeMap[mr.regime] || themeMap['多頭'];
             const gate = mr.regime === '多頭'
                 ? '正常選股（無縮倉）'
                 : `縮倉中 ｜ 量能≥${mr.vol_threshold}張 ｜ 量比≥${mr.volratio_threshold} ｜ 評分×${mr.score_factor}`;
-            el.style.background = t.bg;
-            el.style.borderColor = t.border;
-            el.style.color = t.color;
-            el.innerHTML = `${mr.emoji} 大盤環境：${mr.regime}　｜　加權 ${mr.twii_close} vs MA60 ${mr.twii_ma60}（乖離 ${mr.gap_pct}%，MA60${mr.slope_up ? '上彎' : '下彎'}）　｜　${gate}`;
+            el.style.borderLeftColor = t.color;
+            el.innerHTML = `大盤環境 <b style="color:${t.color}">${mr.regime}</b>　｜　加權 ${mr.twii_close} vs MA60 ${mr.twii_ma60}（乖離 ${mr.gap_pct}%，MA60${mr.slope_up ? '上彎' : '下彎'}）　｜　${gate}`;
             el.style.display = 'block';
+            const lh = document.getElementById('lh-regime');
+            if (lh) lh.innerHTML = `大盤 <b style="color:${t.color}">${mr.regime}</b>`;
         }
 
         // 5-A2. 頂部 KPI 摘要列渲染（V9.1 計畫B）
@@ -1487,14 +1632,14 @@
             const regimeSubEl = document.getElementById('kpi-regime-sub');
             if (mr && mr.regime) {
                 const colorMap = { '多頭': 'var(--up)', '中性': 'var(--neon-gold)', '空頭': 'var(--down)' };
-                regimeEl.textContent = `${mr.emoji || ''} ${mr.regime}`;
+                regimeEl.textContent = mr.regime;
                 regimeEl.style.color = colorMap[mr.regime] || 'var(--neon-cyan)';
                 if (regimeSubEl) regimeSubEl.textContent = `加權 ${mr.twii_close ?? '--'}（乖離 ${mr.gap_pct ?? '--'}%）`;
             } else {
                 regimeEl.textContent = '—';
             }
 
-            bar.style.display = 'grid';
+            bar.style.display = 'block';
         }
 
         // 5-B. 回測績效報告讀取（任務1：backtest_report.json）
@@ -1555,8 +1700,8 @@
                         + `</div></details>`;
                 }
 
-                html += `<div style="margin-bottom:14px;border:1px solid var(--panel-border);border-radius:10px;padding:10px 8px;background:var(--panel-bg)">`
-                      + `<div style="font-weight:bold;margin-bottom:6px">${pname}</div>`
+                html += `<div class="bt-pool">`
+                      + `<div class="bt-pname">${poolLabelHTML(pname)}</div>`
                       + `<table style="width:100%;border-collapse:collapse;font-size:13px">${rows}</table>`
                       + detailHtml
                       + `</div>`;
@@ -1580,13 +1725,13 @@
                 const badge = document.getElementById('moly-status-badge');
                 const s = log.status || '';
                 if (s === 'Success') {
-                    badge.textContent = '✅ 掃描成功';
+                    badge.textContent = '掃描成功';
                     badge.className = 'moly-status-badge success';
                 } else if (s === 'Skipped-Holiday') {
-                    badge.textContent = '🏖️ 例假日跳出';
+                    badge.textContent = '例假日跳出';
                     badge.className = 'moly-status-badge holiday';
                 } else {
-                    badge.textContent = '❌ ' + s;
+                    badge.textContent = s || '狀態不明';
                     badge.className = 'moly-status-badge error';
                 }
             })
@@ -1639,7 +1784,8 @@
                 const btn = document.createElement('button');
                 btn.className = 'pool-nav-btn';
                 btn.setAttribute('data-target', 'pool-' + idx);
-                btn.innerHTML = `${POOL_SHORT[pName] || pName} <span class="pool-nav-count">${count}</span>`;
+                btn.innerHTML = `<span class="kf-chop" aria-hidden="true">${poolChopChar(pName)}</span><span>${deEmoji(POOL_SHORT[pName] || pName)}</span> <span class="pool-nav-count">${count}</span>`;
+                btn.title = deEmoji(pName);
                 btn.addEventListener('click', () => {
                     sec.setAttribute('open', '');
                     setTimeout(() => sec.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
@@ -1673,9 +1819,11 @@
         if (footerToggle && footerContent) {
             footerToggle.addEventListener('click', () => {
                 const isOpen = footerContent.classList.toggle('open');
-                footerToggle.textContent = isOpen ? '📜 收合改版歷程 ▴' : '📜 展開改版歷程 ▾';
+                footerToggle.querySelector('span').textContent = isOpen ? '收合改版歷程' : '展開改版歷程';
             });
         }
+
+        syncTheme();
 
         new MutationObserver((_, obs) => {
             if (fullData && document.querySelector('.pool-section[data-pool-name]')) {
@@ -1683,89 +1831,6 @@
                 initPoolNav(fullData.pools);
             }
         }).observe(document.getElementById('main-container'), { childList: true });
-    </script>
-
-    <!-- V8.6 Canvas粒子 + NeuralSVG + 打字機 -->
-    <script>
-    // ── 2-A Canvas 粒子背景 ──
-    (function(){
-        const cv=document.getElementById('v86-canvas-bg');
-        if(!cv)return;
-        const ctx=cv.getContext('2d');
-        let W,H;
-        function resize(){W=cv.width=window.innerWidth;H=cv.height=window.innerHeight;}
-        resize();window.addEventListener('resize',resize);
-        const COLS=['#64FFDA','#FFD700','#4fc3f7','#ffffff','#8892B0'];
-        function Particle(){this.reset();}
-        Particle.prototype.reset=function(){
-            this.x=Math.random()*W;this.y=Math.random()*H;
-            this.r=Math.random()*1.1+0.3;
-            this.vx=(Math.random()-.5)*.22;this.vy=Math.random()*.18+.04;
-            this.a=Math.random()*.5+.15;
-            this.c=COLS[Math.floor(Math.random()*COLS.length)];
-        };
-        Particle.prototype.update=function(){
-            this.x+=this.vx;this.y+=this.vy;
-            if(this.y>H||this.x<0||this.x>W){this.reset();this.y=0;}
-        };
-        Particle.prototype.draw=function(){
-            ctx.globalAlpha=this.a;ctx.beginPath();
-            ctx.arc(this.x,this.y,this.r,0,Math.PI*2);
-            ctx.fillStyle=this.c;ctx.fill();
-        };
-        var ps=[];for(var i=0;i<130;i++)ps.push(new Particle());
-        function loop(){ctx.clearRect(0,0,W,H);ps.forEach(function(p){p.update();p.draw();});ctx.globalAlpha=1;requestAnimationFrame(loop);}
-        loop();
-    })();
-
-    // ── 2-A Neural SVG ──
-    (function(){
-        var svg=document.getElementById('v86-neural-svg');
-        if(!svg)return;
-        var nodes=[{x:.15,y:.2},{x:.45,y:.12},{x:.78,y:.22},{x:.1,y:.5},{x:.5,y:.45},{x:.85,y:.52},{x:.25,y:.78},{x:.65,y:.8},{x:.5,y:.92}];
-        var edges=[[0,1],[1,2],[0,3],[1,4],[2,5],[3,4],[4,5],[3,6],[5,7],[4,6],[4,7],[6,8],[7,8]];
-        var cols=['#64FFDA','#FFD700','#4fc3f7','#e74c3c','#27ae60','#8e44ad','#2980b9','#f39c12','#00E676'];
-        var ns='http://www.w3.org/2000/svg';
-        edges.forEach(function(e){
-            var l=document.createElementNS(ns,'line');
-            l.setAttribute('x1',nodes[e[0]].x*100+'%');l.setAttribute('y1',nodes[e[0]].y*100+'%');
-            l.setAttribute('x2',nodes[e[1]].x*100+'%');l.setAttribute('y2',nodes[e[1]].y*100+'%');
-            l.setAttribute('stroke','#64FFDA');l.setAttribute('stroke-width','0.8');
-            l.style.animation='v86p '+(1.5+Math.random()*2.5)+'s ease-in-out infinite alternate';
-            svg.appendChild(l);
-        });
-        nodes.forEach(function(n,i){
-            var c=document.createElementNS(ns,'circle');
-            c.setAttribute('cx',n.x*100+'%');c.setAttribute('cy',n.y*100+'%');c.setAttribute('r','3.5');
-            c.setAttribute('fill',cols[i]);
-            c.style.animation='v86p '+(1+Math.random()*1.8)+'s ease-in-out infinite alternate';
-            svg.appendChild(c);
-        });
-        var st=document.createElementNS(ns,'style');
-        st.textContent='@keyframes v86p{from{opacity:.15}to{opacity:.9}}';
-        svg.appendChild(st);
-    })();
-
-    // ── 2-B 打字機動態標語 ──
-    (function(){
-        var el=document.getElementById('v86-tw');
-        if(!el)return;
-        var phrases=[
-            '先選題材 × 再看籌碼 × 型態確認 → 短線勝率最大化',
-            '量比價先：量增價漲，買入加碼！',
-            '彼夫有責：自動掃描 × AI 精選 × 每日出擊',
-            '三大法人雙買 × S級強勢評分 → 甜蜜點出現！',
-            '🍬 甜蜜點進場 × 🎯 第一停利+15% × 🛡️ 動態停損 ATR×2'
-        ];
-        var pi=0,ci=0,del=false;
-        function tick(){
-            var phrase=phrases[pi];
-            if(!del){el.textContent=phrase.slice(0,++ci);if(ci===phrase.length){del=true;setTimeout(tick,2000);return;}}
-            else{el.textContent=phrase.slice(0,--ci);if(ci===0){del=false;pi=(pi+1)%phrases.length;setTimeout(tick,400);return;}}
-            setTimeout(tick,del?42:72);
-        }
-        tick();
-    })();
     </script>
 </body>
 </html>

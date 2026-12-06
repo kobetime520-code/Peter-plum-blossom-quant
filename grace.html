@@ -1,306 +1,632 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>🔗 彼神題材鏈 ─ Grace 題材觀測站</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@400;500;700&family=Red+Hat+Display:wght@600;800&display=swap" rel="stylesheet">
-<style>
-    /* V9.7 UI — 太空 × 海浪波濤（Zoey）：星空層＋極光星雲＋底部三層海浪；題材以區塊鏈呈現 */
-    :root{
-        --bg0:#071626; --bg1:#071a36; --bg2:#06283f;
-        --panel:rgba(10,32,58,.62); --panel2:rgba(14,44,74,.72); --glass-hi:rgba(120,220,255,.08);
-        --border:rgba(100,255,218,.20); --border-hi:rgba(100,255,218,.55);
-        --cyan:#64ffda; --sky:#5ec8ff; --violet:#a78bfa; --gold:#ffd166;
-        --red:#ff7a6b; --green:#4ade80; --muted:#93a9c2; --text:#e8f3ff;
-        --warm:#4ade80; --flat:#ffd166; --cool:#93a9c2;
-        /* 品牌規範 v1.1（Kuroshio Fleet 作品集）；與 index.html 同一組變數，本頁只有深色 */
-        --kuroshio:#0b2a4a; --plum:#c2306b; --seal:#d93a1f;
-        --up:#F87171; --down:#4ADE80;   /* 台股慣例：紅漲綠跌 */
-        --f-d:"Noto Serif TC","Songti TC","PMingLiU",serif;
-        --f-b:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
-        --f-n:"Red Hat Display","Segoe UI",system-ui,sans-serif;
-    }
-    *{box-sizing:border-box;}
-    html,body{overflow-x:hidden;}
-    body{margin:0;font-family:var(--f-b);color:var(--text);min-height:100vh;line-height:1.6;
-        background:
-            radial-gradient(1200px 600px at 15% -10%, rgba(167,139,250,.22), transparent 60%),
-            radial-gradient(900px 500px at 90% 5%, rgba(94,200,255,.18), transparent 60%),
-            radial-gradient(800px 600px at 50% 110%, rgba(100,255,218,.14), transparent 60%),
-            linear-gradient(180deg,var(--bg0) 0%,var(--bg1) 55%,var(--bg2) 100%);
-        background-attachment:fixed;}
-    /* 星空層（兩層不同密度，緩慢閃爍） */
-    body::before,body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;}
-    body::before{background-image:
-        radial-gradient(1.2px 1.2px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 28% 72%,#cfe8ff,transparent),
-        radial-gradient(1.4px 1.4px at 46% 34%,#fff,transparent),radial-gradient(1px 1px at 63% 12%,#e0f2ff,transparent),
-        radial-gradient(1.2px 1.2px at 78% 58%,#fff,transparent),radial-gradient(1px 1px at 88% 26%,#cfe8ff,transparent),
-        radial-gradient(1px 1px at 8% 52%,#fff,transparent),radial-gradient(1.3px 1.3px at 36% 8%,#fff,transparent),
-        radial-gradient(1px 1px at 55% 62%,#dbeafe,transparent),radial-gradient(1.2px 1.2px at 94% 82%,#fff,transparent);
-        background-size:420px 420px;opacity:.75;animation:twinkle 6s ease-in-out infinite alternate;}
-    body::after{background-image:
-        radial-gradient(1px 1px at 20% 40%,#fff,transparent),radial-gradient(1px 1px at 70% 80%,#fff,transparent),
-        radial-gradient(1.5px 1.5px at 85% 15%,#a5f3fc,transparent),radial-gradient(1px 1px at 40% 90%,#fff,transparent);
-        background-size:260px 260px;opacity:.45;animation:twinkle 9s ease-in-out infinite alternate-reverse;}
-    @keyframes twinkle{from{opacity:.35}to{opacity:.85}}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>彼神題材鏈｜Grace 題材觀測站｜彼夫有責戰情室</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@400;500;700&family=Red+Hat+Display:wght@600;800&display=swap" rel="stylesheet">
+    <script>
+    /* 日航／夜航：?theme=day|night 優先（截圖用），其次 localStorage「kf-theme」（與站台共用），最後跟隨系統（系統未表態＝夜航）。
+       日航沿用舊值 data-theme="light-ocean"（共用件已列為日航別名） */
+    (function(){try{var q=new URLSearchParams(location.search).get('theme');var t=q||localStorage.getItem('kf-theme');
+      if(t==='day')document.documentElement.setAttribute('data-theme','light-ocean');
+      else if(t==='night')document.documentElement.setAttribute('data-theme','night');}catch(e){}})();
+    </script>
+    <style>
+/* =====================================================================
+   Kuroshio Fleet 視覺語言 v2（KF-V2）共用樣式　2026-12-06　Zoey
+   依據：品牌規範 v1.1＋05_kuroshio_v2_proposal.md（JW 12-06 拍板 6 題全照建議）
+   三頁（戰情室／站台／Land）各自「整段複製」進頁內 <style>，因為 artifact 不能連外部 CSS。
+   改這份檔案時，三頁要同步；檔頭版本號一起改。
 
-    /* 底部海浪（固定於視窗底部，三層視差） */
-    .waves{position:fixed;left:0;right:0;bottom:0;height:150px;pointer-events:none;z-index:0;overflow:hidden;}
-    .waves svg{position:absolute;bottom:0;left:0;width:200%;height:100%;}
-    .waves .w1{animation:drift 22s linear infinite;opacity:.30;}
-    .waves .w2{animation:drift 15s linear infinite reverse;opacity:.22;bottom:-10px;}
-    .waves .w3{animation:drift 30s linear infinite;opacity:.16;bottom:-22px;}
-    @keyframes drift{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-    @media (prefers-reduced-motion: reduce){
-        body::before,body::after,.waves svg,.block.chained,.link .pulse{animation:none!important;}
-    }
+   目錄
+   1. 主題切換（夜航預設／日航）
+   2. Token：測深色票、功能色、字型、字級 8 階、間距、圓角、線
+   3. 舊變數對照（戰情室／站台用，見註解，預設不啟用）
+   4. 基礎排版（只作用在 .kf 容器內，不會影響未改版的區塊）
+   5. 頁首色帶＋等深線＋洋流
+   6. 航海日誌頭
+   7. 紋理：經緯格、刻度尺、海圖雙線框
+   8. 內容面、日誌條目、測深讀數列
+   9. 按鈕、分段切換、符號、池章、公告
+   10. 航線（港口進度）
+   11. 頁尾
+   12. 動態守則（prefers-reduced-motion）
+   ===================================================================== */
 
-    .wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:24px 16px 170px;}
-    /* 品牌頁首色帶（品牌規範 v1，2026-12-05）：黑潮藍實心＋洋流章＋作品章；「返回戰情室」併入右側 */
-    .brand-band{position:relative;z-index:3;background:var(--kuroshio);color:#fff;
-        padding:12px max(20px,env(safe-area-inset-right,0px)) 12px max(20px,env(safe-area-inset-left,0px));}
-    .brand-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:nowrap;}
-    .brand-l{display:flex;align-items:center;gap:10px;min-width:0;}
-    .brand-seal{display:inline-flex;flex:none;border-radius:11px;}
-    .brand-seal svg{width:48px;height:48px;display:block;}
-    .work-mark{flex:none;width:48px;height:48px;border-radius:11px;background:var(--plum);color:#fff;display:inline-flex;align-items:center;justify-content:center;font:900 24px/1 var(--f-d);}
-    .brand-name{font:900 20px/1.2 var(--f-d);letter-spacing:.04em;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
-    .brand-band :focus-visible{outline:2px solid #fff;outline-offset:3px;}
-    .back{flex-shrink:0;display:inline-flex;align-items:center;white-space:nowrap;color:#fff;text-decoration:none;font:700 14px/1.2 var(--f-b);
-        border:1px solid rgba(255,255,255,.35);padding:8px 14px;border-radius:20px;transition:.25s;background:rgba(255,255,255,.08);}
-    .back:hover{background:rgba(255,255,255,.16);border-color:#fff;}
-    @media (max-width:600px){
-        .brand-band{padding-top:8px;padding-bottom:8px;}
-        .brand-l{gap:6px;}
-        .brand-seal svg,.work-mark{width:28px;height:28px;}
-        .brand-seal,.work-mark{border-radius:7px;}
-        .work-mark{font-size:15px;}
-        .brand-name{font-size:15px;letter-spacing:0;}
-        .back{font-size:13px;padding:5px 10px;}
-    }
-    .head{text-align:center;margin-bottom:8px;}
-    .head h1{font-size:clamp(22px,4.2vw,30px);margin:6px 0;letter-spacing:1px;font-family:var(--f-d);font-weight:900;
-        background:linear-gradient(90deg,var(--cyan),var(--sky),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent;}
-    .badge{display:inline-block;font-size:13px;font-weight:bold;color:#031322;background:linear-gradient(90deg,var(--cyan),var(--sky));
-        padding:2px 9px;border-radius:7px;vertical-align:middle;-webkit-text-fill-color:#031322;}
-    .head .by{color:var(--gold);font-size:13px;}
-    .head .ts{color:var(--muted);font-size:12px;margin-top:4px;}
+/* ---------- 1. 主題切換 ----------
+   規則：沒有 data-theme → 跟隨系統（系統未表態時為夜航）；
+         data-theme="night" 強制夜航，data-theme="day" 強制日航。
+   戰情室沿用舊值 data-theme="light-ocean" 代表日航，已列為別名，切換 JS 不用改。 */
+:root{color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme]){color-scheme:light}}
+:root[data-theme="night"]{color-scheme:dark}
+:root[data-theme="day"],:root[data-theme="light-ocean"]{color-scheme:light}
 
-    .glass{background:var(--panel);border:1px solid var(--border);border-radius:16px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-        box-shadow:inset 0 1px 0 var(--glass-hi),0 10px 30px rgba(0,0,0,.25);}
-    .overview{padding:16px 20px;margin:18px 0;font-size:14px;}
-    .overview .ttl{color:var(--cyan);font-weight:bold;margin-bottom:6px;letter-spacing:1px;}
-    .stat{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:12px 0 2px;}
-    .chip{font-size:12px;font-weight:bold;padding:4px 12px;border-radius:20px;border:1px solid var(--border);white-space:nowrap;}
+/* ---------- 2. Token ---------- */
+:root{
+  /* 測深階梯：數字越大越深（兩主題共用的原色） */
+  --d0:#f6f4ee;   /* 海圖紙：日航頁底 */
+  --d1:#cfe6f5;   /* 浪花／淺灘（規範 foam） */
+  --d2:#8fb3cf;   /* 大陸棚：等深線、次要線 */
+  --d3:#2f6690;   /* 陸坡：日航連結色 */
+  --d4:#0b2a4a;   /* 黑潮藍：頁首色帶（兩主題相同） */
+  --d5:#071626;   /* 夜海：夜航頁底 */
+  --d6:#040d18;   /* 海溝：夜航頁尾 */
 
-    .sec{margin-top:30px;}
-    .sec>h2{font-size:18px;margin:0 0 6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
-    .sec>.sub{color:var(--muted);font-size:12.5px;margin-bottom:14px;}
+  /* 語意色（light-dark：前＝日航、後＝夜航）；括號內為對比（日／夜） */
+  --bg:      light-dark(var(--d0), var(--d5));
+  --surface: light-dark(#ffffff, #0c2136);              /* 內容面 */
+  --surface-2:light-dark(#eef2f5, #0a1c2e);             /* 次要面、表頭 */
+  --ink:     light-dark(#0e1b2a, #e4edf5);              /* 內文 (15.8 / 15.4) */
+  --ink-2:   light-dark(#4f6073, #97abbf);              /* 次要文字 (5.9 / 7.7) */
+  --ink-3:   light-dark(#6a7988, #6c8297);              /* 刻度、圖註，不給內文 (4.1 / 4.6) */
+  --rule:    light-dark(#d6dde4, #1b3651);              /* 1px 分隔線 */
+  --rule-2:  light-dark(#0e1b2a, #8fb3cf);              /* 圖廓、刻度主線 */
+  --grid:    light-dark(rgba(11,42,74,.06), rgba(207,230,245,.045));
+  --link:    light-dark(var(--d3), var(--d1));
 
-    /* ── 區塊（共用） ── */
-    .block{position:relative;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:12px 14px;
-        backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 var(--glass-hi);}
-    .block.chained{border-color:var(--border-hi);box-shadow:0 0 0 1px rgba(100,255,218,.15),0 0 26px rgba(100,255,218,.18);animation:glow 3.6s ease-in-out infinite alternate;}
-    @keyframes glow{from{box-shadow:0 0 0 1px rgba(100,255,218,.12),0 0 14px rgba(100,255,218,.10)}to{box-shadow:0 0 0 1px rgba(100,255,218,.25),0 0 30px rgba(94,200,255,.25)}}
-    .bhead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:var(--f-n);font-variant-numeric:tabular-nums;font-size:11px;color:var(--muted);}
-    .bhead .no{color:var(--sky);font-weight:bold;letter-spacing:.5px;}
-    .bhead .hash{opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-    .bname{font-size:17px;font-weight:bold;margin:6px 0 4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
-    .st{font-size:12px;font-weight:bold;padding:1px 10px;border-radius:12px;border:1px solid;}
-    .st.升溫{color:var(--warm);border-color:var(--warm);background:rgba(74,222,128,.12);}
-    .st.盤整{color:var(--flat);border-color:var(--flat);background:rgba(255,209,102,.10);}
-    .st.降溫{color:var(--cool);border-color:var(--cool);background:rgba(147,169,194,.10);}
-    .heat{height:6px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden;margin:6px 0 8px;}
-    .heat>i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--sky),var(--cyan),var(--gold));}
-    .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;font-size:12px;}
-    .metrics div{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);border-radius:8px;padding:4px 6px;text-align:center;}
-    .metrics b{display:block;font-size:14px;}
-    .metrics span{color:var(--muted);font-size:11px;}
-    /* 台股慣例：紅漲綠跌；.metrics span 原本會蓋掉漲跌色（5日報酬一律灰），補特異度 */
-    .up,.metrics span.up{color:var(--up);} .dn,.metrics span.dn{color:var(--down);}
+  --current: light-dark(#0b7c70, #52d3c1);              /* 流心：只給洋流線與「運行中」(4.6 / 9.9) */
+  --buoy:    light-dark(#8f5b00, #e0a43a);              /* 浮標琥珀：一般注意 (5.2 / 8.3) */
+  --seal:    #d93a1f;                                   /* 印章紅：洋流章＋全頁唯一最重要警示 */
+  --up:      light-dark(#c0392b, #f87171);              /* 台股紅漲 (4.9 / 6.6) */
+  --down:    light-dark(#3b6d11, #4ade80);              /* 台股綠跌 (5.7 / 10.5) */
 
-    /* ── 主題鏈（置頂）：區塊橫向串接，鏈結標示相關係數 ── */
-    .chain{padding:14px;margin-bottom:14px;}
-    .chain .ctop{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:13px;color:var(--muted);margin-bottom:10px;}
-    .chain .ctop b{color:var(--cyan);}
-    .crow{display:flex;align-items:stretch;flex-wrap:wrap;gap:0;}
-    .crow .block{flex:1 1 210px;min-width:0;}
-    .link{flex:0 0 64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--cyan);font-size:11px;font-family:var(--f-n);font-variant-numeric:tabular-nums;position:relative;}
-    .link .bar{width:100%;height:2px;background:repeating-linear-gradient(90deg,var(--cyan) 0 6px,transparent 6px 10px);position:relative;}
-    .link .pulse{position:absolute;top:-3px;left:0;width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan);animation:flow 2.2s linear infinite;}
-    @keyframes flow{from{left:0}to{left:calc(100% - 8px)}}
-    .link .ico{font-size:16px;line-height:1;}
-    .nochain{text-align:center;color:var(--muted);font-size:13px;padding:18px;}
+  /* 子品牌色：各頁自己覆寫這兩個值
+     彼夫戰情室 --sub:#c2306b --sub-hi:#e0577f｜站台 --sub:#5a6676 --sub-hi:#9aa6b4｜Land --sub:#17936b --sub-hi:#3fc29a */
+  --sub:#5a6676;
+  --sub-hi:#9aa6b4;
+  --sub-ink: light-dark(var(--sub), var(--sub-hi));     /* 子品牌色做「字」時用這個；做底時用 --sub 配白字 */
 
-    /* ── 題材區塊鏈（全題材，垂直串接） ── */
-    .ledger{position:relative;padding-left:26px;}
-    .ledger::before{content:'';position:absolute;left:10px;top:6px;bottom:6px;width:2px;
-        background:linear-gradient(180deg,var(--violet),var(--cyan),var(--sky));opacity:.55;}
-    .lnode{position:relative;margin-bottom:16px;}
-    .lnode::before{content:'';position:absolute;left:-21px;top:18px;width:12px;height:12px;border-radius:50%;
-        background:var(--bg1);border:2px solid var(--cyan);box-shadow:0 0 10px rgba(100,255,218,.6);}
-    details.tblock>summary{cursor:pointer;list-style:none;}
-    details.tblock>summary::-webkit-details-marker{display:none;}
-    .chev{color:var(--cyan);font-size:13px;transition:transform .2s;margin-left:auto;}
-    details.tblock[open] .chev{transform:rotate(180deg);}
-    .linked{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;font-size:11.5px;}
-    .linked span{border:1px solid rgba(94,200,255,.4);color:var(--sky);border-radius:10px;padding:0 8px;}
-    .grp{margin-top:12px;}
-    .grp .gt{font-size:13px;color:var(--gold);font-weight:bold;margin-bottom:4px;border-left:3px solid var(--gold);padding-left:8px;}
-    .srow{display:grid;grid-template-columns:minmax(0,1.6fr) .8fr .7fr .6fr .9fr 1fr;gap:6px;align-items:center;
-        font-size:12.5px;padding:6px 8px;border-radius:8px;cursor:pointer;border:1px solid transparent;}
-    .srow:hover{background:rgba(100,255,218,.06);border-color:var(--border);}
-    .srow .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-    .srow .nm .sid{color:var(--cyan);font-family:var(--f-n);font-weight:600;font-variant-numeric:tabular-nums;margin-right:4px;}
-    .srow.hd{cursor:default;color:var(--muted);font-size:11px;}
-    .srow.hd:hover{background:none;border-color:transparent;}
-    .act{font-size:11.5px;font-weight:bold;border-radius:10px;padding:0 8px;text-align:center;white-space:nowrap;}
-    .act.buy{color:var(--green);border:1px solid var(--green);}
-    .act.wait{color:var(--muted);border:1px solid rgba(147,169,194,.4);}
-    .sdetail{display:none;font-size:12.5px;margin:2px 0 8px;padding:9px 11px;border-radius:9px;background:var(--panel2);border:1px solid var(--border);}
-    .sdetail.on{display:block;}
-    .sdetail .row{margin:3px 0;}
-    .sdetail .lab{color:var(--muted);}
-    .lvl{display:inline-block;font-size:11.5px;font-weight:bold;padding:0 9px;border-radius:12px;border:1px solid;}
-    .lvl.高{color:var(--green);border-color:var(--green);} .lvl.中{color:var(--gold);border-color:var(--gold);} .lvl.低{color:var(--muted);border-color:var(--muted);}
-    .risk{color:#ffc2b8;background:rgba(255,122,107,.08);border-radius:7px;padding:5px 8px;margin-top:6px;}
+  /* 字型：只用規範三套 */
+  --f-d:"Noto Serif TC","Songti TC","PMingLiU",serif;                       /* 標題 */
+  --f-b:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; /* 內文 */
+  --f-n:"Red Hat Display","Segoe UI",system-ui,sans-serif;                    /* 數字、英文眉標 */
 
-    /* ── 連動矩陣 ── */
-    .mtx{overflow-x:auto;padding:12px;}
-    .mtx table{border-collapse:separate;border-spacing:3px;font-size:11.5px;margin:0 auto;}
-    .mtx th{color:var(--muted);font-weight:normal;padding:3px 6px;white-space:nowrap;}
-    .mtx td{min-width:46px;text-align:center;padding:5px 4px;border-radius:6px;font-family:var(--f-n);font-variant-numeric:tabular-nums;}
+  /* 字級 8 階（不要再出現階梯外的字級） */
+  --fs-1:12px;                        /* 眉標、刻度、圖註 */
+  --fs-2:13px;                        /* 日誌數字、標籤 */
+  --fs-3:15px;                        /* 資料密集區內文（戰情室） */
+  --fs-4:16px;                        /* 一般內文 */
+  --fs-5:19px;                        /* h3、條目名 */
+  --fs-6:clamp(22px,2.6vw,28px);      /* h2 區塊標 */
+  --fs-7:clamp(28px,4.4vw,44px);      /* h1 頁名 */
+  --fs-8:clamp(40px,6vw,64px);        /* 展示數字（hero 主角數字） */
 
-    .err{text-align:center;color:var(--muted);margin-top:40px;}
-    .footer{text-align:center;color:var(--muted);font-size:12px;margin-top:40px;letter-spacing:.05em;}
-    .footer a{color:var(--cyan);}
+  /* 間距 7 階 */
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:24px; --s-6:32px; --s-7:48px;
 
-    @media (max-width:720px){
-        .crow{flex-direction:column;}
-        .crow .block{flex:1 1 auto;}
-        .link{flex:0 0 46px;flex-direction:row;gap:8px;}
-        .link .bar{width:2px;height:100%;min-height:30px;background:repeating-linear-gradient(180deg,var(--cyan) 0 6px,transparent 6px 10px);}
-        .link .pulse{display:none;}
-        .metrics{grid-template-columns:repeat(2,minmax(0,1fr));}
-        .srow{grid-template-columns:minmax(0,1.7fr) .8fr .7fr 1fr;}
-        .srow .c-score,.srow .c-chip{display:none;}
-        .ledger{padding-left:20px;}
-        .ledger::before{left:6px;}
-        .lnode::before{left:-19px;}
-    }
-    /* ── 個股轉型深度專題 ── */
-    .feat-sec{margin-top:26px;}
-    .feat-sec h2{font-size:18px;color:var(--cyan);border-left:4px solid var(--cyan);padding-left:10px;margin-bottom:14px;}
-    .frozen-note{font-size:12.5px;color:var(--gold);background:rgba(255,215,0,.08);border:1px solid rgba(255,215,0,.25);border-radius:8px;padding:7px 12px;margin-bottom:14px;}
-    .feat{background:linear-gradient(135deg,#0c2a45,#0e3550);border:1px solid var(--border);border-radius:16px;padding:18px 20px;margin-bottom:16px;}
-    .feat .fhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;margin-bottom:6px;}
-    .feat .fname{font-size:19px;font-weight:bold;}
-    .feat .fname .sid{color:var(--cyan);}
-    .feat .ftheme{font-size:12px;color:var(--gold);background:rgba(255,215,0,.1);border:1px solid rgba(255,215,0,.3);border-radius:6px;padding:2px 9px;}
-    .feat .fsrc{font-size:11px;}
-    .feat .fsrc a{color:var(--muted);text-decoration:none;border-bottom:1px dashed var(--muted);}
-    .feat .fsrc a:hover{color:var(--cyan);border-color:var(--cyan);}
-    .feat .thesis{font-size:13.5px;background:rgba(100,255,218,.06);border-radius:8px;padding:9px 12px;margin:10px 0;}
-    .feat .blk{margin-top:12px;}
-    .feat .blk .bt{color:var(--cyan);font-size:13px;font-weight:bold;margin-bottom:5px;letter-spacing:.5px;}
-    .feat .trans{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12.5px;}
-    .feat .trans .box{flex:1;min-width:200px;background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:8px 10px;}
-    .feat .trans .arrow{color:var(--gold);font-size:18px;font-weight:bold;}
-    .feat .fin{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;font-size:12.5px;}
-    .feat .fin .fcol{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:8px 10px;}
-    .feat .fin .fcol .yr{color:var(--gold);font-weight:bold;font-size:12px;display:block;margin-bottom:3px;}
-    .feat .eng{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:8px 11px;margin-bottom:7px;font-size:12.5px;}
-    .feat .eng .et{font-weight:bold;}
-    .feat .eng .est{float:right;font-size:10.5px;color:var(--green);border:1px solid var(--green);border-radius:10px;padding:0 8px;}
-    .feat ul.flist{margin:4px 0 0;padding-left:18px;font-size:12.5px;}
-    .feat ul.flist li{margin-bottom:5px;}
-    .feat .risk-blk .bt{color:#ffb4ac;}
-    .feat ul.flist.risk li{color:#ffcdc6;}
-    .feat .fsnap{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;}
-    .feat .fsnap span{font-size:11px;color:var(--muted);background:var(--panel2);border:1px solid var(--border);border-radius:6px;padding:2px 7px;}
-    .feat .fsnap span.warn{color:#ffb4ac;border-color:rgba(231,76,60,.4);}
-    .feat .concl{margin-top:12px;border-top:1px solid var(--border);padding-top:10px;}
-    .feat .concl .ctag{display:inline-block;font-size:12px;font-weight:bold;color:var(--gold);background:rgba(255,215,0,.12);border:1px solid var(--gold);border-radius:12px;padding:2px 12px;margin-bottom:6px;}
-    .feat .concl .timing{font-size:13px;color:#ffb4ac;margin-bottom:6px;}
-    .feat .sig{font-size:12.5px;}
-    .feat .sig .lab{color:var(--muted);}
-    /* 折疊 */
-    details.feat>summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:10px;}
-    details.feat>summary::-webkit-details-marker{display:none;}
-    details.feat>summary::marker{content:'';}
-    .feat .chev{margin-left:auto;color:var(--cyan);font-size:13px;transition:transform .2s;}
-    details.feat[open] .chev{transform:rotate(180deg);}
-    .feat .fglance{font-size:11px;color:var(--muted);border:1px solid var(--border);border-radius:10px;padding:1px 9px;}
-    .feat .fbody{margin-top:10px;}
-    details.feat:not([open]):hover{border-color:var(--cyan);}
+  /* 圓角：資料面只用 0／2／4；印章類維持 11px（規範） */
+  --r-0:0; --r-1:2px; --r-2:4px; --r-chop:3px; --r-seal:11px;
 
-</style>
+  /* 線 */
+  --hair:1px; --line-strong:1.5px;
+
+  --maxw:1240px;
+}
+
+/* ---------- 3. 舊變數對照（貼在各頁自己的 :root 之後，取代舊值；不要兩套並存） ----------
+   戰情室 index.html（V9.2 極光／泡泡糖變數）：
+     --ocean-bg: var(--bg);           --panel-bg: var(--surface);      --panel-border: var(--rule);
+     --text-main: var(--ink);         --text-muted: var(--ink-2);      --title-bg: var(--surface-2);
+     --neon-cyan: var(--link);        --neon-gold: var(--buoy);        --neon-green: var(--down);
+     --neon-red: var(--up);           --badge-bg: var(--surface-2);    --sim-bg: var(--surface-2);
+     --input-bg: var(--surface);      --watch-bg: transparent;         --watch-border: var(--rule);
+     --card-shadow: transparent;      --log-bg: var(--surface);        --note-bg: var(--surface);
+     --ind-badge-bg: var(--surface-2);--create-glow: transparent;      --kuroshio: var(--d4);
+     --plum → 改用 --sub（並設 --sub:#c2306b; --sub-hi:#e0577f）
+   grace.html：
+     --bg0/--bg1/--bg2: var(--bg);    --panel/--panel2: var(--surface);--glass-hi: transparent;
+     --border: var(--rule);           --border-hi: var(--rule-2);      --cyan/--sky: var(--link);
+     --violet: var(--ink-2);          --gold/--flat: var(--buoy);      --red: var(--up);
+     --green/--warm: var(--down);     --muted/--cool: var(--ink-2);    --text: var(--ink);
+   站台 test.engine index.html：
+     --bg: 同名沿用；--card: var(--surface); --panel2: var(--surface-2); --border: var(--rule);
+     --hi: var(--ink); --text: var(--ink); --muted: var(--ink-2); --warn: var(--buoy); --sub: 同名沿用
+   ------------------------------------------------------------------------------------------ */
+
+/* ---------- 4. 基礎排版（加在 <body class="kf"> 或要改版的區塊上） ---------- */
+.kf{background:var(--bg);color:var(--ink);font:400 var(--fs-4)/1.7 var(--f-b);
+  -webkit-font-smoothing:antialiased;font-kerning:normal}
+.kf a{color:var(--link);text-underline-offset:3px;text-decoration-thickness:1px}
+.kf :focus-visible{outline:2px solid var(--rule-2);outline-offset:3px}
+.kf-in{max-width:var(--maxw);margin:0 auto;padding-inline:max(20px,env(safe-area-inset-left,0px))}
+.kf-h1{font:900 var(--fs-7)/1.15 var(--f-d);letter-spacing:.02em;margin:0;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere} /* keep-all：中文只在空白或標點處換行，避免「語／言」被拆；太長仍會強制換行 */
+.kf-h2{font:900 var(--fs-6)/1.25 var(--f-d);letter-spacing:.02em;margin:0;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
+.kf-h3{font:700 var(--fs-5)/1.35 var(--f-d);margin:0}
+.kf-eyebrow{font:600 var(--fs-1)/1.3 var(--f-n);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2)}
+.kf-eyebrow-zh{font:500 var(--fs-1)/1.3 var(--f-b);letter-spacing:.24em;color:var(--ink-2)}
+.kf-log{font:600 var(--fs-2)/1.45 var(--f-n);font-variant-numeric:tabular-nums;letter-spacing:.02em;color:var(--ink-2)}
+.kf-num{font-family:var(--f-n);font-weight:800;font-variant-numeric:tabular-nums}
+.kf-num--hero{font:800 var(--fs-8)/1 var(--f-n);font-variant-numeric:tabular-nums;color:var(--sub-ink)}
+.kf-up{color:var(--up)} .kf-down{color:var(--down)}
+.kf-muted{color:var(--ink-2)}
+.kf-prose{max-width:70ch}
+
+/* ---------- 5. 頁首色帶（兩主題同為黑潮藍）＋等深線＋洋流 ----------
+   結構：
+   <header class="kf-band"><svg class="kf-current">…current.svg 內容…</svg>
+     <div class="kf-band-in"><a class="kf-brand" href="作品集"><svg class="kf-seal"><use href="#seal"/></svg>
+       <span class="kf-mark">彼</span><span class="kf-band-name">彼夫有責戰情室</span></a>
+       <div class="kf-band-r">…主角數字或按鈕…</div></div></header> */
+.kf-band{position:relative;overflow:hidden;background-color:var(--d4);color:#fff;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 480 160%22 preserveAspectRatio=%22xMaxYMid slice%22%3E %3Cdefs%3E %3Cpath id=%22h%22 vector-effect=%22non-scaling-stroke%22 d=%22M-60 -18C-40 -44 6 -50 42 -38C78 -26 96 -2 84 20C72 42 30 52 -8 46C-46 40 -80 8 -60 -18Z%22/%3E %3Cpath id=%22s%22 vector-effect=%22non-scaling-stroke%22 d=%22M-30 -10C-18 -26 14 -28 30 -14C44 -2 36 18 12 22C-12 26 -42 6 -30 -10Z%22/%3E %3C/defs%3E %3Cg fill=%22none%22 stroke=%22%23cfe6f5%22 stroke-opacity=%22.12%22 stroke-width=%221%22 vector-effect=%22non-scaling-stroke%22%3E %3Cg transform=%22translate(380 74)%22%3E %3Cuse href=%22%23h%22 transform=%22scale(1.9 1.7)%22/%3E %3Cuse href=%22%23h%22 transform=%22scale(1.5 1.36) rotate(-4)%22/%3E %3Cuse href=%22%23h%22 transform=%22scale(1.12 1.02) rotate(-8)%22/%3E %3Cuse href=%22%23h%22 transform=%22scale(.74 .68) rotate(-13)%22/%3E %3Cuse href=%22%23h%22 transform=%22scale(.38 .36) rotate(-18)%22/%3E %3C/g%3E %3Cg transform=%22translate(96 118)%22%3E %3Cuse href=%22%23s%22 transform=%22scale(2.2 1.8)%22/%3E %3Cuse href=%22%23s%22 transform=%22scale(1.45 1.2) rotate(6)%22/%3E %3Cuse href=%22%23s%22 transform=%22scale(.7 .6) rotate(12)%22/%3E %3C/g%3E %3C/g%3E %3C/svg%3E");background-repeat:no-repeat;background-position:right center;background-size:auto 100%}
+.kf-band .kf-current{position:absolute;inset:auto 0 0 0;width:100%;height:70%;pointer-events:none}
+.kf-band-in{position:relative;max-width:var(--maxw);margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);
+  padding:14px max(20px,env(safe-area-inset-right,0px)) 14px max(20px,env(safe-area-inset-left,0px))}
+.kf-brand,.kf .kf-brand{display:flex;align-items:center;gap:10px;min-width:0;color:#fff;text-decoration:none}
+.kf-seal{width:44px;height:44px;flex:none;display:block}
+.kf-mark{flex:none;width:44px;height:44px;border-radius:var(--r-seal);background:var(--sub);color:#fff;display:inline-flex;align-items:center;justify-content:center;font:900 22px/1 var(--f-d)}
+.kf-band-name{font:900 20px/1.2 var(--f-d);letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.kf-band-sub{display:block;font:500 var(--fs-1)/1 var(--f-b);color:var(--d1);letter-spacing:.04em;margin-top:5px}
+.kf-band-r{flex:none;display:flex;align-items:center;gap:var(--s-2)}
+.kf-band-fig{text-align:right}
+.kf-band-fig b{display:block;font:800 30px/1 var(--f-n);font-variant-numeric:tabular-nums}
+.kf-band-fig span{font:500 var(--fs-1)/1 var(--f-b);color:var(--d1)}
+.kf-band-note{position:absolute;right:max(20px,env(safe-area-inset-right,0px));bottom:6px;display:flex;align-items:center;gap:4px;
+  font:600 11px/1 var(--f-n);letter-spacing:.08em;color:rgba(207,230,245,.7);pointer-events:none}
+.kf-band-note .kf-icon{width:14px;height:14px;transform:rotate(-20deg)}
+.kf-band .kf-btn{color:#fff;border-color:rgba(255,255,255,.45)}
+.kf-band .kf-btn:hover{background:rgba(255,255,255,.1);border-color:#fff}
+.kf-band :focus-visible{outline-color:#fff}
+@media (max-width:600px){
+  .kf-seal,.kf-mark{width:30px;height:30px}
+  .kf-mark{font-size:16px;border-radius:7px}
+  .kf-band-name{font-size:16px;letter-spacing:0}
+  .kf-band-sub,.kf-band-note{display:none}
+  .kf-band-fig b{font-size:22px}
+  .kf-btn .kf-btn-label{display:none}
+}
+
+/* ---------- 6. 航海日誌頭（頁首色帶正下方；取代置中大標＋徽章＋公告） ----------
+   <section class="kf-loghead"><div class="kf-in">
+     <p class="kf-eyebrow">Team Stock · 航次 V9.7</p><h1 class="kf-h1">彼夫有責戰情室</h1>
+     <p class="kf-logline"><span>2026-12-06</span><span>06:00 更新</span><span class="kf-live">資料新鮮</span></p>
+   </div></section> */
+.kf-loghead{padding:var(--s-6) 0 var(--s-5);border-bottom:1px solid var(--rule)}
+.kf-loghead .kf-h1{margin:var(--s-2) 0 var(--s-3)}
+.kf-logline{display:flex;flex-wrap:wrap;gap:var(--s-1) 0;margin:0;font:600 var(--fs-2)/1.45 var(--f-n);font-variant-numeric:tabular-nums;color:var(--ink-2)}
+.kf-logline>*+*::before{content:"·";margin:0 .7em;color:var(--ink-3)}
+.kf-live{color:var(--current);white-space:nowrap}
+.kf-live::after{content:"";display:inline-block;width:6px;height:6px;margin-left:6px;vertical-align:2px;border-radius:50%;background:currentColor}
+
+/* ---------- 7. 紋理 ---------- */
+/* 經緯格：淡方格，鋪在 body 或大區塊 */
+.kf-grid{background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:96px 96px;background-position:-1px -1px}
+/* 刻度尺：區塊標題上方；長刻度每 48px、短刻度每 8px */
+.kf-scale{height:8px;border-bottom:1px solid var(--rule-2);background:
+  repeating-linear-gradient(90deg,var(--rule-2) 0 1px,transparent 1px 48px) left bottom/100% 8px no-repeat,
+  repeating-linear-gradient(90deg,var(--ink-3) 0 1px,transparent 1px 8px) left bottom/100% 4px no-repeat}
+/* 區塊標：刻度尺＋眉標＋h2 一組 */
+.kf-sec-h{margin:var(--s-7) 0 var(--s-5)}
+.kf-sec-h .kf-scale{margin-bottom:var(--s-3)}
+.kf-sec-h .kf-h2{margin-top:var(--s-1)}
+/* 海圖雙線框：一頁只給最重要的一框 */
+.kf-neat{border:1px solid var(--rule-2);outline:1px solid var(--rule);outline-offset:3px;border-radius:0}
+/* 圖框四角座標註記（可選）：<div class="kf-neat kf-coords" data-tl="N25°" data-br="E122°"> */
+.kf-coords{position:relative}
+.kf-coords::before,.kf-coords::after{position:absolute;font:600 10px/1 var(--f-n);letter-spacing:.06em;color:var(--ink-3);background:var(--bg);padding:0 4px}
+.kf-coords::before{content:attr(data-tl);top:-9px;left:12px}
+.kf-coords::after{content:attr(data-br);bottom:-9px;right:12px}
+
+/* ---------- 8. 內容面、日誌條目、測深讀數 ---------- */
+/* 內容面：取代毛玻璃卡；沒有陰影 */
+.kf-panel{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-1);padding:var(--s-4) var(--s-5)}
+.kf-panel--sig{border-top:3px solid var(--sub)}         /* 買入／主角訊號卡：頂線子品牌色 */
+/* 日誌條目：取代卡片牆，用上緣墨線分組 */
+.kf-entry{border-top:1px solid var(--rule-2);padding:var(--s-3) 0 var(--s-4)}
+.kf-entry-h{display:flex;align-items:baseline;gap:var(--s-3);flex-wrap:wrap}
+.kf-entry-h time,.kf-entry-h .kf-log{margin-left:auto}
+.kf-entry p{margin:var(--s-1) 0 0;color:var(--ink-2)}
+/* 資料列：左標右值，值用等寬數字 */
+.kf-row{display:flex;justify-content:space-between;gap:var(--s-3);padding:5px 0;border-bottom:1px solid var(--rule);font-size:var(--fs-3)}
+.kf-row:last-child{border-bottom:0}
+.kf-row span{color:var(--ink-2)}
+.kf-row b{font:700 var(--fs-3)/1.4 var(--f-n);font-variant-numeric:tabular-nums}
+/* 測深讀數列：取代 KPI 浮卡；四格並排，格間直線分隔 */
+.kf-readings{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border-bottom:1px solid var(--rule)}
+.kf-reading{padding:var(--s-3) var(--s-4) var(--s-4);border-left:1px solid var(--rule)}
+.kf-reading:first-child{border-left:0;padding-left:0}
+.kf-reading .kf-eyebrow-zh{display:flex;align-items:center;gap:6px}
+.kf-reading b{display:block;font:800 clamp(28px,3.4vw,40px)/1.05 var(--f-n);font-variant-numeric:tabular-nums;margin-top:var(--s-2)}
+.kf-reading small{font-size:var(--fs-2);color:var(--ink-2)}
+.kf-reading--sig b{color:var(--sub-ink)}
+@media (max-width:600px){.kf-readings{grid-template-columns:1fr 1fr}.kf-reading:nth-child(odd){border-left:0;padding-left:0}.kf-reading:nth-child(n+3){border-top:1px solid var(--rule)}}
+
+/* ---------- 9. 按鈕、分段切換、符號、池章、公告 ---------- */
+.kf-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;
+  font:500 14px/1 var(--f-b);color:var(--ink);background:transparent;border:1px solid var(--rule-2);border-radius:var(--r-1);cursor:pointer;text-decoration:none;white-space:nowrap}
+.kf-btn:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.kf-btn[aria-pressed="true"],.kf-btn.is-on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* 主要動作（例：買入加碼）：子品牌色實底白字；全頁同時只出現在「訊號」上 */
+.kf-btn--sig{background:var(--sub);border-color:var(--sub);color:#fff;font-weight:700}
+.kf-btn--sig:hover{background:color-mix(in srgb,var(--sub) 86%,#000)}
+/* 次要狀態（例：靜候觀察）：空心、淡字 */
+.kf-btn--quiet{border-color:var(--rule);color:var(--ink-2)}
+/* 分段切換：取代一排膠囊 */
+.kf-seg{display:inline-flex;border:1px solid var(--rule-2);border-radius:var(--r-1);overflow:hidden;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.kf-seg>*{border:0;border-left:1px solid var(--rule);border-radius:0;min-height:38px;padding:0 14px;background:transparent;color:var(--ink-2);font:500 14px/1 var(--f-b);cursor:pointer;white-space:nowrap}
+.kf-seg>*:first-child{border-left:0}
+.kf-seg>*:hover{color:var(--ink)}
+.kf-seg>[aria-pressed="true"],.kf-seg>.is-on{background:var(--ink);color:var(--bg)}
+/* 符號：<svg class="kf-icon"><use href="#kf-buoy"/></svg> */
+.kf-icon{width:20px;height:20px;flex:none;display:inline-block;vertical-align:-4px;color:inherit}
+.kf-icon--s{width:16px;height:16px;vertical-align:-3px}
+/* 池章：<span class="kf-chop">虎</span>；導覽選中加 .is-on 變實底 */
+.kf-chop{display:inline-flex;align-items:center;justify-content:center;flex:none;width:22px;height:22px;
+  border:var(--line-strong) solid currentColor;border-radius:var(--r-chop);font:900 13px/1 var(--f-d);color:var(--ink)}
+.kf-chop.is-on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.kf-chop--sig{color:var(--sub-ink)}
+.kf-chop--lg{width:30px;height:30px;font-size:17px}
+/* 公告：燈塔符號＋一行；--alert 為印章紅（全頁只准一個） */
+.kf-notice{display:flex;align-items:flex-start;gap:var(--s-2);padding:var(--s-2) 0;border-top:1px solid var(--buoy);border-bottom:1px solid var(--rule);color:var(--ink);font-size:var(--fs-3)}
+.kf-notice .kf-icon{color:var(--buoy);margin-top:3px}
+.kf-notice b{color:var(--buoy);font-weight:700;margin-right:6px}
+.kf-notice--alert{border-top-color:var(--seal)}
+.kf-notice--alert .kf-icon,.kf-notice--alert b{color:var(--seal)}
+/* 標籤：方角細框（取代膠囊 badge） */
+.kf-tag{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border:1px solid var(--rule);border-radius:var(--r-1);font:500 var(--fs-1)/1.4 var(--f-b);color:var(--ink-2);white-space:nowrap}
+
+/* 海圖地名牌（Land 街區標籤、地圖上的註記）：方角、細墨線、襯線名、方形街區章；不用膠囊與陰影
+   <span class="kf-place"><i style="--c:#c2306b">03</i>Team Stock<em>11</em></span>　地理註記：<span class="kf-place kf-place--geo">雪山 <em>3886</em></span> */
+.kf-place{display:inline-flex;align-items:center;gap:6px;padding:3px 8px 3px 3px;background:rgba(255,255,255,.9);color:#0e1b2a;
+  border:1px solid #0e1b2a;border-radius:var(--r-1);font:700 14px/1 var(--f-d);white-space:nowrap}
+.kf-place i{font:600 11px/1 var(--f-n);font-style:normal;color:#fff;background:var(--c,#0b2a4a);width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--r-1)}
+.kf-place em{font:600 12px/1 var(--f-n);font-style:normal;color:#4f6073;font-variant-numeric:tabular-nums}
+.kf-place--geo{padding:2px 6px;border-color:transparent;background:rgba(255,255,255,.72);font-size:12px;color:#33414f}
+
+/* ---------- 10. 航線（港口進度；站台 Phase、grace 題材鏈可用） ----------
+   <ol class="kf-route"><li class="is-past">…</li><li class="is-now">…</li><li>…</li></ol> */
+.kf-route{list-style:none;margin:0;padding:var(--s-6) var(--s-4) var(--s-4);display:grid;grid-auto-flow:column;grid-auto-columns:1fr;position:relative;counter-reset:port}
+.kf-route::before{content:"";position:absolute;left:var(--s-4);right:var(--s-4);top:calc(var(--s-6) + 9px);border-top:1.5px dashed var(--ink-3)}
+.kf-route li{position:relative;padding-top:30px;padding-right:var(--s-2);counter-increment:port}
+.kf-route li::before{content:"";position:absolute;top:2px;left:0;width:14px;height:14px;border-radius:50%;border:1.5px solid var(--ink-2);background:var(--bg)}
+.kf-route li.is-past::before{background:var(--ink-2)}
+.kf-route li.is-now::before{width:18px;height:18px;top:0;left:-2px;background:var(--sub);border-color:var(--sub);box-shadow:0 0 0 4px var(--bg),0 0 0 5px var(--sub)}
+.kf-route .kf-log{display:block}
+.kf-route b{display:block;font:700 var(--fs-3)/1.35 var(--f-d)}
+.kf-route li.is-now b{color:var(--sub-ink)}
+@media (max-width:640px){
+  .kf-route{grid-auto-flow:row;padding:var(--s-3) 0 var(--s-3) var(--s-6)}
+  .kf-route::before{left:calc(var(--s-6) - 17px);right:auto;top:var(--s-3);bottom:var(--s-3);border-top:0;border-left:1.5px dashed var(--ink-3)}
+  .kf-route li{padding:0 0 var(--s-4)}
+  .kf-route li::before{left:-23px;top:3px}
+  .kf-route li.is-now::before{left:-25px;top:1px}
+}
+
+/* ---------- 11. 頁尾（規範 v1.1：一行，作品名・負責人・更新節奏・回作品集） ---------- */
+.kf-foot{background:var(--d4);color:var(--d1);font-size:var(--fs-2);padding:18px 0 calc(18px + env(safe-area-inset-bottom,0px))}
+:root[data-theme="night"] .kf-foot{background:var(--d6)}
+@media (prefers-color-scheme:dark){:root:not([data-theme]) .kf-foot{background:var(--d6)}}
+.kf-foot .kf-in{display:flex;flex-wrap:wrap;align-items:center;gap:6px 0}
+.kf-foot .kf-in>*+*::before{content:"·";margin:0 .7em;opacity:.6}
+.kf-foot svg{width:22px;height:22px;vertical-align:-6px;margin-right:8px}
+.kf-foot a,.kf .kf-foot a{color:#fff}
+
+/* ---------- 12. 動態守則 ----------
+   全頁只允許洋流在動（current.svg 的 .flow；Land 為東岸黑潮流帶）。
+   其他轉場 ≤120ms、只動透明度；禁止 translateY 上浮、光暈呼吸、閃爍、打字機游標。 */
+.kf-current .flow{stroke-dasharray:2 10;animation:kf-drift 24s linear infinite}
+@keyframes kf-drift{to{stroke-dashoffset:-240}}
+@media (prefers-reduced-motion:reduce){
+  .kf-current .flow{animation:none}
+  .kf *{transition:none!important;scroll-behavior:auto!important}
+}
+
+/* =====================================================================
+   彼神題材鏈 grace.html — KF-V2 套用層（2026-12-06 Left，依 Zoey 方案 05）
+   上方為共用件 kuroshio.css 原文；本段：子品牌色、舊變數別名、題材航線元件
+   ===================================================================== */
+:root{
+  --sub:#c2306b; --sub-hi:#e0577f;
+  /* 舊變數 → KF-V2 別名（保留變數名） */
+  --bg0:var(--bg); --bg1:var(--bg); --bg2:var(--bg);
+  --panel:var(--surface); --panel2:var(--surface-2); --glass-hi:transparent;
+  --border:var(--rule); --border-hi:var(--rule-2);
+  --cyan:var(--link); --sky:var(--link); --violet:var(--ink-2);
+  --gold:var(--buoy); --flat:var(--buoy); --red:var(--up);
+  --green:var(--down); --warm:var(--up); --muted:var(--ink-2); --cool:var(--ink-3); --text:var(--ink);
+  --kuroshio:var(--d4); --plum:var(--sub);
+  --wr-max:1180px;
+}
+*{box-sizing:border-box}
+html,body{overflow-x:hidden}
+body{margin:0;min-height:100vh;font-size:var(--fs-3)}
+.kf-band-in{max-width:var(--wr-max);padding-bottom:24px}
+.brand-txt{display:flex;flex-direction:column;min-width:0}
+.theme-seg{border-color:rgba(255,255,255,.45);background:var(--d4)}
+.kf-band-r .kf-btn{background:var(--d4)}
+.theme-seg>button{display:inline-flex;align-items:center;gap:6px;padding:0 12px;color:rgba(207,230,245,.85);border-left-color:rgba(255,255,255,.25)}
+.theme-seg>button:hover{color:#fff}
+.theme-seg>button[aria-pressed="true"]{background:#fff;color:var(--d4)}
+@media (max-width:600px){
+  .kf-band-in{padding-bottom:12px}
+  .theme-seg .kf-btn-label{display:none}
+  .theme-seg>button{padding:0 9px;min-height:34px}
+  .back{min-height:34px;padding:0 9px}
+}
+.wrap{max-width:var(--wr-max);margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) var(--s-7) max(16px,env(safe-area-inset-left,0px))}
+
+/* 頁尾與日誌行：分隔符掛在前一項右側，換行時不落行首（修共用件已知問題） */
+.kf-logline>*+*::before,.kf-foot .kf-in>*+*::before{content:none}
+.kf-logline>*:not(:last-child)::after{content:"·";margin:0 .7em;color:var(--ink-3)}
+.kf-foot .kf-in>*:not(:last-child)::after{content:"·";margin:0 .7em;opacity:.6}
+.kf-foot b{color:#fff;font-weight:700}
+.kf-foot .foot-seal{display:inline-flex}
+
+.kf-loghead{padding:var(--s-5) 0 var(--s-4)}
+.kf-loghead .kf-h1{margin:var(--s-2) 0}
+
+/* 題材總覽 */
+.overview{margin:var(--s-4) 0 0}
+.overview .ttl{display:flex;align-items:center;gap:6px;margin-bottom:var(--s-2);font:500 var(--fs-1)/1.3 var(--f-b);letter-spacing:.24em;color:var(--ink-2)}
+.overview #g-overview{color:var(--ink);line-height:1.8}
+.stat{display:flex;gap:6px;flex-wrap:wrap;margin:var(--s-3) 0 0}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border:1px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:var(--r-1);
+  font:500 var(--fs-1)/1.45 var(--f-b);color:var(--ink-2);white-space:nowrap}
+.chip b{font:700 var(--fs-2)/1 var(--f-n);font-variant-numeric:tabular-nums}
+.c-ink{color:var(--ink)} .c-up{color:var(--up)} .c-buoy{color:var(--buoy)} .c-mute{color:var(--ink-3)} .c-link{color:var(--link)}
+
+.sec .sub{color:var(--ink-2);font-size:var(--fs-2);margin:calc(-1 * var(--s-3)) 0 var(--s-4);max-width:80ch}
+
+/* ── 港口條目（共用） ── */
+.block{position:relative;background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-1);padding:var(--s-3) var(--s-4)}
+.block.chained{border-top:2px solid var(--rule-2)}
+.bhead{display:flex;justify-content:space-between;align-items:center;gap:8px;font:600 var(--fs-1)/1.3 var(--f-n);font-variant-numeric:tabular-nums;letter-spacing:.04em;color:var(--ink-3)}
+.bhead .no{color:var(--ink-2);letter-spacing:.12em}
+.bhead .hash{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bname{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 4px;font:700 var(--fs-5)/1.35 var(--f-d);color:var(--ink)}
+.st{display:inline-flex;align-items:center;padding:0 7px;border:1px solid currentColor;border-radius:var(--r-1);font:700 var(--fs-1)/1.6 var(--f-b)}
+.st.升溫{color:var(--up)} .st.盤整{color:var(--buoy)} .st.降溫{color:var(--ink-3)}
+.heat{height:4px;background:var(--rule);overflow:hidden;margin:8px 0 10px}
+.heat>i{display:block;height:100%;background:var(--d3)}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:1px solid var(--rule)}
+.metrics div{padding:6px 8px 2px;border-left:1px solid var(--rule)}
+.metrics div:first-child{border-left:0;padding-left:0}
+.metrics b{display:block;font:800 var(--fs-4)/1.2 var(--f-n);font-variant-numeric:tabular-nums;color:var(--ink)}
+.metrics span{color:var(--ink-2);font-size:var(--fs-1)}
+/* 台股慣例：紅漲綠跌 */
+.up,.metrics span.up{color:var(--up)} .dn,.metrics span.dn{color:var(--down)}
+
+/* ── 主題鏈（置頂）：港口以航線虛線＋潮流箭頭串接，ρ 標在箭頭旁 ── */
+.chain{margin-bottom:var(--s-4);padding:var(--s-4)}
+.chain .ctop{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px var(--s-4);margin-bottom:var(--s-3);font-size:var(--fs-2);color:var(--ink-2)}
+.chain .ctop b{color:var(--ink);font-family:var(--f-n)}
+.chain .ctop .route-names{color:var(--ink)}
+.crow{display:flex;align-items:stretch;flex-wrap:wrap;row-gap:var(--s-3)}
+.crow .block{flex:1 1 230px;min-width:0}
+.crow .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+.crow .metrics div:nth-child(3){border-left:0;padding-left:0}
+.crow .metrics div:nth-child(n+3){border-top:1px solid var(--rule)}
+.link{flex:0 0 70px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--ink-2)}
+.link .bar{width:100%;height:0;border-top:1.5px dashed var(--ink-3)}
+.link .kf-icon{color:var(--link)}
+.link .kf-log{font-size:var(--fs-1);color:var(--ink-2);white-space:nowrap}
+.nochain{color:var(--ink-2);font-size:var(--fs-2);padding:var(--s-4)}
+
+/* ── 題材航線帳本（全題材，垂直串接） ── */
+.ledger{position:relative;padding-left:30px}
+.ledger::before{content:"";position:absolute;left:9px;top:10px;bottom:10px;border-left:1.5px dashed var(--ink-3)}
+.lnode{position:relative;margin-bottom:var(--s-3)}
+.lnode::before{content:"";position:absolute;left:-28px;top:16px;width:14px;height:14px;border-radius:50%;border:1.5px solid var(--ink-2);background:var(--bg)}
+.lnode.is-chained::before{background:var(--ink-2)}
+.lnode.is-warm::before{background:var(--up);border-color:var(--up)}
+details.tblock>summary{cursor:pointer;list-style:none}
+details.tblock>summary::-webkit-details-marker{display:none}
+.chev{margin-left:auto;font:600 13px/1 var(--f-n);color:var(--ink-3)}
+details.tblock[open] .chev{transform:rotate(180deg)}
+.bmeta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:var(--fs-2);color:var(--ink-2)}
+.linked{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:8px}
+.linked span{display:inline-flex;align-items:center;gap:4px;font:600 var(--fs-1)/1.4 var(--f-n);color:var(--ink-2)}
+.linked .kf-icon{width:14px;height:14px;color:var(--link)}
+.grp{margin-top:var(--s-3)}
+.grp .gt{font:700 var(--fs-3)/1.4 var(--f-d);color:var(--ink);padding-bottom:4px;border-bottom:1px solid var(--rule-2)}
+.srow{display:grid;grid-template-columns:minmax(0,1.6fr) .8fr .7fr .6fr .9fr 1fr;gap:6px;align-items:center;font-size:var(--fs-2);padding:6px 4px;border-bottom:1px solid var(--rule);cursor:pointer}
+.srow:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.srow>span:nth-child(2),.srow>span:nth-child(3),.srow .c-score{font-family:var(--f-n);font-variant-numeric:tabular-nums}
+.srow .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srow .nm .sid{color:var(--ink);font:800 var(--fs-2)/1 var(--f-n);font-variant-numeric:tabular-nums;margin-right:6px}
+.srow.hd{cursor:default;color:var(--ink-3);font-size:var(--fs-1)}
+.srow.hd:hover{background:none}
+.act{display:inline-flex;align-items:center;justify-content:center;gap:3px;font:700 var(--fs-1)/1.6 var(--f-b);border-radius:var(--r-1);padding:0 6px;white-space:nowrap}
+.act .kf-icon{width:13px;height:13px;vertical-align:0}
+.act.buy{background:var(--sub);color:#fff}
+.act.wait{border:1px solid var(--rule);color:var(--ink-2)}
+.sdetail{display:none;font-size:var(--fs-2);margin:0 0 var(--s-2);padding:var(--s-2) var(--s-3);background:var(--surface-2);border-left:2px solid var(--rule-2)}
+.sdetail.on{display:block}
+.sdetail .row{margin:3px 0}
+.sdetail .lab{color:var(--ink-2)}
+.lvl{display:inline-flex;padding:0 7px;border:1px solid currentColor;border-radius:var(--r-1);font:700 var(--fs-1)/1.5 var(--f-b)}
+.lvl.高{color:var(--ink)} .lvl.中{color:var(--buoy)} .lvl.低{color:var(--ink-3)}
+.risk{display:flex;align-items:flex-start;gap:6px;color:var(--buoy);margin-top:6px}
+.risk .kf-icon{margin-top:2px;width:15px;height:15px}
+
+/* ── 連動矩陣 ── */
+.mtx{overflow-x:auto;padding:var(--s-3)}
+.mtx table{border-collapse:collapse;font-size:var(--fs-1);margin:0}
+.mtx th{color:var(--ink-2);font-weight:500;padding:4px 6px;white-space:nowrap}
+.mtx td{min-width:48px;text-align:center;padding:5px 4px;border:1px solid var(--rule);font:600 var(--fs-1)/1.3 var(--f-n);font-variant-numeric:tabular-nums;color:var(--ink)}
+.mtx td.hot{font-weight:800;color:#fff}
+
+.err{color:var(--ink-2);margin-top:var(--s-6)}
+
+@media (max-width:720px){
+  .crow{flex-direction:column}
+  .crow .block{flex:1 1 auto}
+  .link{flex:0 0 44px;flex-direction:row;gap:8px;justify-content:flex-start;padding-left:24px}
+  .link .bar{width:0;height:100%;min-height:30px;border-top:0;border-left:1.5px dashed var(--ink-3)}
+  .link .kf-icon{transform:rotate(90deg)}
+  .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .metrics div:nth-child(3){border-left:0;padding-left:0}
+  .metrics div:nth-child(n+3){border-top:1px solid var(--rule)}
+  .srow{grid-template-columns:minmax(0,1.7fr) .8fr .7fr 1fr}
+  .srow .c-score,.srow .c-chip{display:none}
+  .ledger{padding-left:24px}
+  .ledger::before{left:6px}
+  .lnode::before{left:-24px}
+}
+
+/* ── 個股轉型深度專題 ── */
+.feat-sec{margin-top:var(--s-2)}
+.frozen-note{display:flex;align-items:center;gap:6px;font-size:var(--fs-2);color:var(--buoy);border-top:1px solid var(--buoy);border-bottom:1px solid var(--rule);padding:var(--s-2) 0;margin-bottom:var(--s-4)}
+.feat{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-1);padding:var(--s-4) var(--s-5);margin-bottom:var(--s-3)}
+.feat .fname{font:700 var(--fs-5)/1.35 var(--f-d)}
+.feat .fname .sid{font-family:var(--f-n);font-weight:800;color:var(--ink)}
+.feat .ftheme,.feat .fglance{display:inline-flex;padding:1px 7px;border:1px solid var(--rule);border-radius:var(--r-1);font:500 var(--fs-1)/1.5 var(--f-b);color:var(--ink-2)}
+.feat .ftheme{color:var(--buoy);border-color:color-mix(in srgb,var(--buoy) 45%,transparent)}
+.feat .fsrc{font-size:var(--fs-1);color:var(--ink-2)}
+.feat .fsrc a{color:var(--link)}
+.feat .thesis{font-size:var(--fs-3);border-left:2px solid var(--rule-2);padding:4px 0 4px 12px;margin:var(--s-3) 0;color:var(--ink)}
+.feat .blk{margin-top:var(--s-4)}
+.feat .blk .bt{font:500 var(--fs-1)/1.3 var(--f-b);letter-spacing:.24em;color:var(--ink-2);margin-bottom:6px}
+.feat .trans{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:var(--fs-2)}
+.feat .trans .box{flex:1;min-width:200px;background:var(--surface-2);border:1px solid var(--rule);border-radius:var(--r-1);padding:8px 10px}
+.feat .trans .box.to{border-color:var(--rule-2)}
+.feat .trans .arrow{color:var(--link);display:inline-flex}
+.feat .fin{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;font-size:var(--fs-2)}
+.feat .fin .fcol{background:var(--surface-2);border:1px solid var(--rule);border-radius:var(--r-1);padding:8px 10px}
+.feat .fin .fcol.good{border-top:2px solid var(--up)}
+.feat .fin .fcol .yr{display:block;margin-bottom:3px;font:700 var(--fs-1)/1.4 var(--f-n);color:var(--buoy)}
+.feat .eng{border-top:1px solid var(--rule);padding:8px 0;font-size:var(--fs-2)}
+.feat .eng .et{font-weight:700}
+.feat .eng .est{float:right;font-size:var(--fs-1);color:var(--current);border:1px solid currentColor;border-radius:var(--r-1);padding:0 6px}
+.feat ul.flist{margin:4px 0 0;padding-left:18px;font-size:var(--fs-2)}
+.feat ul.flist li{margin-bottom:5px}
+.feat .risk-blk .bt{color:var(--buoy)}
+.feat ul.flist.risk li{color:var(--ink)}
+.feat .fsnap{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.feat .fsnap span{font:600 var(--fs-1)/1.5 var(--f-n);color:var(--ink-2);border:1px solid var(--rule);border-radius:var(--r-1);padding:1px 6px}
+.feat .fsnap span.warn{color:var(--buoy);border-color:color-mix(in srgb,var(--buoy) 45%,transparent)}
+.feat .concl{margin-top:var(--s-4);border-top:1px solid var(--rule-2);padding-top:var(--s-3)}
+.feat .concl .ctag{display:inline-flex;font:700 var(--fs-2)/1.5 var(--f-b);color:var(--buoy);border:1px solid currentColor;border-radius:var(--r-1);padding:0 8px;margin-bottom:6px}
+.feat .concl .timing{font-size:var(--fs-3);color:var(--ink);margin-bottom:6px}
+.feat .sig{font-size:var(--fs-2)}
+.feat .sig .lab{color:var(--ink-2)}
+details.feat>summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+details.feat>summary::-webkit-details-marker{display:none}
+details.feat>summary::marker{content:''}
+.feat .chev{margin-left:auto}
+details.feat[open] .chev{transform:rotate(180deg)}
+.feat .fbody{margin-top:var(--s-3)}
+details.feat:not([open]):hover{border-color:var(--rule-2)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+    </style>
 </head>
-<body>
-<!-- 品牌規範 v1（2026-12-05）：洋流章 symbol，取自作品集 deliverables_index.html -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="seal" viewBox="0 0 48 48">
-    <rect x="1" y="1" width="46" height="46" rx="11" fill="#d93a1f"/>
-    <text x="24" y="22" text-anchor="middle" font-family="Red Hat Display,Segoe UI,sans-serif" font-weight="800" font-size="15" fill="#fff">JW</text>
-    <path d="M9 30c5-4 10 4 15 0s10-4 15 0M9 37c5-4 10 4 15 0s10-4 15 0" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
-  </symbol>
+<body class="kf kf-grid">
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- KF-V2 海圖線描符號 sprite：20×20、線寬 1.5、顏色跟隨 currentColor。
+       用法：<svg class="kf-icon"><use href="#kf-anchor"/></svg>（sprite 請 inline 貼在 <body> 開頭）
+       11 組：錨、旗號、浮標、燈塔、暗礁、潮流箭頭、測深點、羅經花、港口、日誌、日航／夜航（日、月兩個 symbol 算一組） -->
+  <symbol id="kf-anchor" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="3.6" r="1.6"/><path d="M10 5.2V17.2M6.6 8.2H13.4M3.6 12.4Q4.4 17.2 10 17.2T16.4 12.4M2.4 13.8 3.6 12.4 5 13.4M15 13.4 16.4 12.4 17.6 13.8"/></g></symbol>
+  <symbol id="kf-flag" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18V2.5"/><path d="M5 3H15.5L12.8 6.6 15.5 10.2H5"/></g></symbol>
+  <symbol id="kf-buoy" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 14.6 10 3.6 13 14.6Z"/><path d="M8.1 10.6H11.9"/><path d="M2.5 17.4Q4.3 16.2 6.1 17.4T9.7 17.4 13.3 17.4 16.9 17.4"/></g></symbol>
+  <symbol id="kf-light" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 17 8.8 7.4H11.2L12 17Z"/><path d="M8.6 7.4V5.2H11.4V7.4M9 5.2 10 3.6 11 5.2"/><path d="M13.6 5.4 17.2 4M13.6 7.2 17.2 8.4M6.4 5.4 2.8 4M6.4 7.2 2.8 8.4M5.4 17H14.6"/></g></symbol>
+  <symbol id="kf-reef" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M10 3.5V16.5M3.5 10H16.5"/></g><g fill="currentColor"><circle cx="6" cy="6" r="1.1"/><circle cx="14" cy="6" r="1.1"/><circle cx="6" cy="14" r="1.1"/><circle cx="14" cy="14" r="1.1"/></g></symbol>
+  <symbol id="kf-arrow" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10H16.6M12.8 6.4 16.6 10 12.8 13.6"/><path d="M3 10 1.8 7.4M5.6 10 4.4 7.4M8.2 10 7 7.4"/></g></symbol>
+  <symbol id="kf-sound" viewBox="0 0 20 20"><circle cx="4.8" cy="10" r="1.7" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7.2 10.4 6V14.2"/><path d="M13 8Q13.6 6 15.4 6.2T16.6 8.6Q16 10.4 13 14.2H17"/></g></symbol>
+  <symbol id="kf-rose" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M10 1.5 11.8 8.2 18.5 10 11.8 11.8 10 18.5 8.2 11.8 1.5 10 8.2 8.2Z"/><circle cx="10" cy="10" r="1.2"/></g></symbol>
+  <symbol id="kf-port" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 16A6.6 6.6 0 0 1 8.4 9.6M11.6 9.6A6.6 6.6 0 0 1 16.4 16"/><path d="M10 2.6V11.4M7.8 9.2 10 11.4 12.2 9.2"/><path d="M1.8 17.6H18.2"/></g></symbol>
+  <symbol id="kf-log" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5.4C8 4 5 3.8 2.5 4.5V16C5 15.3 8 15.5 10 16.9 12 15.5 15 15.3 17.5 16V4.5C15 3.8 12 4 10 5.4Z"/><path d="M10 5.4V16.9M4.6 8H8M4.6 10.6H8M12 8H15.4"/></g></symbol>
+  <symbol id="kf-sun" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="10" r="3.4"/><path d="M10 2V3.8M10 16.2V18M2 10H3.8M16.2 10H18M4.3 4.3 5.6 5.6M14.4 14.4 15.7 15.7M4.3 15.7 5.6 14.4M14.4 5.6 15.7 4.3"/></g></symbol>
+  <symbol id="kf-moon" viewBox="0 0 20 20"><path d="M15.8 12.6A6.6 6.6 0 0 1 7.4 4.2 6.6 6.6 0 1 0 15.8 12.6Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+  <!-- 品牌洋流章（規範 v1.1 原樣，供頁首使用） -->
+  <symbol id="seal" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="11" fill="#d93a1f"/><text x="24" y="22" text-anchor="middle" font-family="Red Hat Display,Segoe UI,sans-serif" font-weight="800" font-size="15" fill="#fff">JW</text><path d="M9 30c5-4 10 4 15 0s10-4 15 0M9 37c5-4 10 4 15 0s10-4 15 0" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></symbol>
 </svg>
-<header class="brand-band">
-    <div class="brand-in">
-        <div class="brand-l">
-            <a class="brand-seal" href="https://claude.ai/artifact/S1PYa8dW6PTvEvRM4jGWu2" target="_blank" rel="noopener" title="Kuroshio Fleet 作品集" aria-label="回 Kuroshio Fleet 作品集"><svg aria-hidden="true"><use href="#seal"/></svg></a>
-            <span class="work-mark" aria-hidden="true">彼</span>
-            <span class="brand-name">彼夫有責戰情室</span>
-        </div>
-        <a href="index.html" class="back">← 返回戰情室</a>
-    </div>
-</header>
-<div class="waves" aria-hidden="true">
-    <svg class="w1" viewBox="0 0 2880 150" preserveAspectRatio="none"><path fill="#5ec8ff" d="M0 80 C240 30 480 130 720 80 S1200 30 1440 80 S1920 130 2160 80 S2640 30 2880 80 V150 H0Z"/></svg>
-    <svg class="w2" viewBox="0 0 2880 150" preserveAspectRatio="none"><path fill="#64ffda" d="M0 95 C180 60 540 130 720 95 S1260 60 1440 95 S1980 130 2160 95 S2700 60 2880 95 V150 H0Z"/></svg>
-    <svg class="w3" viewBox="0 0 2880 150" preserveAspectRatio="none"><path fill="#a78bfa" d="M0 105 C300 80 420 135 720 105 S1140 80 1440 105 S1860 135 2160 105 S2580 80 2880 105 V150 H0Z"/></svg>
-</div>
-<div class="wrap">
-    <div class="head">
-        <h1>🔗 彼神題材鏈 ─ Grace 題材觀測站 <span class="badge">V9.7</span></h1>
-        <div class="by" id="g-analyst">Grace（題材面研究員）</div>
-        <div class="ts" id="g-ts">資料同步中...</div>
-    </div>
 
-    <div class="overview glass">
-        <div class="ttl">📡 題材總覽</div>
+<!-- 頁首色帶（KF-V2）：洋流章（回作品集）＋作品章「彼」；右側返回戰情室與日航／夜航 -->
+<header class="kf-band">
+<svg xmlns="http://www.w3.org/2000/svg" class="kf-current" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+  <!-- KF-V2 頁首洋流：7 條平行細流線，由左下往右上（黑潮由南往北）。
+       只有中間第 4 條（.flow）流動；prefers-reduced-motion 時靜止。
+       建議 inline 貼進頁首色帶（外連 <img> 時部分瀏覽器不跑 CSS 動畫）。 -->
+  <style>
+    .kf-current path{fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke}
+    .kf-current .flow{stroke-dasharray:2 10;animation:kf-drift 24s linear infinite}
+    @keyframes kf-drift{to{stroke-dashoffset:-240}}
+    @media (prefers-reduced-motion:reduce){.kf-current .flow{animation:none}}
+  </style>
+  <g stroke="#cfe6f5" stroke-width="1">
+    <path d="M0 74C260 74 420 22 660 30S1020 4 1200 -8" stroke-opacity=".12"/>
+    <path d="M0 84C260 84 420 32 660 40S1020 14 1200 2" stroke-opacity=".24"/>
+    <path d="M0 94C260 94 420 42 660 50S1020 24 1200 12" stroke-opacity=".16"/>
+    <path d="M0 114C260 114 420 62 660 70S1020 44 1200 32" stroke-opacity=".16"/>
+    <path d="M0 124C260 124 420 72 660 80S1020 54 1200 42" stroke-opacity=".32"/>
+    <path d="M0 134C260 134 420 82 660 90S1020 64 1200 52" stroke-opacity=".12"/>
+  </g>
+  <path class="flow" d="M0 104C260 104 420 52 660 60S1020 34 1200 22" stroke="#52d3c1" stroke-width="1.5"/>
+</svg>
+    <div class="kf-band-in">
+        <a class="kf-brand" href="https://claude.ai/artifact/S1PYa8dW6PTvEvRM4jGWu2" target="_blank" rel="noopener" title="Kuroshio Fleet 作品集" aria-label="回 Kuroshio Fleet 作品集">
+            <svg class="kf-seal" aria-hidden="true"><use href="#seal"/></svg>
+            <span class="kf-mark" aria-hidden="true">彼</span>
+            <span class="brand-txt"><span class="kf-band-name">彼夫有責戰情室</span><span class="kf-band-sub">Team Stock · Kuroshio Fleet</span></span>
+        </a>
+        <div class="kf-band-r">
+            <a href="index.html" class="kf-btn back" title="返回戰情室"><svg class="kf-icon kf-icon--s" aria-hidden="true"><use href="#kf-port"/></svg><span class="kf-btn-label">返回戰情室</span></a>
+            <div class="kf-seg theme-seg" id="theme-toggle" role="group" aria-label="切換日航／夜航">
+                <button type="button" data-theme-set="day" aria-pressed="false" aria-label="日航（淺色）" title="日航"><svg class="kf-icon kf-icon--s" aria-hidden="true"><use href="#kf-sun"/></svg><span class="kf-btn-label">日航</span></button>
+                <button type="button" data-theme-set="night" aria-pressed="false" aria-label="夜航（深色）" title="夜航"><svg class="kf-icon kf-icon--s" aria-hidden="true"><use href="#kf-moon"/></svg><span class="kf-btn-label">夜航</span></button>
+            </div>
+        </div>
+    </div>
+    <div class="kf-band-note" aria-hidden="true"><svg class="kf-icon"><use href="#kf-arrow"/></svg>黑潮 2.5 kn</div>
+</header>
+
+<div class="wrap">
+    <!-- 航海日誌頭 -->
+    <section class="kf-loghead head">
+        <p class="kf-eyebrow">Team Stock · Grace 題材觀測站 · 航次 V9.7</p>
+        <h1 class="kf-h1">彼神題材鏈</h1>
+        <p class="kf-logline"><span id="g-ts">資料同步中...</span><span id="g-base">資料基準日 —</span><span id="g-analyst">Grace（題材面研究員）</span></p>
+    </section>
+
+    <div class="overview kf-panel">
+        <div class="ttl"><svg class="kf-icon kf-icon--s" aria-hidden="true"><use href="#kf-buoy"/></svg>題材總覽</div>
         <div id="g-overview">—</div>
         <div class="stat" id="g-stat"></div>
     </div>
 
-    <div class="sec">
-        <h2>⛓️ 主題鏈 <span class="chip" style="color:var(--cyan)">連動題材置頂</span></h2>
+    <section class="sec">
+        <div class="kf-sec-h"><div class="kf-scale"></div><p class="kf-eyebrow">Route · 連動題材置頂</p><h2 class="kf-h2">主題鏈</h2></div>
         <div class="sub" id="g-chain-sub">—</div>
         <div id="g-chains"></div>
-    </div>
+    </section>
 
-    <div class="sec">
-        <h2>🧱 題材區塊鏈</h2>
-        <div class="sub">依供應鏈上游 → 下游串接，每個區塊的雜湊都包含前一區塊；點個股列可展開題材分析。</div>
+    <section class="sec">
+        <div class="kf-sec-h"><div class="kf-scale"></div><p class="kf-eyebrow">Ledger · 全題材</p><h2 class="kf-h2">題材區塊鏈</h2></div>
+        <div class="sub">依供應鏈上游 → 下游串接，每個港口的船票號（雜湊）都包含前一港口；點個股列可展開題材分析。</div>
         <div class="ledger" id="g-ledger"></div>
-    </div>
+    </section>
 
-    <div class="sec">
-        <h2>📈 連動矩陣</h2>
+    <section class="sec">
+        <div class="kf-sec-h"><div class="kf-scale"></div><p class="kf-eyebrow">Matrix · 近 20 日</p><h2 class="kf-h2">連動矩陣</h2></div>
         <div class="sub" id="g-mtx-sub">—</div>
-        <div class="glass mtx" id="g-mtx"></div>
-    </div>
+        <div class="kf-panel mtx" id="g-mtx"></div>
+    </section>
 
     <div id="g-feature"></div>
-    <div class="footer">彼夫有責戰情室｜Team Stock｜每日｜<a href="https://claude.ai/artifact/S1PYa8dW6PTvEvRM4jGWu2" target="_blank" rel="noopener">回作品集</a></div>
 </div>
+
+<footer class="kf-foot"><div class="kf-in">
+    <span><a class="foot-seal" href="https://claude.ai/artifact/S1PYa8dW6PTvEvRM4jGWu2" target="_blank" rel="noopener" title="Kuroshio Fleet 作品集" aria-label="回 Kuroshio Fleet 作品集"><svg aria-hidden="true"><use href="#seal"/></svg></a><b>彼夫有責戰情室</b></span><span>Team Stock · Grace</span><span>每日 06:00 更新</span><span>僅供 Magic Lab 內部參考</span><span>Kuroshio Fleet — by JW Labs／黑潮船隊・姐夫實驗室出品</span><a href="https://claude.ai/artifact/S1PYa8dW6PTvEvRM4jGWu2" target="_blank" rel="noopener">回作品集</a>
+</div></footer>
 
 <script>
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+// 只在顯示層去 emoji（JSON 不動）
+function deEmoji(s){return String(s==null?'':s).replace(/\p{Extended_Pictographic}️?‍?|️/gu,'').replace(/\s{2,}/g,' ').trim();}
+const ICON = (id, cls='kf-icon kf-icon--s') => `<svg class="${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
 const pct = v => v==null ? '—' : `<span class="${v>=0?'up':'dn'}">${v>=0?'+':''}${v}%</span>`;
+
+// ── 日航／夜航：沒選過跟隨系統；選過存 localStorage「kf-theme」（與戰情室、站台共用）──
+function curTheme(){const t=document.documentElement.getAttribute('data-theme');if(t==='light-ocean'||t==='day')return 'day';if(t==='night')return 'night';return matchMedia('(prefers-color-scheme: light)').matches?'day':'night';}
+function syncTheme(){const t=curTheme();document.querySelectorAll('[data-theme-set]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.themeSet===t)));}
+document.querySelectorAll('[data-theme-set]').forEach(b=>b.addEventListener('click',()=>{const t=b.dataset.themeSet;document.documentElement.setAttribute('data-theme',t==='day'?'light-ocean':'night');try{localStorage.setItem('kf-theme',t)}catch(e){}syncTheme();}));
+matchMedia('(prefers-color-scheme: light)').addEventListener('change',()=>{if(!document.documentElement.hasAttribute('data-theme'))syncTheme();});
+syncTheme();
 
 fetch('grace_theme_data.json?t=' + Date.now())
     .then(r => { if(!r.ok) throw new Error('no file'); return r.json(); })
@@ -308,7 +634,7 @@ fetch('grace_theme_data.json?t=' + Date.now())
     .catch(err => {
         console.error(err);
         document.getElementById('g-ledger').innerHTML =
-            '<div class="err">⚠️ 尚無題材分析資料（grace_theme_data.json）。請執行 grace_theme_gen.py 產生。</div>';
+            '<div class="err">尚無題材分析資料（grace_theme_data.json）。請執行 grace_theme_gen.py 產生。</div>';
         document.getElementById('g-ts').textContent = '—';
     });
 
@@ -332,33 +658,34 @@ function metrics(t){
         </div>`;
 }
 
+// 港口條目：區塊序號＝港口號，雜湊＝船票號（Red Hat Display）
 function blockCore(t){
-    return `<div class="bhead"><span class="no">BLOCK #${String(t.block_no).padStart(3,'0')}</span>
-            <span class="hash" title="prev ${esc(t.prev_hash)}">0x${esc(t.hash)}</span></div>
-        <div class="bname">${esc(t.icon)} ${esc(t.name)} <span class="st ${esc(t.status)}">${esc(t.status)}</span></div>
+    return `<div class="bhead"><span class="no">PORT ${String(t.block_no).padStart(3,'0')}</span>
+            <span class="hash" title="前一港口 ${esc(t.prev_hash)}">船票 0x${esc(t.hash)}</span></div>
+        <div class="bname">${esc(deEmoji(t.name))} <span class="st ${esc(t.status)}">${esc(t.status)}</span></div>
         ${metrics(t)}`;
 }
 
 function render(d){
-    document.getElementById('g-analyst').textContent = d.analyst || 'Grace（題材面研究員）';
-    document.getElementById('g-ts').textContent =
-        '⏱️ 更新：' + (d.last_updated || '—') + '　｜　資料基準日：' + (d.source_price_date || '—');
-    document.getElementById('g-overview').textContent = d.theme_overview || '—';
+    document.getElementById('g-analyst').textContent = deEmoji(d.analyst || 'Grace（題材面研究員）');
+    document.getElementById('g-ts').textContent = '更新 ' + (d.last_updated || '—');
+    document.getElementById('g-base').textContent = '資料基準日 ' + (d.source_price_date || '—');
+    document.getElementById('g-overview').textContent = deEmoji(d.theme_overview || '—');
 
     const themes = (d.themes && d.themes.length) ? d.themes : legacyThemes(d);
     const byName = Object.fromEntries(themes.map(t => [t.name, t]));
     const s = d.stat || {};
     const warm = themes.filter(t => t.status==='升溫').length, cool = themes.filter(t => t.status==='降溫').length;
     document.getElementById('g-stat').innerHTML =
-        `<span class="chip" style="color:var(--cyan);border-color:var(--cyan)">${themes.length} 大題材・${s.total||0} 檔</span>`
-      + `<span class="chip" style="color:var(--warm);border-color:var(--warm)">升溫 ${warm}</span>`
-      + `<span class="chip" style="color:var(--flat);border-color:var(--flat)">盤整 ${themes.length-warm-cool}</span>`
-      + `<span class="chip" style="color:var(--cool)">降溫 ${cool}</span>`
-      + `<span class="chip" style="color:var(--green);border-color:var(--green)">持續性高 ${s.high||0}</span>`
-      + `<span class="chip" style="color:var(--gold);border-color:var(--gold)">中 ${s.mid||0}</span>`
-      + `<span class="chip" style="color:var(--muted)">低 ${s.low||0}</span>`;
+        `<span class="chip c-ink"><b>${themes.length}</b> 大題材・<b>${s.total||0}</b> 檔</span>`
+      + `<span class="chip c-up">升溫 <b>${warm}</b></span>`
+      + `<span class="chip c-buoy">盤整 <b>${themes.length-warm-cool}</b></span>`
+      + `<span class="chip c-mute">降溫 <b>${cool}</b></span>`
+      + `<span class="chip c-ink">持續性高 <b>${s.high||0}</b></span>`
+      + `<span class="chip c-buoy">中 <b>${s.mid||0}</b></span>`
+      + `<span class="chip c-mute">低 <b>${s.low||0}</b></span>`;
 
-    // ── 主題鏈 ──
+    // ── 主題鏈：港口以航線虛線＋潮流箭頭串接 ──
     const thr = d.link_threshold ?? 0.5;
     document.getElementById('g-chain-sub').textContent =
         `成鏈條件：題材間相關 ρ ≥ ${thr}（${d.linkage_basis || '近 20 日題材等權日報酬'}），雙方皆非降溫，且鏈上至少一個題材升溫。`;
@@ -366,28 +693,28 @@ function render(d){
     let ch = '';
     chains.forEach((c, ci) => {
         const corrOf = (a,b) => { const l = (c.links||[]).find(x => (x.a===a&&x.b===b)||(x.a===b&&x.b===a)); return l ? l.corr : null; };
-        ch += `<div class="glass chain"><div class="ctop"><span>⛓️ 主題鏈 <b>#${ci+1}</b>　${c.themes.map(esc).join(' → ')}</span><span>平均熱度 <b>${c.heat}</b></span></div><div class="crow">`;
+        ch += `<div class="kf-panel chain"><div class="ctop"><span>主題鏈 <b>#${ci+1}</b>　<span class="route-names">${c.themes.map(n => esc(deEmoji(n))).join(' → ')}</span></span><span>平均熱度 <b>${c.heat}</b></span></div><div class="crow">`;
         c.themes.forEach((n, i) => {
             const t = byName[n]; if(!t) return;
             if(i > 0){
                 const r = corrOf(c.themes[i-1], n);
-                ch += `<div class="link"><span class="ico">⛓️</span><div class="bar"><span class="pulse"></span></div><span>${r==null?'間接':'ρ '+r.toFixed(2)}</span></div>`;
+                ch += `<div class="link" aria-label="${r==null?'間接連動':'相關係數 '+r.toFixed(2)}"><div class="bar"></div>${ICON('kf-arrow','kf-icon')}<span class="kf-log">${r==null?'間接':'ρ '+r.toFixed(2)}</span></div>`;
             }
             ch += `<div class="block chained">${blockCore(t)}</div>`;
         });
         ch += `</div></div>`;
     });
     document.getElementById('g-chains').innerHTML = ch ||
-        `<div class="glass nochain">目前沒有題材形成連動鏈。各題材獨立運行時，請依下方區塊各自的熱度判讀。</div>`;
+        `<div class="kf-panel nochain">目前沒有題材形成連動鏈。各題材獨立運行時，請依下方港口各自的熱度判讀。</div>`;
 
-    // ── 題材區塊鏈（全題材） ──
+    // ── 題材區塊鏈（全題材，航線帳本） ──
     let lg = '';
     themes.forEach(t => {
         const open = t.in_chain || t.status === '升溫';
-        const linked = (t.linked||[]).map(l => `<span>⛓️ ${esc(l.theme)} ρ ${Number(l.corr).toFixed(2)}</span>`).join('');
+        const linked = (t.linked||[]).map(l => `<span>${ICON('kf-arrow','kf-icon')}${esc(deEmoji(l.theme))} ρ ${Number(l.corr).toFixed(2)}</span>`).join('');
         let body = '';
         Object.entries(t.groups || {}).forEach(([g, cards]) => {
-            body += `<div class="grp"><div class="gt">${esc(g)}（${cards.length}）</div>
+            body += `<div class="grp"><div class="gt">${esc(deEmoji(g))}（${cards.length}）</div>
                 <div class="srow hd"><span>代碼／名稱</span><span>現價</span><span>5日</span><span class="c-score">評分</span><span class="c-chip">籌碼</span><span>動作</span></div>`;
             cards.forEach(c => {
                 const buy = c.action === '買入加碼';
@@ -396,22 +723,22 @@ function render(d){
                         <span class="nm"><span class="sid">${esc(c.stock_id)}</span>${esc(c.stock_name)}</span>
                         <span>${esc(c.close)}</span><span>${pct(c.ret_5d)}</span>
                         <span class="c-score">${esc(c.strength_score)}</span><span class="c-chip">${esc(c.chip_signal)}</span>
-                        <span class="act ${buy?'buy':'wait'}">${esc(c.action)}</span></div>
+                        <span class="act ${buy?'buy':'wait'}">${buy?ICON('kf-flag','kf-icon'):''}${esc(c.action)}</span></div>
                     <div class="sdetail">
-                        <div class="row"><span class="lab">🏷️ 類型：</span>${esc(c.theme_type)}</div>
-                        <div class="row"><span class="lab">🔥 題材背景：</span>${esc(c.catalyst)}</div>
-                        <div class="row"><span class="lab">⏳ 持續性：</span><span class="lvl ${esc(lvl)}">${esc(lvl)}</span> <span style="color:var(--muted)">${esc(c.sustainability_note)}</span></div>
-                        <div class="row" style="color:var(--muted)">法人 ${esc(c.inst_grade)} 級｜RSI ${esc(c.rsi14)}｜量比 ${esc(c.vol_ratio)}｜MA5 ${esc(c.ma5)}</div>
-                        <div class="risk">⚠️ ${esc(c.risk)}</div>
+                        <div class="row"><span class="lab">類型：</span>${esc(deEmoji(c.theme_type))}</div>
+                        <div class="row"><span class="lab">題材背景：</span>${esc(deEmoji(c.catalyst))}</div>
+                        <div class="row"><span class="lab">持續性：</span><span class="lvl ${esc(lvl)}">${esc(lvl)}</span> <span style="color:var(--ink-2)">${esc(deEmoji(c.sustainability_note))}</span></div>
+                        <div class="row" style="color:var(--ink-2)">法人 ${esc(c.inst_grade)} 級｜RSI ${esc(c.rsi14)}｜量比 ${esc(c.vol_ratio)}｜MA5 ${esc(c.ma5)}</div>
+                        <div class="risk">${ICON('kf-reef','kf-icon')}<span>${esc(deEmoji(c.risk))}</span></div>
                     </div>`;
             });
             body += `</div>`;
         });
-        lg += `<div class="lnode"><details class="block tblock${t.in_chain?' chained':''}"${open?' open':''}>
+        lg += `<div class="lnode${t.in_chain?' is-chained':''}${t.status==='升溫'?' is-warm':''}"><details class="block tblock${t.in_chain?' chained':''}"${open?' open':''}>
             <summary>${blockCore(t)}
-                <div style="display:flex;align-items:center;gap:8px;margin-top:6px">
-                    ${t.in_chain?'<span class="chip" style="color:var(--cyan);border-color:var(--cyan)">⛓️ 鏈上</span>':''}
-                    <span style="color:var(--muted);font-size:12px">${t.total||0} 檔・平均評分 ${t.avg_score ?? '—'}・20日 ${pct(t.ret_20d)}</span>
+                <div class="bmeta">
+                    ${t.in_chain?`<span class="chip c-link">${ICON('kf-arrow','kf-icon')}鏈上</span>`:''}
+                    <span>${t.total||0} 檔・平均評分 ${t.avg_score ?? '—'}・20日 ${pct(t.ret_20d)}</span>
                     <span class="chev">▾</span></div>
                 ${linked?`<div class="linked">${linked}</div>`:''}
             </summary>${body}</details></div>`;
@@ -421,20 +748,20 @@ function render(d){
     // ── 連動矩陣 ──
     const cm = d.correlation || {names:[],matrix:[]};
     document.getElementById('g-mtx-sub').textContent = cm.names.length >= 2
-        ? `近 20 日題材等權日報酬相關係數${d.mean_corr!=null?'（兩兩平均 ρ '+d.mean_corr+'）':''}；ρ ≥ 門檻 ${thr} 以實心青色標示，負相關以紅色標示。`
+        ? `近 20 日題材等權日報酬相關係數${d.mean_corr!=null?'（兩兩平均 ρ '+d.mean_corr+'）':''}；ρ ≥ 門檻 ${thr} 以實心陸坡藍標示，負相關以琥珀標示。`
         : '資料累積中：題材需有近 20 日收盤才能計算連動（V9.7 上線後首次掃描即補齊）。';
     if(cm.names.length >= 2){
-        const short = n => (byName[n]?.icon || '') + ' ' + n;
+        const short = n => deEmoji(n);
         let tb = '<table><tr><th></th>' + cm.names.map(n => `<th>${esc(short(n))}</th>`).join('') + '</tr>';
         cm.names.forEach((a, i) => {
             tb += `<tr><th style="text-align:right">${esc(short(a))}</th>`;
             cm.matrix[i].forEach((r, j) => {
-                if(i === j){ tb += '<td style="color:var(--muted)">—</td>'; return; }
+                if(i === j){ tb += '<td style="color:var(--ink-3)">—</td>'; return; }
                 if(r == null){ tb += '<td>·</td>'; return; }
                 const a1 = Math.min(1, Math.abs(r));
-                const bg = r >= 0 ? `rgba(100,255,218,${(a1*0.45).toFixed(2)})` : `rgba(255,122,107,${(a1*0.40).toFixed(2)})`;
-                const bold = r >= thr ? 'font-weight:bold;color:#031322;' : '';
-                tb += `<td style="background:${bg};${bold}">${r.toFixed(2)}</td>`;
+                if(r >= thr){ tb += `<td class="hot" style="background:var(--d3)">${r.toFixed(2)}</td>`; return; }
+                const bg = r >= 0 ? `color-mix(in srgb,var(--d2) ${Math.round(a1*55)}%,transparent)` : `color-mix(in srgb,var(--buoy) ${Math.round(a1*45)}%,transparent)`;
+                tb += `<td style="background:${bg}">${r.toFixed(2)}</td>`;
             });
             tb += '</tr>';
         });
@@ -456,49 +783,48 @@ function renderFeature(d){
     // 凍結資料標註（稽核 E4／F-14）：本檔為手動維護、無自動寫入者，也不在任何推送
     // 白名單中；不標註的話使用者無從分辨看到的是即時值還是數月前的快照。
     const asOf = esc(d.last_updated || '未標示');
-    let html = `<div class="feat-sec"><h2>${esc(d.section_title || '🔬 個股轉型深度專題')}</h2>`
-             + `<div class="frozen-note">📌 手動維護專題 · 資料截至 <b>${asOf}</b>（不隨每日排程更新）</div>`;
+    let html = `<section class="feat-sec"><div class="kf-sec-h"><div class="kf-scale"></div><p class="kf-eyebrow">Feature · 手動維護</p><h2 class="kf-h2">${esc(deEmoji(d.section_title || '個股轉型深度專題'))}</h2></div>`
+             + `<div class="frozen-note">${ICON('kf-log')}<span>手動維護專題 · 資料截至 <b>${asOf}</b>（不隨每日排程更新）</span></div>`;
     feats.forEach(f => {
         const t = f.transformation || {};
         const fin = f.financials || [];
         const finCols = fin.map(fc => {
             const good = fc.tone === 'good';
-            return `<div class="fcol"${good ? ' style="border-color:var(--green)"' : ''}>`
-                 + `<span class="yr"${good ? ' style="color:var(--green)"' : ''}>${esc(fc.label)}</span>${esc(fc.text)}</div>`;
+            return `<div class="fcol${good ? ' good' : ''}"><span class="yr">${esc(fc.label)}</span>${esc(deEmoji(fc.text))}</div>`;
         }).join('');
         const q = f.quant || {};
         const c = f.conclusion || {};
-        const li = arr => (arr || []).map(x => `<li>${esc(x)}</li>`).join('');
+        const li = arr => (arr || []).map(x => `<li>${esc(deEmoji(x))}</li>`).join('');
         const eng = (f.engines || []).map(e =>
-            `<div class="eng"><span class="et">${esc(e.title)}</span>`
-          + (e.status ? `<span class="est">${esc(e.status)}</span>` : '')
-          + `<div style="margin-top:4px;color:var(--muted)">${esc(e.desc)}</div></div>`).join('');
+            `<div class="eng"><span class="et">${esc(deEmoji(e.title))}</span>`
+          + (e.status ? `<span class="est">${esc(deEmoji(e.status))}</span>` : '')
+          + `<div style="margin-top:4px;color:var(--ink-2)">${esc(deEmoji(e.desc))}</div></div>`).join('');
         const warn = (v,bad) => bad ? 'warn' : '';
         html += `<details class="feat">
             <summary>
                 <span class="fname"><span class="sid">${esc(f.stock_id)}</span> ${esc(f.stock_name)}</span>
-                <span class="ftheme">${esc(f.theme)}</span>
-                ${c.tag ? `<span class="fglance">${esc(c.tag)}</span>` : ''}
+                <span class="ftheme">${esc(deEmoji(f.theme))}</span>
+                ${c.tag ? `<span class="fglance">${esc(deEmoji(c.tag))}</span>` : ''}
                 <span class="chev">▾</span>
             </summary>
             <div class="fbody">
-            <div class="fsrc">📺 來源：${f.source_url ? `<a href="${esc(f.source_url)}" target="_blank" rel="noopener">${esc(f.source)}</a>` : esc(f.source)}</div>
-            <div class="thesis">💡 ${esc(f.thesis)}</div>
+            <div class="fsrc">來源：${f.source_url ? `<a href="${esc(f.source_url)}" target="_blank" rel="noopener">${esc(deEmoji(f.source))}</a>` : esc(deEmoji(f.source))}</div>
+            <div class="thesis">${esc(deEmoji(f.thesis))}</div>
 
-            <div class="blk"><div class="bt">🔁 轉型路徑</div><div class="trans">
-                <div class="box">${esc(t.from)}</div><div class="arrow">➜</div><div class="box" style="border-color:var(--cyan)">${esc(t.to)}</div>
+            <div class="blk"><div class="bt">轉型路徑</div><div class="trans">
+                <div class="box">${esc(deEmoji(t.from))}</div><div class="arrow">${ICON('kf-arrow','kf-icon')}</div><div class="box to">${esc(deEmoji(t.to))}</div>
             </div></div>
 
-            <div class="blk"><div class="bt">📊 財報對照</div><div class="fin">${finCols}</div></div>
+            <div class="blk"><div class="bt">財報對照</div><div class="fin">${finCols}</div></div>
 
-            <div class="blk"><div class="bt">🚀 三大成長引擎</div>${eng}</div>
+            <div class="blk"><div class="bt">三大成長引擎</div>${eng}</div>
 
-            <div class="blk"><div class="bt">🔥 催化劑</div><ul class="flist">${li(f.catalysts)}</ul></div>
-            <div class="blk"><div class="bt">✅ 管理層亮點</div><ul class="flist">${li(f.highlights)}</ul></div>
-            <div class="blk risk-blk"><div class="bt">⚠️ 風險警報</div><ul class="flist risk">${li(f.risks)}</ul></div>
-            <div class="blk"><div class="bt">🎯 四大驗證指標（未來三季）</div><ul class="flist">${li(f.checklist)}</ul></div>
+            <div class="blk"><div class="bt">催化劑</div><ul class="flist">${li(f.catalysts)}</ul></div>
+            <div class="blk"><div class="bt">管理層亮點</div><ul class="flist">${li(f.highlights)}</ul></div>
+            <div class="blk risk-blk"><div class="bt">風險警報</div><ul class="flist risk">${li(f.risks)}</ul></div>
+            <div class="blk"><div class="bt">四大驗證指標（未來三季）</div><ul class="flist">${li(f.checklist)}</ul></div>
 
-            <div class="blk"><div class="bt">📈 戰情室量化（基準日 ${esc(q.price_date)}）</div><div class="fsnap">
+            <div class="blk"><div class="bt">戰情室量化（基準日 ${esc(q.price_date)}）</div><div class="fsnap">
                 <span>現價 ${esc(q.close)}</span>
                 <span class="${warn(q.strength_score, (q.strength_score||0) < 40)}">強勢 ${esc(q.strength_score)}</span>
                 <span class="${warn(q.rsi14, (q.rsi14||50) < 30 || (q.rsi14||50) > 70)}">RSI ${esc(q.rsi14)}</span>
@@ -512,14 +838,14 @@ function renderFeature(d){
             </div></div>
 
             <div class="concl">
-                <span class="ctag">${esc(c.tag)}</span>
-                <div class="timing">⏰ ${esc(c.timing)}</div>
-                <div class="sig"><span class="lab">🔔 追蹤訊號（任一觸發再評估）：</span><ul class="flist">${li(c.signals)}</ul></div>
+                <span class="ctag">${esc(deEmoji(c.tag))}</span>
+                <div class="timing">${esc(deEmoji(c.timing))}</div>
+                <div class="sig"><span class="lab">追蹤訊號（任一觸發再評估）：</span><ul class="flist">${li(c.signals)}</ul></div>
             </div>
             </div>
         </details>`;
     });
-    html += `</div>`;
+    html += `</section>`;
     document.getElementById('g-feature').innerHTML = html;
 }
 
