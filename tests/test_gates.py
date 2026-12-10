@@ -17,6 +17,7 @@ tests/test_gates.py — V9.x 選股閘門離線回歸測試（稽核 D3）
   ⑩ 猛虎晉升 28 天滑動窗口            merge_ocean_history（V9.6）
   ⑪ 記憶海 dates 回補工具             tools/backfill_ocean_dates.py（V9.6）
   ⑫ 題材觀察池與題材鏈                THEME_WATCH / _recent_closes / grace_theme_gen 熱度與連動（V9.7）
+  ⑬ 魚池四層＋標記與跨池主身分        POOL_LAYERS / _assign_primary_pool / _persistence_badge（V9.8）
 """
 import sys
 import os
@@ -604,6 +605,80 @@ def test_theme_watch():
     ok(len(h1) == 10, "區塊雜湊長度 10")
 
 
+# =====================================================================
+# ⑬ V9.8 魚池四層＋標記與跨池主身分
+# =====================================================================
+def _c(sid):
+    return {"stock_id": sid, "action": "靜候觀察"}
+
+
+def test_pool_layers():
+    section("⑬ V9.8 魚池四層＋標記與跨池主身分")
+    import copy
+    pools = {k: [_c(s) for s in v] for k, v in radar.POOL_SETTINGS.items() if v}
+    pools[radar.PASSIVE_KAWA_POOL_NAME] = [_c(s) for t in radar.PASSIVE_KAWA_TIERS.values() for s in t]
+    pools["🌊 汪洋大魚"] = [_c("2308"), _c("9999"), _c("4749")]
+    pools["🐅 三日成猛虎水池"] = [_c("9999")]
+    theme_watch = {t: {"icon": c["icon"],
+                       "stocks": [dict(_c(s), theme=t) for g in c["groups"].values() for s in g]}
+                   for t, c in radar.THEME_WATCH.items()}
+    snapshot = copy.deepcopy((pools, theme_watch))
+
+    prim = radar._assign_primary_pool(pools, theme_watch)
+    for sid in ("2308", "2344", "2327"):
+        ok(prim[sid] == "🍁 楓大永動魚池", f"{sid} 跨楓大／題材 → 主身分楓大（核心＞題材）")
+    ok(prim["4716"] == "🌟 彼神黃金魚池", "4716 跨彼神黃金／題材 → 主身分彼神黃金")
+    for sid in ("4749", "8299"):
+        ok(prim[sid] == radar.THEME_WATCH_POOL_KEY, f"{sid} 跨測試員／題材 → 主身分題材（題材＞候補）")
+    ok(prim["4749"] != "🌊 汪洋大魚", "4749 同時汪洋命中 → 題材仍優先於汪洋")
+    for sid in radar.JIEFU_ETF_POOL:
+        ok(prim[sid] == "🔥 姊夫爆發小魚池", f"姊夫 ETF {sid} → 主身分姊夫（避險）")
+    ok(prim["9999"] == "🌊 汪洋大魚", "汪洋＋猛虎 → 主身分汪洋（猛虎為標記不競逐）")
+    ok(prim["6173"] == radar.PASSIVE_KAWA_POOL_NAME, "被動卡娃獨有個股 → 主身分被動卡娃")
+    ok(prim["5289"] == "🔭 測試員觀察水域", "測試員獨有個股 → 主身分候補區")
+
+    ok(all(c.get("primary_pool") == prim[c["stock_id"]] for cs in pools.values() for c in cs),
+       "pools 每張卡片（含非主身分卡）都寫入 primary_pool")
+    ok(all(c.get("primary_pool") == prim[c["stock_id"]] for t in theme_watch.values() for c in t["stocks"]),
+       "theme_watch 每張卡片都寫入 primary_pool")
+    ok(pools["🐅 三日成猛虎水池"][0]["primary_pool"] == "🌊 汪洋大魚", "猛虎卡沿用其汪洋卡的主身分")
+    ok(radar._assign_primary_pool({"🐅 三日成猛虎水池": [_c("7777")]})["7777"] is None,
+       "只在猛虎（tag）出現的代碼 → 主身分 None")
+
+    strip = lambda o: [[{k: v for k, v in c.items() if k != "primary_pool"} for c in cs] for cs in o]
+    ok(strip(pools.values()) == strip(snapshot[0].values()), "除 primary_pool 外卡片欄位一字未改（action 不動）")
+    prim2 = radar._assign_primary_pool(pools, theme_watch)
+    ok(prim2 == prim, "重複呼叫結果相同（冪等）")
+
+    try:
+        radar._assign_primary_pool({"🆕 未設層魚池": [_c("1234")]})
+        ok(False, "未設層池鍵應報錯")
+    except ValueError:
+        ok(True, "pools 出現 POOL_LAYERS 未定義的池鍵 → ValueError")
+    ok(radar._assign_primary_pool({}, None) == {}, "空輸入 → 空結果")
+
+    meta = radar._build_pool_meta()
+    ok(meta["🔭 測試員觀察水域"]["display_name"] == "🔭 題材候補區", "pool_meta：測試員顯示為題材候補區")
+    ok(meta["🔭 測試員觀察水域"]["layer"] == "watch" and meta["🐅 三日成猛虎水池"]["layer"] == "tag",
+       "pool_meta：測試員＝觀察層、猛虎＝標記")
+    ok({k for k, v in meta.items() if v["layer"] == "core"} == {"🍁 楓大永動魚池", "🌟 彼神黃金魚池"},
+       "pool_meta：核心層＝楓大＋彼神黃金")
+    ok(meta["🔥 姊夫爆發小魚池"]["layer"] == "hedge", "pool_meta：姊夫＝避險層")
+    ok(set(radar.POOL_SETTINGS) <= set(meta) and radar.PASSIVE_KAWA_POOL_NAME in meta and "🌊 汪洋大魚" in meta,
+       "每個輸出池鍵都有分層")
+
+    today = "2026-12-09"
+    b = radar._persistence_badge({"count": 9, "last_date": today,
+                                  "dates": ["2026-11-01", "2026-11-12", "2026-12-01", today]}, today)
+    ok(b["hits"] == 3 and b["qualified"] and b["label"] == "🐅 持續性 3 次",
+       "徽章：窗口內 3 次（11-12 起算 today−27）→ 達標")
+    b2 = radar._persistence_badge({"count": 2, "last_date": today, "dates": ["2026-11-11", today]}, today)
+    ok(b2["hits"] == 1 and not b2["qualified"], "徽章：today−28 不計入 → 1 次、未達標")
+    ok(radar._persistence_badge(None, today) is None, "徽章：無記憶海紀錄 → None")
+    ok(radar._persistence_badge({"count": 4, "last_date": today}, today)["hits"] == 4,
+       "徽章：舊格式無 dates → 退回累計 count")
+
+
 TESTS = [
     test_ocean_gates,
     test_merge_ocean_history,
@@ -617,6 +692,7 @@ TESTS = [
     test_tiger_window,
     test_backfill_ocean_dates,
     test_theme_watch,
+    test_pool_layers,
 ]
 
 

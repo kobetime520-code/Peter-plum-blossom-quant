@@ -93,8 +93,8 @@ logger.setLevel(logging.CRITICAL)
 # --- 1. 金鑰與設定區 ---
 # 🆕 2026-08-01 稽核 C4：版本字串集中一處，避免啟動橫幅／完成訊息各自寫死而落後
 #     （F-05：橫幅長期停在 V8.9，排錯時誤判執行版本）。升版只需改這一行。
-RADAR_VERSION = "V9.7"
-RADAR_VERSION_NOTE = "六大題材觀察 + 猛虎晉升28天窗口 + 停牌／資料落後守門 +全市場空跑保護 +姊夫池貴金屬ETF固定池 + A1/A2 雙閘門 + ATR 動態停損 + 大盤環境 + 記憶海真·僅追加"
+RADAR_VERSION = "V9.8"
+RADAR_VERSION_NOTE = "魚池四層＋標記分類 + 六大題材觀察 + 猛虎晉升28天窗口 + 停牌／資料落後守門 +全市場空跑保護 +姊夫池貴金屬ETF固定池 + A1/A2 雙閘門 + ATR 動態停損 + 大盤環境 + 記憶海真·僅追加"
 
 # 🔐 V7.5 安全修正：Token 從環境變數讀取（不再硬碼）
 FINMIND_TOKEN = os.environ.get("FINMIND_TOKEN", "")
@@ -188,6 +188,121 @@ THEME_WATCH = {
         "電子材料":   ["5234", "1711", "4716"],                  # 達興材料 / 永光 / 大立（導電高分子，2026-10-20 加入）
     }},
 }
+
+
+# --- 2-D. 🏗️ V9.8 魚池分類「四層＋標記」（2026-12-10 JW 拍板 V10 藍圖 A1～A3）---
+#    規格正本：docs/05_Team_stock/V10_藍圖/04_Peter_魚池重設計.md §3.9。
+#    只改分類定義與顯示：不改 POOL_SETTINGS 結構、pools 鍵名、名單、訊號與多空統計。
+#    層：hedge 避險／core 核心／tactical 戰術／watch 觀察／tag 標記（不參與主身分）。
+#    宣告順序＝同優先序時的勝出順序，也是前端分組內的排列順序。
+THEME_WATCH_POOL_KEY = "theme_watch"   # 戰報頂層 theme_watch，非 pools 內的鍵
+POOL_LAYERS = {
+    "🔥 姊夫爆發小魚池": "hedge",
+    "🍁 楓大永動魚池": "core",
+    "🌟 彼神黃金魚池": "core",
+    THEME_WATCH_POOL_KEY: "tactical",
+    PASSIVE_KAWA_POOL_NAME: "tactical",
+    "🌊 汪洋大魚": "tactical",
+    "🔭 測試員觀察水域": "watch",
+    "🐅 三日成猛虎水池": "tag",
+}
+# 跨池主身分優先序（A2）：避險 1 ＞ 核心 2 ＞ 題材 3 ＞ 汪洋 4 ＞ 候補 5；tag 不參與（None）
+POOL_PRIORITY = {
+    "🔥 姊夫爆發小魚池": 1,
+    "🍁 楓大永動魚池": 2,
+    "🌟 彼神黃金魚池": 2,
+    THEME_WATCH_POOL_KEY: 3,
+    PASSIVE_KAWA_POOL_NAME: 3,   # 被動元件＝題材主產線第七題材（V10 併入，V9.8 先比照題材序）
+    "🌊 汪洋大魚": 4,
+    "🔭 測試員觀察水域": 5,
+    "🐅 三日成猛虎水池": None,
+}
+# 顯示名稱：pools 鍵名不動，前端改讀 pool_meta.display_name
+POOL_DISPLAY_NAMES = {
+    "🔭 測試員觀察水域": "🔭 題材候補區",
+    THEME_WATCH_POOL_KEY: "🔗 題材觀察池",
+}
+
+_LAYERS_VALID = {"hedge", "core", "tactical", "watch", "tag"}
+_pool_keys_expected = set(POOL_SETTINGS) | {PASSIVE_KAWA_POOL_NAME, "🌊 汪洋大魚", THEME_WATCH_POOL_KEY}
+assert set(POOL_LAYERS) == _pool_keys_expected, \
+    f"POOL_LAYERS 與輸出池鍵不一致：缺 {_pool_keys_expected - set(POOL_LAYERS)}、多 {set(POOL_LAYERS) - _pool_keys_expected}"
+assert set(POOL_PRIORITY) == set(POOL_LAYERS), "POOL_PRIORITY 須與 POOL_LAYERS 同鍵"
+assert set(POOL_LAYERS.values()) <= _LAYERS_VALID, f"POOL_LAYERS 含未知層：{set(POOL_LAYERS.values()) - _LAYERS_VALID}"
+assert all((POOL_PRIORITY[k] is None) == (v == "tag") for k, v in POOL_LAYERS.items()), \
+    "只有 tag 層的優先序可為 None"
+
+
+def _build_pool_meta() -> dict:
+    """V9.8：戰報頂層 pool_meta（{池鍵: {layer, display_name, priority}}），供前端分層與改名。"""
+    return {k: {"layer": layer,
+                "display_name": POOL_DISPLAY_NAMES.get(k, k),
+                "priority": POOL_PRIORITY[k]}
+            for k, layer in POOL_LAYERS.items()}
+
+
+def _assign_primary_pool(pools: dict, theme_watch: dict = None) -> dict:
+    """
+    🏗️ V9.8 跨池主身分（純函式邏輯、零 API；V10 藍圖 A2）。
+
+    掃描 pools 各池與 theme_watch 全部卡片，每個代碼取 POOL_PRIORITY 最小（優先）者為主身分；
+    同優先序依 POOL_LAYERS 宣告順序。tag 層（猛虎）不參與競逐，但其卡片同樣寫入結果。
+    每張卡片（含非主身分卡）就地寫入 card["primary_pool"]＝主身分池鍵；
+    只出現在 tag 層的代碼主身分為 None。重複呼叫結果相同（冪等）。
+
+    pools 內出現 POOL_LAYERS 未定義的池鍵 → ValueError（新增魚池須先補分層）。
+    回傳 {stock_id: 主身分池鍵或 None}。
+    """
+    order = list(POOL_LAYERS)
+    sources = []   # (池鍵, 卡片清單)
+    for pool_key, cards in (pools or {}).items():
+        if pool_key not in POOL_LAYERS:
+            raise ValueError(f"池鍵未設定分層（POOL_LAYERS）：{pool_key}")
+        sources.append((pool_key, cards or []))
+    for theme in (theme_watch or {}).values():
+        sources.append((THEME_WATCH_POOL_KEY, (theme or {}).get("stocks", [])))
+
+    best = {}   # sid -> (priority, 宣告序, 池鍵)
+    for pool_key, cards in sources:
+        pri = POOL_PRIORITY[pool_key]
+        for card in cards:
+            sid = card.get("stock_id") if isinstance(card, dict) else None
+            if not sid:
+                continue
+            best.setdefault(sid, None)
+            if pri is None:
+                continue
+            rank = (pri, order.index(pool_key))
+            if best[sid] is None or rank < best[sid][:2]:
+                best[sid] = (pri, order.index(pool_key), pool_key)
+
+    primary = {sid: (v[2] if v else None) for sid, v in best.items()}
+    for _, cards in sources:
+        for card in cards:
+            if isinstance(card, dict) and card.get("stock_id") in primary:
+                card["primary_pool"] = primary[card["stock_id"]]
+    return primary
+
+
+def _window_hits(entry, today_str: str) -> int:
+    """V9.8：記憶海單筆在近 TIGER_WINDOW_DAYS 天的命中次數（與 merge_ocean_history 晉升判定同口徑）。"""
+    if not isinstance(entry, dict):
+        return int(entry or 0)
+    if "dates" not in entry:
+        return int(entry.get("count", 0))
+    window_start = (datetime.strptime(today_str, "%Y-%m-%d")
+                    - timedelta(days=TIGER_WINDOW_DAYS - 1)).strftime("%Y-%m-%d")
+    return sum(1 for d in entry["dates"] if window_start <= d <= today_str)
+
+
+def _persistence_badge(entry, today_str: str):
+    """V9.8：汪洋卡持續性徽章（取代猛虎獨立池的過渡標記；不改猛虎晉升與輸出）。"""
+    hits = _window_hits(entry, today_str)
+    if hits <= 0:
+        return None
+    return {"hits": hits, "window_days": TIGER_WINDOW_DAYS,
+            "qualified": hits >= TIGER_MIN_HITS,
+            "label": f"🐅 持續性 {hits} 次"}
 
 
 def _theme_watch_sids() -> list:
@@ -1720,6 +1835,16 @@ def main():
     final_data_structure["🌊 汪洋大魚"] = market_pool
 
     # =====================================================================
+    # 🏗️ V9.8 四層＋標記：持續性徽章與跨池主身分（只加欄位，不改訊號／名單／統計）
+    # =====================================================================
+    for s in market_pool:
+        badge = _persistence_badge(new_history.get(s['stock_id']), today_str)
+        if badge:
+            s['persistence_badge'] = badge
+    _primary = _assign_primary_pool(final_data_structure, theme_watch_out)
+    print(f"  - 🏗️ V9.8 主身分歸屬完成：{len(_primary)} 檔（避險＞核心＞題材＞汪洋＞候補）")
+
+    # =====================================================================
     # 🎯 V7.6 前端儀表板數據預計算
     # =====================================================================
     industry_counter = {}
@@ -1761,6 +1886,7 @@ def main():
         "dashboard_stats": dashboard_stats,
         "pools": final_data_structure,
         "theme_watch": theme_watch_out,   # 🔗 V9.7 題材觀察池（display-only）
+        "pool_meta": _build_pool_meta(),  # 🏗️ V9.8 四層＋標記（layer／display_name／priority）
     }
     with open("plum_blossom_data.json", 'w', encoding='utf-8') as f:
         json.dump(output, f, ensure_ascii=False, indent=2)

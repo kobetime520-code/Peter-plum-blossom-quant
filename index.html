@@ -182,7 +182,7 @@
 
 /* ---------- 6. 航海日誌頭（頁首色帶正下方；取代置中大標＋徽章＋公告） ----------
    <section class="kf-loghead"><div class="kf-in">
-     <p class="kf-eyebrow">Team Stock · 航次 V9.7</p><h1 class="kf-h1">彼夫有責戰情室</h1>
+     <p class="kf-eyebrow">Team Stock · 航次 V9.8</p><h1 class="kf-h1">彼夫有責戰情室</h1>
      <p class="kf-logline"><span>2026-12-06</span><span>06:00 更新</span><span class="kf-live">資料新鮮</span></p>
    </div></section> */
 .kf-loghead{padding:var(--s-6) 0 var(--s-5);border-bottom:1px solid var(--rule)}
@@ -419,6 +419,7 @@ body{margin:0;padding:0;min-height:100vh;font-size:var(--fs-3)}
 details[open]>summary .pool-title::after{content:"▴"}
 .pool-title::after{order:4}
 .pool-title .pool-sort-select{order:3}
+.pool-layer-head{margin:var(--s-4) 0 var(--s-1);padding-top:var(--s-2);border-top:1px solid var(--rule);font:600 var(--fs-1)/1.3 var(--f-n);letter-spacing:.16em;color:var(--ink-2)}
 .pool-desc{order:9;width:100%;font:400 var(--fs-2)/1.6 var(--f-b);color:var(--ink-2);letter-spacing:0}
 .pool-sort-select{background:var(--surface)!important;border:1px solid var(--rule)!important;color:var(--ink-2)!important;border-radius:var(--r-1)!important;font:500 13px/1 var(--f-b)!important;min-height:32px}
 .grid-container{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:var(--s-4);padding:var(--s-3) 0 var(--s-5)}
@@ -656,14 +657,14 @@ details[open]>summary .pool-title::after{content:"▴"}
 <div class="wr-page">
     <!-- 航海日誌頭：取代置中大標＋版本徽章＋公告（#update-time／#data-stale-alert／#market-regime-banner 三個 id 保留） -->
     <section class="kf-loghead top-nav">
-        <p class="kf-eyebrow">Team Stock · 模擬選股 · 航次 V9.7</p>
+        <p class="kf-eyebrow">Team Stock · 模擬選股 · 航次 V9.8</p>
         <h1 class="kf-h1">彼夫有責戰情室</h1>
         <p class="kf-logline"><span id="update-time">衛星同步中...</span><span id="lh-regime">大盤 —</span><span id="lh-fresh" class="kf-live">資料新鮮</span></p>
         <div id="data-stale-alert" class="kf-notice" style="display:none;"></div>
         <div id="market-regime-banner" style="display:none;"></div>
         <details class="kf-notice sys-notice system-alert">
-            <summary><svg class="kf-icon" aria-hidden="true"><use href="#kf-light"/></svg><span><b>航行公告</b>核心引擎 V9.7 上線｜六大題材觀察＋題材鏈</span><span class="sn-more">展開</span></summary>
-            <div class="sn-body">CCL/PCB/玻纖布/樹脂・記憶體/HDD・封測・散熱/電源・資安/軟體・特用化學，連動題材於 Grace 頁置頂成鏈｜猛虎晉升 28 天滑動窗口｜停牌／資料落後守門：當日無成交或股價日期落後即暫停訊號｜全市場空跑保護：資料整批失敗即中止，保留前一輪戰報不覆寫｜姊夫爆發小魚池為貴金屬ETF戰術池（黃金／黃金正2／黃金反1／白銀）｜本地無菌主算 + 雲端靜態展示｜創造 × 創新 × 創意 × 全能</div>
+            <summary><svg class="kf-icon" aria-hidden="true"><use href="#kf-light"/></svg><span><b>航行公告</b>核心引擎 V9.8 上線｜魚池四層＋標記分類</span><span class="sn-more">展開</span></summary>
+            <div class="sn-body">魚池依資金層分組：核心（楓大、彼神黃金）→ 戰術（汪洋、被動卡娃）→ 避險（姊夫 ETF）→ 觀察（題材候補區，原測試員）→ 標記（猛虎）；跨池個股標示主身分，汪洋卡加持續性徽章；訊號、名單與統計不變｜六大題材觀察：CCL/PCB/玻纖布/樹脂・記憶體/HDD・封測・散熱/電源・資安/軟體・特用化學，連動題材於 Grace 頁置頂成鏈｜猛虎晉升 28 天滑動窗口｜停牌／資料落後守門：當日無成交或股價日期落後即暫停訊號｜全市場空跑保護：資料整批失敗即中止，保留前一輪戰報不覆寫｜姊夫爆發小魚池為貴金屬ETF戰術池（黃金／黃金正2／黃金反1／白銀）｜本地無菌主算 + 雲端靜態展示｜創造 × 創新 × 創意 × 全能</div>
         </details>
         <div class="lh-tools">
             <!-- 分頁入口（港口符號＋名稱） -->
@@ -806,7 +807,7 @@ details[open]>summary .pool-title::after{content:"▴"}
         <div class="v86-formula-text">
             <span>題材優先</span><span class="fo">×</span><span>籌碼確認</span><span class="fo">×</span><span>型態突破</span><span class="fo">=</span><span class="fo-sig">彼夫有責 勝率最大化</span>
         </div>
-        <p>先選對題材，再看籌碼與型態，量比價先，量增價漲做多　彼夫有責戰情室 V9.7</p>
+        <p>先選對題材，再看籌碼與型態，量比價先，量增價漲做多　彼夫有責戰情室 V9.8</p>
     </div>
 
     <!-- 維運狀態列 -->
@@ -840,6 +841,7 @@ details[open]>summary .pool-title::after{content:"▴"}
                 </ul>
                 <b>三日成猛虎：</b>連續 3 個交易日符合汪洋大魚標準，自動晉升，代表籌碼與趨勢具高延續性。
                 <hr style="border: 0; border-top: 1px dashed var(--panel-border); margin: 15px 0;">
+                <b>V9.8（2026-12-10）：</b>魚池分類「四層＋標記」— 依 V10 藍圖（JW 12-10 拍板 A1～A3）先修正分類與顯示：魚池依資金層分組為核心（楓大、彼神黃金）、戰術（汪洋大魚、被動卡娃）、避險（姊夫 ETF）、觀察（測試員觀察水域改稱「題材候補區」）、標記（三日成猛虎，預設收合）；同一檔出現在多池時，依「避險＞核心＞題材＞汪洋＞候補」標示主身分（如 2308／2344／2327 主身分為楓大、4716 為彼神黃金），非主身分處卡片標「主身分：○○」；汪洋卡新增「持續性 n 次」徽章（近 28 天汪洋命中次數，與猛虎晉升同口徑）。買賣訊號、各池名單、多空與健康度統計一律不變，猛虎池照常輸出。<br>
                 <b>KF-V2（2026-12-06）：</b>黑潮視覺語言 v2 — 依 Zoey 方案 05（JW 12-06 拍板）：極光／星空／毛玻璃／粒子背景／打字機／呼吸框全數移除；粉紅泡泡糖淺色版改為「日航」海圖版，切換鈕改日航／夜航並記住選擇；頁首改航海日誌頭、KPI 改測深讀數列、個股卡改海圖卡；「買入加碼」改梅紅實底白字＋旗號（原綠色違反紅漲綠跌）；頁面 emoji 改海圖符號與單字池章（資料與推播不動）；全頁只留頁首洋流在動。<br>
                 <b>V9.7（2026-10-19）：</b>題材觀察擴充 — 在既有被動元件之外，新增六大題材觀察池（CCL/PCB/玻纖布/樹脂、記憶體/HDD、封測、散熱/電源、資安/軟體、特用化學，共 54 檔），與被動卡娃同為純展示：不參與篩選、不影響猛虎晉升、不計入儀表板統計。Grace 題材頁改版為「題材區塊鏈」：每個題材以區塊呈現熱度（站上 MA5 比例、5 日報酬、平均評分），題材間以近 20 日日報酬相關計算連動，門檻隨大盤共同漲跌自適應（ρ ≥ max(0.6, 兩兩平均 ρ＋0.15)），雙方非降溫且至少一方升溫即串成「主題鏈」置頂；版面改為太空星空＋海浪波濤風格。<br>
                 <b>V9.6（2026-10-18）：</b>猛虎晉升改 28 天滑動窗口 — 記憶海累計次數只增不減，已有過半個股達標而失去鑑別度；改為當日汪洋命中且近 28 天內出現 ≥ 3 次才晉升，猛虎倒數徽章同步改用窗口次數。<br>
@@ -878,7 +880,7 @@ details[open]>summary .pool-title::after{content:"▴"}
     <script>
         // ===== KF-V2 顯示層工具（2026-12-06）=====
         // 池章對照：魚池名（含 emoji 的資料 key）→ 單字池章。「測」「卡」待 JW 確認，改這一處即全頁同步
-        const POOL_CHOP = { '猛虎': '虎', '汪洋': '洋', '黃金': '金', '爆發': '爆', '楓大': '楓', '觀察水域': '測', '卡娃': '卡', '題材觀察': '題' };
+        const POOL_CHOP = { '猛虎': '虎', '汪洋': '洋', '黃金': '金', '爆發': '爆', '楓大': '楓', '觀察水域': '測', '卡娃': '卡', '題材觀察': '題', '候補': '候' };
         function poolChopChar(name) {
             for (const [k, v] of Object.entries(POOL_CHOP)) if (String(name).includes(k)) return v;
             return '';
@@ -887,9 +889,10 @@ details[open]>summary .pool-title::after{content:"▴"}
         function deEmoji(s) {
             return String(s == null ? '' : s).replace(/\p{Extended_Pictographic}️?‍?|️/gu, '').replace(/\s{2,}/g, ' ').trim();
         }
-        function poolLabelHTML(name, extraCls = '') {
-            const c = poolChopChar(name);
-            return (c ? `<span class="kf-chop ${extraCls}" aria-hidden="true">${c}</span>` : '') + `<span>${deEmoji(name)}</span>`;
+        function poolLabelHTML(name, extraCls = '', label = '') {
+            const shown = label || name;
+            const c = poolChopChar(shown) || poolChopChar(name);
+            return (c ? `<span class="kf-chop ${extraCls}" aria-hidden="true">${c}</span>` : '') + `<span>${deEmoji(shown)}</span>`;
         }
         const ICON = (id, cls = 'kf-icon kf-icon--s') => `<svg class="${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
         // CSS 變數 → 實際色碼（light-dark() 需經瀏覽器解析，Chart.js 用）
@@ -917,8 +920,16 @@ details[open]>summary .pool-title::after{content:"▴"}
         }));
         matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { if (!document.documentElement.hasAttribute('data-theme')) syncTheme(); });
 
-        // V9.1 P1：魚池排列順序（決策池優先）。導航列與主戰區共用此順序，改一處即全站同步
-        const POOL_ORDER = ["🐅 三日成猛虎水池", "🌊 汪洋大魚", "🌟 彼神黃金魚池", "🔥 姊夫爆發小魚池", "🍁 楓大永動魚池", "🔭 測試員觀察水域", "🃏 被動卡娃魚池"];
+        // V9.8：魚池依「四層＋標記」排列（核心→戰術→避險→觀察→標記；radar.py POOL_LAYERS）。導航列與主戰區共用此順序
+        const POOL_ORDER = ["🍁 楓大永動魚池", "🌟 彼神黃金魚池", "🌊 汪洋大魚", "🃏 被動卡娃魚池", "🔥 姊夫爆發小魚池", "🔭 測試員觀察水域", "🐅 三日成猛虎水池"];
+        // V9.8：分層與顯示名稱以戰報 pool_meta 為準；舊戰報（無 pool_meta）退回下列後備與原池名
+        const POOL_LAYER_FALLBACK = { "🍁 楓大永動魚池": "core", "🌟 彼神黃金魚池": "core", "🌊 汪洋大魚": "tactical", "🃏 被動卡娃魚池": "tactical", "🔥 姊夫爆發小魚池": "hedge", "🔭 測試員觀察水域": "watch", "🐅 三日成猛虎水池": "tag", "theme_watch": "tactical" };
+        const LAYER_LABEL = { core: "核心層", tactical: "戰術層", hedge: "避險層", watch: "觀察層", tag: "標記" };
+        const POOL_SHORT_V98 = { "🔭 測試員觀察水域": "🔭 候補" };
+        let POOL_META = null;
+        function poolLayer(k) { return (POOL_META && POOL_META[k] && POOL_META[k].layer) || POOL_LAYER_FALLBACK[k] || ''; }
+        function poolDisplayName(k) { return (POOL_META && POOL_META[k] && POOL_META[k].display_name) || (k === 'theme_watch' ? '題材觀察池' : k); }
+        function poolShortName(k) { return (POOL_META && POOL_SHORT_V98[k]) || POOL_SHORT[k] || poolDisplayName(k); }
         const POOL_SHORT = { "🐅 三日成猛虎水池": "🐅 猛虎", "🌊 汪洋大魚": "🌊 汪洋", "🌟 彼神黃金魚池": "🌟 黃金", "🔥 姊夫爆發小魚池": "🔥 爆發", "🍁 楓大永動魚池": "🍁 永動", "🔭 測試員觀察水域": "🔭 觀察", "🃏 被動卡娃魚池": "🃏 卡娃" };
 
         // V8.6 全展開/全收合
@@ -1101,8 +1112,13 @@ details[open]>summary .pool-title::after{content:"▴"}
             const hasSweetData = sweetLow > 0 && isBuy;
             const scoreBarColor = scoreVal >= 70 ? 'var(--up)' : scoreVal >= 50 ? 'var(--buoy)' : 'var(--ink-3)';
             const gradeBadge = `<span class="grade-badge grade-${instGrade}">${instGrade}</span>`;
+            // V9.8：汪洋卡持續性徽章（近 28 天汪洋命中次數）＋ 非主身分處標「主身分」
+            const pb = s.persistence_badge;
+            const persistBadge = pb ? `<span class="tag ${pb.qualified ? 't-buoy' : 't-ink'}" title="近 ${pb.window_days} 天汪洋命中次數（≥3 次＝猛虎晉升門檻）">${deEmoji(pb.label)}</span>` : '';
+            const primaryBadge = (s.primary_pool && poolName && s.primary_pool !== poolName)
+                ? `<span class="tag t-link" title="跨池個股依 避險＞核心＞題材＞汪洋＞候補 歸屬">主身分：${deEmoji(poolDisplayName(s.primary_pool))}</span>` : '';
             const badges = [`<span class="industry-badge">${indText}</span>`,
-                etfKind ? `<span class="tag ${etfKindCls}">${etfBadgeText}</span>` : '', themeTag, trustBadge].join('');
+                etfKind ? `<span class="tag ${etfKindCls}">${etfBadgeText}</span>` : '', themeTag, trustBadge, persistBadge, primaryBadge].join('');
             const confText = ({'HIGH':'高信心','MID':'中信心','LOW':'觀察型'})[s.sweet_confidence||'MID'] || '中信心';
             const confCls = ({'HIGH':'sweet-conf-HIGH','MID':'sweet-conf-MID','LOW':'sweet-conf-LOW'})[s.sweet_confidence||'MID'] || 'sweet-conf-MID';
 
@@ -1516,22 +1532,32 @@ details[open]>summary .pool-title::after{content:"▴"}
                 const container = document.getElementById('main-container');
                 if (!container) return;
 
-                const displayOrder = POOL_ORDER;  // V9.1 P1：決策池優先（猛虎→汪洋→黃金→爆發→永動→觀察→卡娃）
+                POOL_META = json_data.pool_meta || null;   // V9.8
+                const displayOrder = POOL_ORDER;  // V9.8：四層＋標記（核心→戰術→避險→觀察→標記）
 
                 const poolDescriptions = {
                     "🃏 被動卡娃魚池": "被動元件（MLCC／電容）觀察名單，依強度分三層 Tier ｜ 純展示池，不參與篩選評分",
                     "🌟 彼神黃金魚池": "敬愛的股市大哥的選股題材",
-                    "🔭 測試員觀察水域": "此社群測試員的個人愛股",
+                    "🔭 測試員觀察水域": "題材主產線的候補入口（原測試員觀察水域，社群測試員的個人愛股）｜V9.8 只改名稱與分層，名單不變",
                     "🔥 姊夫爆發小魚池": "V9.3 ETF戰術池（固定5檔）：00635U 黃金期貨・00708L 黃金正2・00674R 黃金反1・00738U 白銀期貨・009828 台日韓PCB（股票型，2026-10-02 加入）｜停損停利依商品分級（原型/反向 -7%/+8%、槓桿 -10%/+12%）｜訊號採技術雙確認（收盤≥MA5 且 量比≥1.0），不採ETF失真的法人條件",
                     "🍁 楓大永動魚池": "Maple 從 2023 年學習股市後，持續買進、只進不出的永動機｜Stock Never Die，一張不賣，奇蹟自來 🌱",
-                    "🐅 三日成猛虎水池": "連續 3 日出現於汪洋大魚且符合買入訊號，自動晉升的強勢輪動股",
+                    "🐅 三日成猛虎水池": "近 28 天汪洋命中 ≥ 3 次自動晉升的強勢輪動股｜V9.8 起列為「標記」，汪洋卡同步顯示持續性徽章",
                     "🌊 汪洋大魚": "全市場每日掃描，量能＋趨勢＋MA5＋三大法人四關篩選後符合條件的強勢股"
                 };
 
-                const autoOpenPools = ["🐅 三日成猛虎水池"];  // V9.1 P1：猛虎池預設展開（每日 SOP 第一優先），其餘收合
+                const autoOpenPools = [];  // V9.8：猛虎改列標記、預設收合（§3.9 F1）
+                let lastLayer = null;
                 displayOrder.forEach(poolName => {
                     if (json_data.pools[poolName] && json_data.pools[poolName].length > 0) {
                         const stocks = json_data.pools[poolName];
+                        const layer = poolLayer(poolName);
+                        if (layer && layer !== lastLayer) {
+                            const head = document.createElement('h3');
+                            head.className = 'pool-layer-head';
+                            head.textContent = LAYER_LABEL[layer] || layer;
+                            container.appendChild(head);
+                            lastLayer = layer;
+                        }
                         const section = document.createElement('details');
                         section.className = 'pool-section';
                         section.setAttribute('data-pool-name', poolName);
@@ -1548,7 +1574,7 @@ details[open]>summary .pool-title::after{content:"▴"}
                             <option value="volume"${savedSort === 'volume' ? ' selected' : ''}>排序：成交量</option>
                         </select>`;
 
-                        section.innerHTML = `<summary><div class="pool-title"><span class="pt-name">${poolLabelHTML(poolName, 'kf-chop--lg')}</span>${sortSelector}${descHtml}</div></summary>`;
+                        section.innerHTML = `<summary><div class="pool-title"><span class="pt-name">${poolLabelHTML(poolName, 'kf-chop--lg', poolDisplayName(poolName))}</span>${sortSelector}${descHtml}</div></summary>`;
 
                         const gridContainer = document.createElement('div');
                         gridContainer.className = 'pool-grid-container';
@@ -1784,8 +1810,8 @@ details[open]>summary .pool-title::after{content:"▴"}
                 const btn = document.createElement('button');
                 btn.className = 'pool-nav-btn';
                 btn.setAttribute('data-target', 'pool-' + idx);
-                btn.innerHTML = `<span class="kf-chop" aria-hidden="true">${poolChopChar(pName)}</span><span>${deEmoji(POOL_SHORT[pName] || pName)}</span> <span class="pool-nav-count">${count}</span>`;
-                btn.title = deEmoji(pName);
+                btn.innerHTML = `<span class="kf-chop" aria-hidden="true">${poolChopChar(poolShortName(pName)) || poolChopChar(pName)}</span><span>${deEmoji(poolShortName(pName))}</span> <span class="pool-nav-count">${count}</span>`;
+                btn.title = deEmoji(poolDisplayName(pName));
                 btn.addEventListener('click', () => {
                     sec.setAttribute('open', '');
                     setTimeout(() => sec.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);

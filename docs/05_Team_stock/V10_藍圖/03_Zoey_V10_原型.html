@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>彼夫有責－台股 AI 智能選股系統｜Final Factory Prototype · V10（視覺草稿）</title>
+<script>
+/* 主題：localStorage「v10-proto-theme」→ 預設極光玻璃。粉紅泡泡糖沿用 V9.x 的 data-theme="light-ocean" 掛鉤 */
+(function(){try{var q=new URLSearchParams(location.search).get('theme');var t=q||localStorage.getItem('v10-proto-theme');
+if(t==='light-ocean'||t==='pink')document.documentElement.setAttribute('data-theme','light-ocean');}catch(e){}})();
+</script>
+<style>
+/* =====================================================================
+   V10 Final Factory Prototype — Zoey 視覺草稿（2026-12-08）
+   主題：極光玻璃（預設）／粉紅泡泡糖（[data-theme="light-ocean"]）
+   色值沿用 V9.2–V9.7 UI 變數（index.html 9d69b45 版），只新增 V10 產線用語意 token。
+   不依賴外部 CDN／字型；全部資料為「示意資料」。
+   ===================================================================== */
+:root{
+  color-scheme:dark;
+  /* --- 沿用 V9.x 極光玻璃 --- */
+  --ocean-bg:
+    radial-gradient(ellipse at 30% 0%, rgba(120,80,255,.22) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 100%, rgba(0,200,255,.16) 0%, transparent 55%),
+    radial-gradient(ellipse at 20% 90%, rgba(255,200,100,.05) 0%, transparent 50%),
+    linear-gradient(160deg,#050014 0%,#0a0522 50%,#000 100%);
+  --panel-bg:rgba(255,255,255,.05);
+  --panel-border:rgba(180,140,255,.25);
+  --text-main:#F0EAFF;
+  --text-muted:#B8A9D9;
+  --neon-cyan:#67E8F9;
+  --neon-green:#4ADE80;
+  --neon-red:#FB8B8B;             /* V9.x 為 #F87171；極光亮區上 12–18px 字未達 4.5，微調提亮 */
+  --neon-gold:#FDE047;
+  --title-bg:rgba(30,20,60,.5);
+  --badge-bg:rgba(167,139,250,.15);
+  --card-shadow:rgba(80,40,160,.25);
+  --note-bg:rgba(253,224,71,.06);
+  /* --- V10 新增語意 token（兩主題各自定義） --- */
+  --belt:rgba(103,232,249,.35);          /* 輸送帶線 */
+  --belt-flow:#67E8F9;                   /* 輸送帶流動段 */
+  --track:rgba(255,255,255,.10);         /* 進度條底軌 */
+  --halt:#FDBA74;                        /* 停牌／資料落後＝訊號暫停（橘，非風險紅） */
+  --halt-bg:rgba(253,186,116,.10);
+  --limit:#FB8B8B;                       /* 上限線 */
+  --ok:#4ADE80; --warn:#FDE047; --risk:#FB8B8B;   /* 燈號 🟢🟡🔴 */
+  --on-accent:#0a0522;                   /* 亮色底上的字 */
+  --new-badge:#C4B5FD;                   /* V10 新站標記 */
+  --chip-solid:rgba(20,10,40,.72);       /* 直接落在頁底的徽章底色，確保對比不受漸層影響 */
+  --accent-ink:#67E8F9;                  /* 強調色做「字」且直接落在頁底時用 */
+  --stars-opacity:.55;
+  /* --- 間距／圓角／字級（沿用 V9.1 token） --- */
+  --space-xs:4px;--space-sm:8px;--space-md:12px;--space-lg:16px;--space-xl:24px;
+  --radius-sm:6px;--radius-md:10px;--radius-lg:15px;--radius-pill:20px;
+  --fs-xs:12px;--fs-sm:13px;--fs-md:15px;--fs-lg:18px;--fs-xl:clamp(22px,3vw,30px);--fs-hero:clamp(26px,4.6vw,44px);
+  --maxw:1240px;
+  --font:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,-apple-system,sans-serif;
+  --font-num:"Segoe UI","SF Pro Display",system-ui,sans-serif;
+}
+/* 粉紅泡泡糖・莓果馬卡龍（V9.2 UI 對比已驗 AA，色值原樣沿用） */
+[data-theme="light-ocean"]{
+  color-scheme:light;
+  --ocean-bg:
+    radial-gradient(ellipse at 15% 12%, rgba(255,150,200,.45) 0%, transparent 55%),
+    radial-gradient(ellipse at 82% 8%, rgba(180,140,255,.30) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 100%, rgba(255,200,160,.28) 0%, transparent 55%),
+    linear-gradient(180deg,#FFF0F6 0%,#FFD6E7 48%,#F4A6C8 100%);
+  --panel-bg:rgba(255,250,252,.72);
+  --panel-border:rgba(212,83,126,.28);
+  --text-main:#4B1528;
+  --text-muted:#7E2846;            /* V9.2 為 #993556；V10 標題列直接落在粉底上，加深以在 #F4A6C8 上仍過 AA */
+  --neon-cyan:#B83A63;
+  --neon-green:#3B6D11;
+  --neon-red:#A93226;
+  --neon-gold:#744A05;
+  --title-bg:rgba(255,255,255,.60);
+  --badge-bg:rgba(237,147,177,.22);
+  --card-shadow:rgba(212,83,126,.20);
+  --note-bg:rgba(255,226,170,.42);
+  --belt:rgba(184,58,99,.35);
+  --belt-flow:#B83A63;
+  --track:rgba(114,36,62,.10);
+  --halt:#7A4200;
+  --halt-bg:rgba(255,200,120,.30);
+  --limit:#A93226;
+  --ok:#3B6D11; --warn:#744A05; --risk:#A93226;
+  --on-accent:#fff;
+  --new-badge:#6B3FA0;
+  --chip-solid:rgba(255,255,255,.82);
+  --accent-ink:#8A2449;               /* #B83A63 在粉底僅 2.9，字用加深版 */
+  --stars-opacity:0;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;background:var(--ocean-bg);background-attachment:fixed;color:var(--text-main);
+  font:400 var(--fs-md)/1.7 var(--font);letter-spacing:.015em;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+/* 星空層（淺色主題關閉） */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:var(--stars-opacity);
+  background-image:
+    radial-gradient(1px 1px at 25px 35px,rgba(255,255,255,.7),transparent),
+    radial-gradient(1px 1px at 80px 130px,rgba(180,220,255,.55),transparent),
+    radial-gradient(1.5px 1.5px at 150px 80px,rgba(220,200,255,.7),transparent),
+    radial-gradient(1px 1px at 210px 220px,rgba(255,255,255,.5),transparent),
+    radial-gradient(2px 2px at 310px 270px,rgba(255,240,200,.6),transparent);
+  background-size:340px 340px}
+.wrap{position:relative;z-index:1;max-width:var(--maxw);margin:0 auto;padding:var(--space-lg) max(16px,env(safe-area-inset-left,0px)) 48px}
+a{color:var(--accent-ink)}
+:focus-visible{outline:2px solid var(--neon-cyan);outline-offset:3px}
+.num{font-family:var(--font-num);font-variant-numeric:tabular-nums;font-weight:700}
+.muted{color:var(--text-muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- 共用面板 ---------- */
+.panel{background:var(--panel-bg);border:1px solid var(--panel-border);border-radius:var(--radius-lg);
+  padding:var(--space-lg);box-shadow:0 8px 28px var(--card-shadow);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);min-width:0}
+.sec{margin-top:var(--space-xl)}
+.sec-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-sm) var(--space-md);margin:0 0 var(--space-md)}
+.sec-h h2{margin:0;font-size:var(--fs-xl);line-height:1.3}
+.sec-h .step{font:800 var(--fs-xs)/1 var(--font-num);letter-spacing:.12em;color:var(--accent-ink);border:1px solid var(--panel-border);border-radius:var(--radius-pill);padding:5px 10px;background:var(--title-bg)}
+.sec-h p{margin:0;flex-basis:100%;color:var(--text-muted);font-size:var(--fs-sm)}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-xs);line-height:1.4;padding:3px 9px;border-radius:var(--radius-pill);background:var(--badge-bg);color:var(--text-main);white-space:nowrap}
+.chip.demo{background:var(--chip-solid);color:var(--neon-gold);border:1px dashed currentColor;font-weight:700}
+.chip.new{background:var(--chip-solid);color:var(--new-badge);border:1px solid currentColor;font-weight:700}
+.chip.halt{background:var(--halt-bg);color:var(--halt);font-weight:700}
+
+/* ---------- 1. Header ---------- */
+.demo-bar{display:flex;flex-wrap:wrap;gap:var(--space-sm);align-items:center;justify-content:center;text-align:center;
+  background:var(--note-bg);border:1px dashed var(--neon-gold);color:var(--neon-gold);border-radius:var(--radius-md);
+  padding:8px 12px;font-size:var(--fs-sm);font-weight:700}
+.hdr{margin-top:var(--space-md);display:grid;grid-template-columns:1fr auto;gap:var(--space-lg);align-items:start}
+.hdr h1{margin:0;font-size:var(--fs-hero);line-height:1.25;font-weight:900;letter-spacing:.02em}
+.hdr .sub{margin:6px 0 0;display:flex;flex-wrap:wrap;gap:var(--space-sm);align-items:center;color:var(--text-muted);font-size:var(--fs-md)}
+.hdr .sub b{color:var(--accent-ink);font-family:var(--font-num);letter-spacing:.06em}
+.hdr-side{display:flex;flex-direction:column;gap:var(--space-sm);align-items:flex-end}
+.theme-btn{font:700 var(--fs-sm)/1 var(--font);color:var(--text-main);background:var(--title-bg);border:1px solid var(--panel-border);
+  border-radius:var(--radius-pill);padding:10px 14px;cursor:pointer;min-height:40px}
+.theme-btn:hover{border-color:var(--neon-cyan)}
+.regime{display:flex;align-items:center;gap:var(--space-md);padding:var(--space-md) var(--space-lg)}
+.lamp{display:flex;gap:6px}
+.lamp i{width:16px;height:16px;border-radius:50%;background:var(--track);border:1px solid var(--panel-border)}
+.lamp i.on.r{background:var(--risk);box-shadow:0 0 12px var(--risk)}
+.lamp i.on.y{background:var(--warn);box-shadow:0 0 12px var(--warn)}
+.lamp i.on.g{background:var(--ok);box-shadow:0 0 12px var(--ok)}
+.regime .lbl{font-size:var(--fs-xs);color:var(--text-muted);line-height:1.3}
+.regime .val{font-size:var(--fs-lg);font-weight:800;line-height:1.3}
+.regime .val.r{color:var(--risk)} .regime .val.y{color:var(--warn)} .regime .val.g{color:var(--ok)}
+.kpis{margin-top:var(--space-lg);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-md)}
+.kpi{padding:var(--space-md) var(--space-lg)}
+.kpi .k{font-size:var(--fs-xs);color:var(--text-muted)}
+.kpi .v{font-size:clamp(22px,3vw,30px);line-height:1.2}
+.kpi .d{font-size:var(--fs-xs);color:var(--text-muted)}
+
+/* ---------- 2. 產線 ---------- */
+.line{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--space-md);position:relative}
+.st{position:relative;display:flex;flex-direction:column;gap:var(--space-sm);padding:var(--space-md)}
+.st::after{content:"";position:absolute;top:34px;right:calc(-1 * var(--space-md));width:var(--space-md);height:2px;background:var(--belt)}
+.st:last-child::after{display:none}
+.st-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.st-no{font:800 var(--fs-xs)/1 var(--font-num);color:var(--neon-cyan);letter-spacing:.1em}
+.st-ico{font-size:22px;line-height:1}
+.st h3{margin:0;font-size:var(--fs-md);line-height:1.35}
+.st .role{margin:0;font-size:var(--fs-xs);color:var(--text-muted);line-height:1.5}
+.io{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;font-size:var(--fs-sm)}
+.io .in{color:var(--text-muted)}
+.io .arrow{color:var(--text-muted)}
+.io .out{font-size:var(--fs-lg);color:var(--text-main)}
+.drop{font-size:var(--fs-xs);color:var(--text-muted)}
+.drop b{color:var(--neon-red)}
+.st.is-new{border-style:dashed;border-color:var(--new-badge)}
+.st details{font-size:var(--fs-xs);margin-top:auto}
+.st summary{cursor:pointer;color:var(--neon-cyan);font-weight:700;list-style:none;padding:4px 0}
+.st summary::-webkit-details-marker{display:none}
+.st summary::before{content:"▸ ";}
+.st details[open] summary::before{content:"▾ ";}
+.gate{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:4px 0;border-top:1px dashed var(--panel-border)}
+.gate span{color:var(--text-muted);min-width:0}
+.gate .ok{color:var(--ok);font-weight:700}
+.gate .hl{color:var(--halt);font-weight:700}
+.belt{height:6px;border-radius:3px;margin:var(--space-md) 0 0;background:repeating-linear-gradient(90deg,var(--belt) 0 18px,transparent 18px 28px);background-size:28px 6px}
+
+/* 漏斗 */
+.funnel{margin-top:var(--space-lg);padding:var(--space-lg)}
+.funnel h3{margin:0 0 4px;font-size:var(--fs-md)}
+.funnel .note{margin:0 0 var(--space-md);font-size:var(--fs-xs);color:var(--text-muted)}
+.f-row{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) 64px;gap:var(--space-sm);align-items:center;padding:3px 0}
+.f-row .nm{font-size:var(--fs-sm);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.f-bar{height:18px;background:var(--track);border-radius:4px;overflow:hidden}
+.f-bar i{display:block;height:100%;width:var(--w);border-radius:4px;background:linear-gradient(90deg,var(--neon-cyan),var(--new-badge))}
+.f-row.is-new .f-bar i{background:repeating-linear-gradient(135deg,var(--new-badge) 0 8px,var(--neon-cyan) 8px 16px)}
+.f-row .n{text-align:right;font-size:var(--fs-sm)}
+
+/* ---------- 3. 組合風控 ---------- */
+.risk{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--space-md)}
+.gauge-wrap{display:flex;flex-direction:column;align-items:center;text-align:center}
+.gauge{width:100%;max-width:300px;height:auto}
+.gauge .trk{stroke:var(--track)}
+.gauge .val{stroke:var(--neon-cyan)}
+.gauge .cap{stroke:var(--limit)}
+.gauge text{fill:var(--text-main);font-family:var(--font-num)}
+.gauge .t-sub{fill:var(--text-muted);font-family:var(--font)}
+.g-legend{display:flex;flex-wrap:wrap;gap:var(--space-sm) var(--space-md);justify-content:center;font-size:var(--fs-xs);color:var(--text-muted)}
+.g-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.mini-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-sm);width:100%;margin-top:var(--space-md)}
+.mini-stats div{background:var(--title-bg);border-radius:var(--radius-md);padding:8px;font-size:var(--fs-xs);color:var(--text-muted)}
+.mini-stats b{display:block;font-size:var(--fs-lg);color:var(--text-main)}
+.conc h3,.gauge-wrap h3{margin:0 0 4px;font-size:var(--fs-md)}
+.conc .note{margin:0 0 var(--space-md);font-size:var(--fs-xs);color:var(--text-muted)}
+.c-row{display:grid;grid-template-columns:minmax(0,120px) minmax(0,1fr) 92px;gap:var(--space-sm);align-items:center;padding:5px 0}
+.c-row .nm{font-size:var(--fs-sm);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.c-bar{position:relative;height:16px;background:var(--track);border-radius:4px}
+.c-bar i{position:absolute;left:0;top:0;bottom:0;width:var(--w);border-radius:4px;background:var(--ok)}
+.c-bar i.y{background:var(--warn)} .c-bar i.r{background:var(--risk)}
+.c-bar .cap{position:absolute;top:-4px;bottom:-4px;left:var(--cap);width:2px;background:var(--limit)}
+.c-row .n{text-align:right;font-size:var(--fs-sm)}
+.c-row .n small{display:block;font-size:var(--fs-xs);font-weight:400;color:var(--text-muted)}
+.rules{margin:var(--space-md) 0 0;padding:0;list-style:none;display:grid;gap:6px;font-size:var(--fs-sm)}
+.rules li{display:flex;gap:8px;align-items:flex-start}
+.dot{flex:none;width:10px;height:10px;border-radius:50%;margin-top:7px}
+.dot.g{background:var(--ok)} .dot.y{background:var(--warn)} .dot.r{background:var(--risk)}
+
+/* ---------- 4. 出貨區 ---------- */
+.pools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-md)}
+.pool{display:flex;flex-direction:column;gap:var(--space-sm)}
+.pool-h{display:flex;align-items:center;gap:8px}
+.pool-h .ic{font-size:24px;line-height:1}
+.pool-h h3{margin:0;font-size:var(--fs-md);line-height:1.3;flex:1;min-width:0}
+.pool-h .cnt{font-size:var(--fs-lg)}
+.pool .desc{margin:0;font-size:var(--fs-xs);color:var(--text-muted)}
+.ratio{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--track)}
+.ratio .b{background:var(--neon-green)} .ratio .w{background:var(--text-muted);opacity:.45}
+.ratio-l{display:flex;justify-content:space-between;font-size:var(--fs-xs);color:var(--text-muted)}
+.picks{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.pk{display:grid;grid-template-columns:minmax(0,1fr) 72px auto;gap:8px;align-items:center;font-size:var(--fs-sm);padding:6px 8px;border-radius:var(--radius-sm);background:var(--title-bg)}
+.pk .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pk .sc{height:6px;background:var(--track);border-radius:3px;overflow:hidden}
+.pk .sc i{display:block;height:100%;width:var(--w);background:var(--neon-cyan)}
+.act{font-size:var(--fs-xs);font-weight:700;padding:2px 8px;border-radius:var(--radius-pill);white-space:nowrap}
+.act.buy{background:var(--neon-green);color:var(--on-accent)}
+.act.watch{border:1px solid var(--text-muted);color:var(--text-muted)}
+.act.halt{background:var(--halt-bg);color:var(--halt)}
+.act.disp{border:1px dashed var(--text-muted);color:var(--text-muted)}
+.pool.display-only{border-style:dashed}
+
+/* ---------- 5. 回饋區 ---------- */
+.fb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-md)}
+.fb-card h3{margin:0;font-size:var(--fs-md)}
+.fb-card .meta{font-size:var(--fs-xs);color:var(--text-muted)}
+.fb-nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-sm);margin-top:var(--space-sm)}
+.fb-nums div{font-size:var(--fs-xs);color:var(--text-muted)}
+.fb-nums b{display:block;font-size:var(--fs-lg)}
+.pos{color:var(--neon-red)} .neg{color:var(--neon-green)} /* 台股紅漲綠跌 */
+.spark{width:100%;height:56px;margin-top:var(--space-sm)}
+.spark .base{stroke:var(--text-muted);stroke-dasharray:3 3;opacity:.6}
+.spark .ln{fill:none;stroke:var(--neon-cyan);stroke-width:2}
+.fb-foot{margin-top:var(--space-md);font-size:var(--fs-xs);color:var(--text-muted)}
+.cmp{margin-top:var(--space-md);overflow-x:auto}
+.cmp table{width:100%;border-collapse:collapse;font-size:var(--fs-sm);min-width:0}
+.cmp th,.cmp td{padding:8px;border-bottom:1px solid var(--panel-border);text-align:left;vertical-align:top}
+.cmp th{color:var(--text-muted);font-weight:700;font-size:var(--fs-xs)}
+
+footer{margin-top:var(--space-xl);text-align:center;font-size:var(--fs-xs);color:var(--text-muted)}
+
+/* ---------- 響應式 ---------- */
+@media (max-width:1100px){
+  .line{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .st:nth-child(4n)::after{display:none}
+  .fb{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:860px){
+  .risk{grid-template-columns:1fr}
+  .pools{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:600px){
+  .hdr{grid-template-columns:1fr}
+  .hdr-side{align-items:stretch}
+  .theme-btn{width:100%}
+  /* 產線改直向：站與站以垂直輸送帶連接 */
+  .line{grid-template-columns:1fr;gap:var(--space-lg)}
+  .st::after,.st:nth-child(4n)::after{display:block;top:auto;bottom:calc(-1 * var(--space-lg));right:auto;left:28px;width:2px;height:var(--space-lg)}
+  .st:last-child::after{display:none}
+  .belt{display:none}
+  .pools,.fb{grid-template-columns:1fr}
+  .f-row{grid-template-columns:minmax(0,96px) minmax(0,1fr) 52px}
+  .c-row{grid-template-columns:minmax(0,84px) minmax(0,1fr) 78px}
+  .mini-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+/* ---------- 動態（只在使用者未要求減少動態時啟用） ---------- */
+@media (prefers-reduced-motion:no-preference){
+  body::before{animation:twinkle 10s ease-in-out infinite alternate}
+  @keyframes twinkle{from{opacity:calc(var(--stars-opacity) * .6)}to{opacity:var(--stars-opacity)}}
+  .belt{animation:belt 1.6s linear infinite}
+  @keyframes belt{to{background-position:28px 0}}
+  .f-bar i,.c-bar i,.pk .sc i{animation:grow .9s ease-out both}
+  @keyframes grow{from{width:0}}
+  .gauge .val{transition:stroke-dashoffset 1s ease-out}
+  body{transition:background .5s ease,color .5s ease}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="demo-bar" role="note">⚠️ 視覺設計草稿 · 全頁數字皆為「示意資料」，非實際戰報、非投資建議 · 未接任何 JSON</div>
+
+  <!-- ===== 1. Header ===== -->
+  <header class="hdr">
+    <div>
+      <h1>彼夫有責－台股 AI 智能選股系統</h1>
+      <p class="sub"><b>Final Factory Prototype · V10</b><span class="chip demo">示意資料</span><span>資料日：<span class="num" id="demo-date"></span></span></p>
+    </div>
+    <div class="hdr-side">
+      <button type="button" class="theme-btn" id="theme-btn" aria-pressed="false">🌸 切換粉紅泡泡糖版</button>
+      <div class="panel regime" role="status" aria-label="大盤環境燈號">
+        <div class="lamp" aria-hidden="true"><i class="r" id="lamp-r"></i><i class="y" id="lamp-y"></i><i class="g" id="lamp-g"></i></div>
+        <div>
+          <div class="lbl">大盤環境（^TWII vs MA60）</div>
+          <div class="val" id="regime-val"></div>
+          <div class="lbl" id="regime-note"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="kpis" aria-label="今日產線摘要">
+    <div class="panel kpi"><div class="k">原料進廠</div><div class="v num" id="k-in"></div><div class="d">全市場標的（檔）</div></div>
+    <div class="panel kpi"><div class="k">今日出貨</div><div class="v num" id="k-out"></div><div class="d">汪洋大魚（檔）</div></div>
+    <div class="panel kpi"><div class="k">組合曝險</div><div class="v num" id="k-exp"></div><div class="d" id="k-exp-d"></div></div>
+    <div class="panel kpi"><div class="k">近 30 日訊號勝率</div><div class="v num" id="k-win"></div><div class="d">歷史訊號回測（示意）</div></div>
+  </section>
+
+  <!-- ===== 2. 產線流程 ===== -->
+  <section class="sec" aria-labelledby="h-line">
+    <div class="sec-h">
+      <span class="step">STEP 1</span><h2 id="h-line">🏭 選股產線</h2><span class="chip demo">示意資料</span>
+      <p>由左至右（手機由上至下）為一檔股票從進廠到出貨的路徑；每站顯示「進 → 出」檔數，點「關卡明細」看攔截原因。虛線框為 V10 新增站。</p>
+    </div>
+    <ol class="line" id="line"></ol>
+    <div class="belt" aria-hidden="true"></div>
+
+    <div class="panel funnel">
+      <h3>漏斗總覽：各關剩餘檔數</h3>
+      <p class="note">條長採平方根比例（避免 2543 與 16 同列時小數值看不見）；實際數字以右欄為準。</p>
+      <div id="funnel" role="list"></div>
+    </div>
+  </section>
+
+  <!-- ===== 3. 組合風控 ===== -->
+  <section class="sec" aria-labelledby="h-risk">
+    <div class="sec-h">
+      <span class="step">STEP 2</span><h2 id="h-risk">🧩 組裝站：組合風控</h2><span class="chip new">V10 新增</span><span class="chip demo">示意資料</span>
+      <p>出貨前把「一檔一檔的訊號」組裝成「一個組合」：總曝險不得超過大盤環境對應上限，單一產業不得超過集中度上限。</p>
+    </div>
+    <div class="risk">
+      <div class="panel gauge-wrap">
+        <h3>總曝險 vs 上限</h3>
+        <svg class="gauge" viewBox="0 0 220 130" role="img" aria-labelledby="g-title">
+          <title id="g-title">總曝險儀表</title>
+          <path class="trk" d="M20 115 A90 90 0 0 1 200 115" fill="none" stroke-width="16" stroke-linecap="round"/>
+          <path class="val" id="g-val" d="M20 115 A90 90 0 0 1 200 115" fill="none" stroke-width="16" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>
+          <line class="cap" id="g-cap" x1="110" y1="12" x2="110" y2="40" stroke-width="3"/>
+          <text x="110" y="96" text-anchor="middle" font-size="30" font-weight="800" id="g-num"></text>
+          <text x="110" y="118" text-anchor="middle" font-size="11" class="t-sub" id="g-sub"></text>
+        </svg>
+        <div class="g-legend"><span><i style="background:var(--neon-cyan)"></i>目前曝險</span><span><i style="background:var(--limit)"></i>環境上限</span></div>
+        <div class="mini-stats">
+          <div>持股檔數<b class="num" id="m-n"></b></div>
+          <div>單檔上限<b class="num" id="m-single"></b></div>
+          <div>剩餘額度<b class="num" id="m-left"></b></div>
+        </div>
+      </div>
+      <div class="panel conc">
+        <h3>產業集中度（占組合曝險）</h3>
+        <p class="note">紅線＝單一產業上限 <span class="num" id="cap-lbl"></span>；🟢 &lt; 上限 80%、🟡 達上限 80% 以上、🔴 超過上限（組裝站會擋下新增）。</p>
+        <div id="conc"></div>
+        <ul class="rules" id="rules"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 4. 出貨區 ===== -->
+  <section class="sec" aria-labelledby="h-ship">
+    <div class="sec-h">
+      <span class="step">STEP 3</span><h2 id="h-ship">📦 出貨區：魚池</h2><span class="chip demo">示意資料</span>
+      <p>精簡卡：池名、檔數、買入／觀察比例、前 3 名。排序沿用 V9.1「決策優先」：猛虎 → 汪洋 → 彼神 → 姊夫 ETF → 楓大 → 題材。動態池個股以「示例股」代稱。</p>
+    </div>
+    <div class="pools" id="pools"></div>
+  </section>
+
+  <!-- ===== 5. 售後回饋 ===== -->
+  <section class="sec" aria-labelledby="h-fb">
+    <div class="sec-h">
+      <span class="step">STEP 4</span><h2 id="h-fb">🔁 售後回饋：歷史訊號回測</h2><span class="chip new">V10 新增</span><span class="chip demo">示意資料</span>
+      <p>回看「當天發出的買入加碼訊號」在 5／30 日後的表現（point-in-time，含已出池個股），取代 V8.9 起的「當前成員持股回顧」，消除存活者偏誤。</p>
+    </div>
+    <div class="fb" id="fb"></div>
+    <div class="panel cmp">
+      <table>
+        <caption class="sr">V9.7 回測與 V10 回饋差異</caption>
+        <thead><tr><th scope="col">項目</th><th scope="col">V9.7 回測（現行）</th><th scope="col">V10 售後回饋（規劃）</th></tr></thead>
+        <tbody>
+          <tr><td>樣本</td><td>當前魚池成員</td><td>歷史每日「買入加碼」訊號（含已出池）</td></tr>
+          <tr><td>偏誤</td><td>存活者偏誤</td><td>以訊號日收盤進場，無後見之明</td></tr>
+          <tr><td>回饋用途</td><td>展示</td><td>回寫產線：低勝率關卡標黃，供 Right／Joe 調參</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="fb-foot">超額報酬＝訊號報酬 − 同期 ^TWII 報酬。台股慣例紅漲綠跌。樣本數 n &lt; 30 時卡片標「樣本不足」。</p>
+  </section>
+
+  <footer>
+    彼夫有責－台股 AI 智能選股系統 · Final Factory Prototype · V10 · Zoey 視覺草稿 2026-12-08<br>
+    資料：全頁示意資料 · 不連網 · 不依賴外部 CDN · 主題：極光玻璃／粉紅泡泡糖
+  </footer>
+</div>
+
+<script>
+/* ================= 示意資料（單一物件；接正式資料時替換此處即可） ================= */
+const DEMO = {
+  date: "2026-12-08（示意）",
+  regime: { level: "bear", label: "空頭", note: "加權 vs MA60 乖離 −8.4%（示意）", exposureCap: 50 },
+  stations: [
+    { no:"01", ico:"🏗️", name:"原料倉", role:"Yahoo 全市場批量＋FinMind 籌碼", inN:2543, outN:1980,
+      gates:[["Yahoo 批量下載（chunk=150）","1980 有效"],["FinMind 籌碼（精篩時取用）","按需"]] },
+    { no:"02", ico:"⚙️", name:"粗篩產線", role:"四關量價門檻", inN:1980, outN:74,
+      gates:[["① 成交量 ≥ 門檻","612"],["② 收盤 > MA30","341"],["③ 收盤 ≥ MA5","188"],["④ 量比 ≥ 門檻","74"]] },
+    { no:"03", ico:"🚪", name:"精篩閘門", role:"A1 籌碼方向／A2 追高防護", inN:74, outN:22,
+      gates:[["A1 外資或投信同向買超","31"],["A2 RSI < 70（空頭上限）","22"]] },
+    { no:"04", ico:"🔍", name:"品檢站", role:"空跑保護＋停牌守門", inN:22, outN:21,
+      gates:[["空跑保護 覆蓋率 77.9%（門檻 30%）","放行",'ok'],["停牌／資料落後守門","攔 1",'hl']] },
+    { no:"05", ico:"🧩", name:"組裝站", role:"組合風控：總曝險、產業集中度", inN:21, outN:16, isNew:true,
+      gates:[["總曝險上限 50%（空頭）","剔 2"],["單一產業 ≤ 30%","剔 3"]] },
+    { no:"06", ico:"📦", name:"出貨區", role:"魚池卡片", inN:16, outN:16,
+      gates:[["汪洋大魚（依強勢評分）","16"],["猛虎晉升（28 天 ≥ 3 次）","8"]] },
+    { no:"07", ico:"🔁", name:"售後回饋", role:"歷史訊號回測", inN:16, outN:null, isNew:true, outText:"回寫",
+      gates:[["30 日勝率","58%"],["30 日平均超額","+2.1%"]] }
+  ],
+  funnel: [
+    ["全市場標的",2543],["有效股價",1980],["① 量能",612],["② > MA30",341],["③ ≥ MA5",188],["④ 量比",74],
+    ["A1 籌碼方向",31],["A2 RSI 上限",22],["品檢放行",21],["組裝放行",16,true]
+  ],
+  risk: {
+    exposure: 44, holdings: 16, singleCap: 8, industryCap: 30,
+    industries: [["半導體",27],["電子零組件",22],["電腦及週邊",15],["光電",12],["通信網路",10],["其他",14]],
+    rules: [
+      ["g","總曝險 44% ＜ 空頭上限 50%，尚有 6% 額度"],
+      ["y","半導體 27% 已達上限 30% 的 90%，新增半導體標的將排隊"],
+      ["g","單檔最大部位 7.5%，未超過單檔上限 8%"]
+    ]
+  },
+  pools: [
+    { ic:"🐅", name:"三日成猛虎", n:8, buy:8, desc:"近 28 天汪洋命中 ≥ 3 次", picks:[["示例股 01",91,"buy"],["示例股 02",88,"buy"],["示例股 03",84,"buy"]] },
+    { ic:"🌊", name:"汪洋大魚", n:16, buy:16, desc:"四關＋A1／A2＋組裝站放行", picks:[["示例股 04",89,"buy"],["示例股 05",82,"buy"],["示例股 06",79,"buy"]] },
+    { ic:"🌟", name:"彼神黃金", n:7, buy:3, desc:"核心精選（固定名單）", picks:[["希華 2484",76,"buy"],["泰藝 8289",71,"watch"],["加高 8182",64,"halt"]] },
+    { ic:"🔥", name:"姊夫 ETF 戰術池", n:5, buy:2, desc:"貴金屬＋PCB ETF；技術雙確認", picks:[["黃金期貨 00635U",68,"buy"],["白銀期貨 00738U",61,"watch"],["黃金反1 00674R",42,"watch"]] },
+    { ic:"🍁", name:"楓大永動", n:8, buy:4, desc:"穩定動能（固定名單）", picks:[["台達電 2308",72,"buy"],["國巨 2327",66,"watch"],["華邦電 2344",63,"watch"]] },
+    { ic:"🔗", name:"題材觀察池", n:55, buy:null, displayOnly:true, desc:"display-only，不計入多空統計", picks:[["CCL/PCB/玻纖布/樹脂",0,"disp"],["記憶體/HDD",0,"disp"],["封測",0,"disp"]] }
+  ],
+  feedback: [
+    { name:"🐅 猛虎", n:96, win5:61, win30:58, ex5:1.2, ex30:2.1, curve:[0,0.4,0.1,0.9,1.3,1.0,1.6,2.1] },
+    { name:"🌊 汪洋", n:212, win5:56, win30:53, ex5:0.6, ex30:1.1, curve:[0,0.2,-0.3,0.1,0.5,0.9,0.7,1.1] },
+    { name:"🌟 彼神", n:41, win5:52, win30:49, ex5:0.2, ex30:-0.4, curve:[0,0.3,0.5,0.1,-0.2,-0.6,-0.3,-0.4] },
+    { name:"🔥 姊夫 ETF", n:18, win5:50, win30:44, ex5:-0.3, ex30:-1.2, curve:[0,-0.2,0.1,-0.5,-0.8,-0.6,-1.0,-1.2] }
+  ]
+};
+
+/* ================= 渲染 ================= */
+const $ = id => document.getElementById(id);
+const fmtN = n => n.toLocaleString("zh-TW");
+const sgn = v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1) + "%";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+
+/* Header */
+$("demo-date").textContent = DEMO.date;
+const lv = {bear:["r","risk"], neutral:["y","warn"], bull:["g","ok"]}[DEMO.regime.level];
+$("lamp-" + lv[0]).classList.add("on");
+$("regime-val").textContent = (DEMO.regime.level === "bear" ? "🔴 " : DEMO.regime.level === "bull" ? "🟢 " : "🟡 ") + DEMO.regime.label;
+$("regime-val").classList.add(lv[0]);
+$("regime-note").textContent = DEMO.regime.note;
+$("k-in").textContent = fmtN(DEMO.stations[0].inN);
+$("k-out").textContent = fmtN(DEMO.pools[1].n);
+$("k-exp").textContent = DEMO.risk.exposure + "%";
+$("k-exp-d").textContent = "上限 " + DEMO.regime.exposureCap + "%（" + DEMO.regime.label + "）";
+$("k-win").textContent = DEMO.feedback[0].win30 + "%";
+
+/* 產線 */
+$("line").innerHTML = DEMO.stations.map(s => {
+  const drop = s.outN != null && s.inN > s.outN ? `<div class="drop">攔截 <b class="num">${fmtN(s.inN - s.outN)}</b> 檔（${Math.round((1 - s.outN / s.inN) * 100)}%）</div>` : `<div class="drop">${s.outN == null ? "回寫產線參數" : "全數出貨"}</div>`;
+  const gates = s.gates.map(g => `<div class="gate"><span>${esc(g[0])}</span><b class="num ${g[2] || ""}">${esc(g[1])}</b></div>`).join("");
+  return `<li class="panel st${s.isNew ? " is-new" : ""}">
+    <div class="st-top"><span class="st-no">ST ${s.no}</span><span class="st-ico" aria-hidden="true">${s.ico}</span></div>
+    <h3>${esc(s.name)}${s.isNew ? ' <span class="chip new">V10</span>' : ""}</h3>
+    <p class="role">${esc(s.role)}</p>
+    <div class="io" aria-label="進 ${s.inN} 檔，出 ${s.outN ?? s.outText}"><span class="in num">${fmtN(s.inN)}</span><span class="arrow" aria-hidden="true">→</span><span class="out num">${s.outN != null ? fmtN(s.outN) : esc(s.outText)}</span></div>
+    ${drop}
+    <details><summary>關卡明細</summary>${gates}</details>
+  </li>`;
+}).join("");
+
+/* 漏斗（平方根比例） */
+const fMax = Math.sqrt(DEMO.funnel[0][1]);
+$("funnel").innerHTML = DEMO.funnel.map(([nm, n, isNew]) =>
+  `<div class="f-row${isNew ? " is-new" : ""}" role="listitem"><span class="nm">${esc(nm)}</span><div class="f-bar" aria-hidden="true"><i style="--w:${(Math.sqrt(n) / fMax * 100).toFixed(1)}%"></i></div><span class="n num">${fmtN(n)}</span></div>`
+).join("");
+
+/* 組合風控 */
+const R = DEMO.risk, cap = DEMO.regime.exposureCap;
+$("g-num").textContent = R.exposure + "%";
+$("g-sub").textContent = "上限 " + cap + "%";
+requestAnimationFrame(() => $("g-val").setAttribute("stroke-dashoffset", String(100 - R.exposure)));
+const a = Math.PI * (1 - cap / 100), cx = 110, cy = 115, r1 = 78, r2 = 102;
+const capLine = $("g-cap");
+capLine.setAttribute("x1", (cx + r1 * Math.cos(a)).toFixed(1)); capLine.setAttribute("y1", (cy - r1 * Math.sin(a)).toFixed(1));
+capLine.setAttribute("x2", (cx + r2 * Math.cos(a)).toFixed(1)); capLine.setAttribute("y2", (cy - r2 * Math.sin(a)).toFixed(1));
+$("m-n").textContent = R.holdings;
+$("m-single").textContent = R.singleCap + "%";
+$("m-left").textContent = Math.max(0, cap - R.exposure) + "%";
+$("cap-lbl").textContent = R.industryCap + "%";
+const scale = 40; /* 條長 0–40% 對應全寬，紅線落在 75% 位置 */
+$("conc").innerHTML = R.industries.map(([nm, p]) => {
+  const lvl = p > R.industryCap ? "r" : p >= R.industryCap * 0.8 ? "y" : "";
+  const tag = lvl === "r" ? "超限" : lvl === "y" ? "接近上限" : "正常";
+  return `<div class="c-row"><span class="nm">${esc(nm)}</span><div class="c-bar" aria-hidden="true"><i class="${lvl}" style="--w:${Math.min(100, p / scale * 100)}%"></i><span class="cap" style="--cap:${R.industryCap / scale * 100}%"></span></div><span class="n num">${p}%<small>${tag}</small></span></div>`;
+}).join("");
+$("rules").innerHTML = R.rules.map(([c, t]) => `<li><span class="dot ${c}" aria-hidden="true"></span><span>${esc(t)}</span></li>`).join("");
+
+/* 出貨區 */
+const actLabel = {buy:"買入加碼", watch:"靜候觀察", halt:"⏸ 訊號暫停", disp:"純展示"};
+$("pools").innerHTML = DEMO.pools.map(p => {
+  const ratio = p.displayOnly
+    ? `<div class="ratio-l"><span>display-only · 不計入多空統計</span><span class="num">${p.n} 檔</span></div>`
+    : `<div class="ratio" aria-hidden="true"><span class="b" style="width:${p.buy / p.n * 100}%"></span><span class="w" style="width:${(1 - p.buy / p.n) * 100}%"></span></div>
+       <div class="ratio-l"><span>買入加碼 <b class="num">${p.buy}</b></span><span>靜候觀察 <b class="num">${p.n - p.buy}</b></span></div>`;
+  const picks = p.picks.map(([nm, sc, act]) =>
+    `<li class="pk"><span class="nm">${esc(nm)}</span>${act === "disp" ? "<span></span>" : `<span class="sc" role="img" aria-label="強勢評分 ${sc}"><i style="--w:${sc}%"></i></span>`}<span class="act ${act}">${act === "disp" ? "題材" : actLabel[act] + (sc ? " " + sc : "")}</span></li>`).join("");
+  return `<article class="panel pool${p.displayOnly ? " display-only" : ""}">
+    <div class="pool-h"><span class="ic" aria-hidden="true">${p.ic}</span><h3>${esc(p.name)}</h3><span class="cnt num">${p.n}</span></div>
+    <p class="desc">${esc(p.desc)}</p>${ratio}<ul class="picks">${picks}</ul></article>`;
+}).join("");
+
+/* 回饋區 */
+const spark = c => {
+  const w = 200, h = 56, mn = Math.min(0, ...c), mx = Math.max(0, ...c), rg = (mx - mn) || 1;
+  const y = v => (h - 6 - (v - mn) / rg * (h - 12)).toFixed(1);
+  const pts = c.map((v, i) => `${(i / (c.length - 1) * w).toFixed(1)},${y(v)}`).join(" ");
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="累積超額報酬走勢（示意）"><line class="base" x1="0" x2="${w}" y1="${y(0)}" y2="${y(0)}"/><polyline class="ln" points="${pts}"/></svg>`;
+};
+$("fb").innerHTML = DEMO.feedback.map(f => `<article class="panel fb-card">
+  <h3>${esc(f.name)}</h3><div class="meta">訊號樣本 n = <span class="num">${f.n}</span>${f.n < 30 ? ' · <span class="chip halt">樣本不足</span>' : ""}</div>
+  <div class="fb-nums">
+    <div>5 日勝率<b class="num">${f.win5}%</b></div><div>30 日勝率<b class="num">${f.win30}%</b></div>
+    <div>5 日超額<b class="num ${f.ex5 >= 0 ? "pos" : "neg"}">${sgn(f.ex5)}</b></div><div>30 日超額<b class="num ${f.ex30 >= 0 ? "pos" : "neg"}">${sgn(f.ex30)}</b></div>
+  </div>${spark(f.curve)}<div class="meta">累積超額（30 日窗，虛線＝0）</div></article>`).join("");
+
+/* 主題切換 */
+const btn = $("theme-btn");
+const syncBtn = () => {
+  const pink = document.documentElement.getAttribute("data-theme") === "light-ocean";
+  btn.textContent = pink ? "🌌 切換極光玻璃版" : "🌸 切換粉紅泡泡糖版";
+  btn.setAttribute("aria-pressed", String(pink));
+};
+btn.addEventListener("click", () => {
+  const pink = document.documentElement.getAttribute("data-theme") === "light-ocean";
+  if (pink) document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme", "light-ocean");
+  try { localStorage.setItem("v10-proto-theme", pink ? "aurora" : "light-ocean"); } catch (e) {}
+  syncBtn();
+});
+syncBtn();
+</script>
+</body>
+</html>
