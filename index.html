@@ -761,6 +761,21 @@ body.kf::after{inset:0;opacity:light-dark(.5,.7);
   body.kf::before,body.kf::after,.kf-band::after,.kf-live::after{animation:none}
   .card:hover,.kf-btn:hover{transform:none}
 }
+/* =====================================================================
+   方案 A 微互動（2026-12-11 JW 指示）：卡片進場、評分條／數字滾動、點擊漣漪、排序滑動換位
+   只在 html.tp-ia（JS 判定未要求減少動態且支援 IntersectionObserver）時生效；JS 失敗則畫面照舊。
+   ===================================================================== */
+.tp-ia .card:not(.tp-seen),.tp-ia .compact-row:not(.tp-seen){opacity:0}
+.card.tp-enter,.compact-row.tp-enter{animation:tp-rise .55s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:var(--tp-d,0ms)}
+@keyframes tp-rise{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+.tp-ia .score-bar-fill{transform-origin:left center;transition:transform .9s cubic-bezier(.2,.7,.2,1) .15s}
+.tp-ia .card:not(.tp-seen) .score-bar-fill{transform:scaleX(0)}
+.tp-ripple-host{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:0}
+.tp-ripple{position:absolute;border-radius:50%;transform:scale(0);opacity:.9;
+  background:radial-gradient(circle,color-mix(in srgb,var(--tp-lilac) 34%,transparent) 0%,color-mix(in srgb,var(--tp-aqua) 18%,transparent) 60%,transparent 72%);
+  animation:tp-ripple .6s ease-out forwards}
+@keyframes tp-ripple{to{transform:scale(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){.tp-ripple-host{display:none}.card.tp-enter,.compact-row.tp-enter{animation:none}}
 
     </style>
 </head>
@@ -1293,7 +1308,7 @@ body.kf::after{inset:0;opacity:light-dark(.5,.7);
             const confCls = ({'HIGH':'sweet-conf-HIGH','MID':'sweet-conf-MID','LOW':'sweet-conf-LOW'})[s.sweet_confidence||'MID'] || 'sweet-conf-MID';
 
             return `
-                <div class="card ${isBuy ? 'is-buy' : ''}">
+                <div class="card ${isBuy ? 'is-buy' : ''}" data-flip="${s.stock_id}">
                     ${tigerCountdown}
                     <div class="stock-header">
                         <div>
@@ -1311,7 +1326,7 @@ body.kf::after{inset:0;opacity:light-dark(.5,.7);
                         <div class="score-bar-wrap">
                             <div class="data-row" style="margin-bottom:3px;">
                                 <span>強勢評分</span>
-                                <b style="color:${scoreColor};font-size:17px;">${scoreVal}<span style="font-size:12px;color:var(--ink-3);">/100</span></b>
+                                <b style="color:${scoreColor};font-size:17px;"><span class="tp-num" data-v="${scoreVal}">${scoreVal}</span><span style="font-size:12px;color:var(--ink-3);">/100</span></b>
                             </div>
                             <div class="score-bar-track"><div class="score-bar-fill" style="width:${scoreVal}%;background:${scoreBarColor};"></div></div>
                         </div>
@@ -1576,7 +1591,7 @@ body.kf::after{inset:0;opacity:light-dark(.5,.7);
             const scoreColor = scoreVal >= 70 ? 'var(--up)' : scoreVal >= 50 ? 'var(--buoy)' : 'var(--ink-2)';
             const chipSignal = s.chip_signal || '無買';
             const chipColor = chipSignal === '雙買' ? 'var(--up)' : (chipSignal === '投信單買' || chipSignal === '外資單買') ? 'var(--buoy)' : 'var(--ink-2)';
-            return `<details class="compact-row ${isBuy ? 'is-buy' : ''}">
+            return `<details class="compact-row ${isBuy ? 'is-buy' : ''}" data-flip="${s.stock_id}">
                 <summary class="compact-summary">
                     <span class="cr-id">${s.stock_id}</span>
                     <span class="cr-name">${s.stock_name}</span>
@@ -1759,9 +1774,11 @@ body.kf::after{inset:0;opacity:light-dark(.5,.7);
                             const sortBy = e.target.value;
                             localStorage.setItem('poolSort:' + poolName, sortBy);
                             const sortedStocks = sortStocks(stocks, sortBy);
-                            const newGrid = renderGrid(sortedStocks, isWangYang, poolName);
-                            gridContainer.innerHTML = '';
-                            gridContainer.appendChild(newGrid);
+                            tpFlip(gridContainer, () => {   // 方案 A：排序滑動換位
+                                const newGrid = renderGrid(sortedStocks, isWangYang, poolName);
+                                gridContainer.innerHTML = '';
+                                gridContainer.appendChild(newGrid);
+                            });
                         });
 
                         container.appendChild(section);
@@ -1819,9 +1836,9 @@ body.kf::after{inset:0;opacity:light-dark(.5,.7);
             const tigerCount = (data.pools['🐅 三日成猛虎水池'] || []).length;
             const oceanCount = (data.pools['🌊 汪洋大魚'] || []).length;
 
-            document.getElementById('kpi-buy').textContent = buyCount;
-            document.getElementById('kpi-tiger').textContent = tigerCount;
-            document.getElementById('kpi-ocean').textContent = oceanCount;
+            tpCountUp(document.getElementById('kpi-buy'), buyCount, 900);     // 方案 A：KPI 數字滾動
+            tpCountUp(document.getElementById('kpi-tiger'), tigerCount, 900);
+            tpCountUp(document.getElementById('kpi-ocean'), oceanCount, 900);
 
             const mr = data.market_regime;
             const regimeEl = document.getElementById('kpi-regime');
@@ -2027,6 +2044,85 @@ body.kf::after{inset:0;opacity:light-dark(.5,.7);
                 initPoolNav(fullData.pools);
             }
         }).observe(document.getElementById('main-container'), { childList: true });
+
+        // ===== 方案 A 微互動（2026-12-11）=====
+        // 減少動態或不支援 IntersectionObserver 時一律不加 tp-ia，所有效果退回靜態、數字直接顯示
+        const TP_MOTION = !matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window;
+        if (TP_MOTION) document.documentElement.classList.add('tp-ia');
+
+        function tpCountUp(el, target, dur = 800) {
+            if (!el) return;
+            const n = Number(target);
+            if (!TP_MOTION || !isFinite(n) || n === 0) { el.textContent = target; return; }
+            const t0 = performance.now();
+            const step = now => {
+                const p = Math.min(1, (now - t0) / dur);
+                el.textContent = Math.round(n * (1 - Math.pow(1 - p, 3)));
+                if (p < 1) requestAnimationFrame(step);
+            };
+            el.textContent = 0;
+            requestAnimationFrame(step);
+        }
+
+        // 進場：卡片／緊湊列捲入畫面才浮現，同批依序錯開；收合的魚池展開時才觸發
+        let tpIO = null;
+        if (TP_MOTION) {
+            tpIO = new IntersectionObserver(entries => {
+                let i = 0;
+                entries.forEach(en => {
+                    if (!en.isIntersecting) return;
+                    const el = en.target;
+                    tpIO.unobserve(el);
+                    el.style.setProperty('--tp-d', Math.min(i++ * 45, 270) + 'ms');
+                    el.classList.add('tp-seen', 'tp-enter');
+                    el.addEventListener('animationend', () => { el.classList.remove('tp-enter'); el.style.removeProperty('--tp-d'); }, { once: true });
+                    el.querySelectorAll('.tp-num').forEach(x => tpCountUp(x, x.dataset.v));
+                });
+            }, { threshold: 0.12 });
+            const tpScan = () => document.querySelectorAll('.card:not(.tp-obs), .compact-row:not(.tp-obs)').forEach(el => {
+                el.classList.add('tp-obs');
+                tpIO.observe(el);
+            });
+            new MutationObserver(tpScan).observe(document.getElementById('main-container'), { childList: true, subtree: true });
+            tpScan();
+        }
+
+        // 排序：記錄舊位置 → 重繪 → 從舊位置滑到新位置（FLIP）；重繪的卡片不再播進場
+        function tpFlip(scope, rebuild) {
+            const pick = () => scope.querySelectorAll('.grid-container > [data-flip]');
+            const first = new Map();
+            pick().forEach(el => { const r = el.getBoundingClientRect(); if (r.width) first.set(el.dataset.flip, r); });
+            rebuild();
+            const items = pick();
+            items.forEach(el => el.classList.add('tp-seen', 'tp-obs'));
+            if (!TP_MOTION || !Element.prototype.animate) return;
+            items.forEach(el => {
+                const f = first.get(el.dataset.flip);
+                const l = el.getBoundingClientRect();
+                if (!f || !l.width) return;
+                const dx = f.left - l.left, dy = f.top - l.top;
+                if (!dx && !dy) return;
+                el.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }],
+                           { duration: 480, easing: 'cubic-bezier(.2,.7,.2,1)' });
+            });
+        }
+
+        // 點擊漣漪：卡片、按鈕、緊湊列（另掛一層 host，不改元素本身 overflow，避免裁到猛虎倒數徽章）
+        if (TP_MOTION) document.addEventListener('pointerdown', e => {
+            const el = e.target.closest('.card, .kf-btn, .compact-summary, .pool-nav-btn');
+            if (!el) return;
+            if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
+            const r = el.getBoundingClientRect();
+            const d = Math.hypot(r.width, r.height) * 2;
+            const host = document.createElement('span');
+            host.className = 'tp-ripple-host';
+            const dot = document.createElement('span');
+            dot.className = 'tp-ripple';
+            dot.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
+            host.appendChild(dot);
+            el.appendChild(host);
+            dot.addEventListener('animationend', () => host.remove(), { once: true });
+        });
     </script>
 </body>
 </html>
