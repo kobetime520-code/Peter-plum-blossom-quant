@@ -491,13 +491,74 @@
             .gauge-wrap { gap: 16px; }
         }
     </style>
+
+<style id="tp-skin">
+/* =====================================================================
+   洋流潮感外皮 TIDE POP SKIN（2026-12-10 Zoey，JW 指示三分頁同步 index／grace 風格）
+   適用 mengong.html／stellar_blueprint.html／warroom.html（三頁逐字相同，改一頁須同步其餘兩頁；
+   頁別差異只在 body 的 tp-day／tp-night 與下方「頁別覆寫」段）。
+   內容：品牌頁首色帶（洋流章＋彼＋子頁名＋返回）、洋流光斑背景、浪緣；prefers-reduced-motion 時靜止。
+   ===================================================================== */
+:root{--tp-aqua:#2ee6d6;--tp-blue:#4d7cff;--tp-lilac:#a78bfa;--tp-pink:#ff5fa2;
+  --tp-grad-brand:linear-gradient(110deg,#c2306b 0%,#8b3fd1 100%);--tp-pill:999px}
+body.tp-day{--tp-page:#eef8ff;--tp-grad-text:linear-gradient(90deg,#0b7c70,#4b3fd1 50%,#c2306b);
+  --tp-glass:rgba(255,255,255,.72);--tp-line:rgba(77,124,255,.16);--tp-shadow:0 10px 30px -12px rgba(77,90,180,.28)}
+body.tp-night{--tp-page:#050014;--tp-grad-text:linear-gradient(90deg,#5ff5e3,#a78bfa 50%,#ff7ab6);
+  --tp-glass:rgba(16,32,64,.55);--tp-line:rgba(167,200,255,.14);--tp-shadow:0 14px 40px -16px rgba(0,0,0,.7)}
+html,body{overflow-x:clip}
+body.tp-day{background:var(--tp-page)!important}
+.tp-ocean{position:fixed;inset:-20vmax;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(38vmax 30vmax at 12% 18%, rgba(46,230,214,.26), transparent 70%),
+    radial-gradient(34vmax 30vmax at 88% 12%, rgba(167,139,250,.26), transparent 70%),
+    radial-gradient(40vmax 34vmax at 70% 92%, rgba(255,95,162,.18), transparent 70%),
+    radial-gradient(30vmax 26vmax at 20% 85%, rgba(77,124,255,.20), transparent 70%);
+  animation:tp-drift 38s ease-in-out infinite alternate}
+body.tp-night .tp-ocean{z-index:0;opacity:.75}
+@keyframes tp-drift{0%{transform:translate3d(0,0,0) rotate(0)}50%{transform:translate3d(3vmax,-2vmax,0) rotate(6deg)}100%{transform:translate3d(-2vmax,2vmax,0) rotate(-4deg)}}
+.tp-band{position:relative;z-index:60;color:#fff;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  background-color:#071a3a;
+  background-image:radial-gradient(60% 140% at 85% 0%, rgba(255,95,162,.45), transparent 60%),
+    radial-gradient(50% 120% at 10% 100%, rgba(46,230,214,.45), transparent 60%),
+    linear-gradient(115deg,#0a1f4a 0%,#1b2b78 45%,#4a2a86 100%)}
+.tp-band::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:22px;pointer-events:none;background:var(--tp-page);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 22'%3E%3Cpath d='M0 12 Q30 0 60 12 T120 12 T180 12 T240 12 V22 H0Z'/%3E%3C/svg%3E") repeat-x 0 0/240px 22px;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 22'%3E%3Cpath d='M0 12 Q30 0 60 12 T120 12 T180 12 T240 12 V22 H0Z'/%3E%3C/svg%3E") repeat-x 0 0/240px 22px;animation:tp-wave 14s linear infinite}
+@keyframes tp-wave{to{-webkit-mask-position:-240px 0;mask-position:-240px 0}}
+.tp-band-in{max-width:1280px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px 32px}
+.tp-brand{display:flex;align-items:center;gap:10px;min-width:0;color:#fff!important;text-decoration:none}
+.tp-seal,.tp-mark{flex:none;width:40px;height:40px;border-radius:11px}
+.tp-mark{display:inline-flex;align-items:center;justify-content:center;background:var(--tp-grad-brand);font:900 20px/1 "Noto Sans TC",sans-serif;box-shadow:0 6px 18px -6px rgba(255,95,162,.7)}
+.tp-brand-txt{display:flex;flex-direction:column;min-width:0;line-height:1.2}
+.tp-brand-txt b{font-size:19px;font-weight:900;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tp-brand-txt small{font-size:12px;color:#bdf7ef;letter-spacing:.06em;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tp-back{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 16px;border-radius:var(--tp-pill);color:#fff!important;text-decoration:none;
+  font-size:14px;font-weight:700;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:background .18s,transform .18s}
+.tp-back:hover{background:rgba(255,255,255,.2);transform:translateY(-1px)}
+.tp-back:focus-visible,.tp-brand:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.tp-grad-text{background:var(--tp-grad-text);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+@media (max-width:600px){.tp-seal,.tp-mark{width:32px;height:32px;border-radius:8px}.tp-mark{font-size:16px}.tp-brand-txt b{font-size:16px}.tp-brand-txt small{display:none}.tp-band-in{padding:10px 14px 26px}.tp-back{min-height:34px;padding:0 12px;font-size:13px}}
+@media (prefers-reduced-motion:reduce){.tp-ocean,.tp-band::after{animation:none}.tp-back:hover{transform:none}}
+/* ---------- 頁別覆寫 ---------- */
+body.tp-night #wr-header h1{background:var(--tp-grad-text);-webkit-background-clip:text;background-clip:text;color:transparent}
+body.tp-night .wr-badge{border-radius:var(--tp-pill)}
+body.tp-night .analyst-card{box-shadow:var(--tp-shadow),inset 0 1px 0 rgba(255,255,255,.08)}
+body.tp-night .analyst-card:hover{transform:translateY(-2px)}
+body.tp-night .analyst-card{transition:transform .22s ease,box-shadow .22s ease}
+@media (prefers-reduced-motion:reduce){body.tp-night .analyst-card:hover{transform:none}}
+</style>
 </head>
-<body>
+<body class="tp-night">
+<div class="tp-ocean" aria-hidden="true"></div>
+<!-- 洋流品牌頁首（TIDE POP SKIN，2026-12-10） -->
+<header class="tp-band"><div class="tp-band-in">
+    <a class="tp-brand" href="index.html" aria-label="回彼夫有責戰情室"><svg class="tp-seal" viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="11" fill="#d93a1f"/><text x="24" y="22" text-anchor="middle" font-family="Red Hat Display,Segoe UI,sans-serif" font-weight="800" font-size="15" fill="#fff">JW</text><path d="M9 30c5-4 10 4 15 0s10-4 15 0M9 37c5-4 10 4 15 0s10-4 15 0" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg><span class="tp-mark" aria-hidden="true">彼</span><span class="tp-brand-txt"><b>彼夫有責戰情室</b><small>辰希抱爆報 · AI 分析師晨報</small></span></a>
+    <a class="tp-back" href="index.html">← 返回戰情室</a>
+</div></header>
+
 
 <!-- ── 頁首 ── -->
 <div id="wr-header">
     <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
-        <a href="index.html" class="back-link">← 戰情室主頁</a>
         <h1>🧠 彼夫有責 — AI 分析師晨報</h1>
     </div>
     <div class="meta">
