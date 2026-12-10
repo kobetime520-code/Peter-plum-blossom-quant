@@ -6,7 +6,7 @@
     <title>彼夫有責戰情室｜Team Stock 模擬選股</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@400;500;700&family=Red+Hat+Display:wght@600;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@400;500;700;900&family=Red+Hat+Display:wght@600;800&display=swap" rel="stylesheet">
     <script>
     /* 日航／夜航：?theme=day|night 優先（截圖用），其次 localStorage「kf-theme」（與站台共用），最後跟隨系統（系統未表態＝夜航）。
        日航沿用舊值 data-theme="light-ocean"（共用件已列為日航別名） */
@@ -592,6 +592,176 @@ details[open]>summary .pool-title::after{content:"▴"}
   .v86-formula-text{font-size:19px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+/* =====================================================================
+   洋流潮感層 TIDE POP（2026-12-10 Zoey，JW 指示「更接近 Z 世代洋流氛圍」）
+   只作用於 index.html；疊在 KF-V2 之上，不改結構／id／資料邏輯。
+   方向：極光洋流漸層底＋生物螢光光斑＋玻璃泡泡面板＋圓角膠囊＋柔和浮動。
+   刻意放寬 KF-V2 §12「只准洋流在動」：允許背景光斑漂移與 hover 微浮；
+   prefers-reduced-motion 時全部靜止。grace.html／站台尚未同步。
+   ===================================================================== */
+:root{
+  --tp-aqua:#2ee6d6; --tp-blue:#4d7cff; --tp-lilac:#a78bfa; --tp-pink:#ff5fa2; --tp-sun:#ffc861;
+  --tp-r:18px; --tp-r-sm:12px; --tp-pill:999px;
+  --surface:  light-dark(rgba(255,255,255,.74), rgba(16,32,64,.58));
+  --surface-2:light-dark(rgba(240,246,255,.82), rgba(10,22,48,.66));
+  --rule:     light-dark(rgba(77,124,255,.16), rgba(167,200,255,.13));
+  --rule-2:   light-dark(rgba(14,27,42,.38), rgba(167,200,255,.36));
+  --bg:       light-dark(#eef8ff, #050b1f);
+  --tp-glass-hi: light-dark(rgba(255,255,255,.9), rgba(255,255,255,.12));
+  --tp-shadow: light-dark(0 10px 30px -12px rgba(77,90,180,.28), 0 14px 40px -16px rgba(0,0,0,.7));
+  --tp-grad-brand: linear-gradient(110deg,#c2306b 0%,#8b3fd1 100%);
+  --tp-grad-text: light-dark(linear-gradient(90deg,#0b7c70,#4b3fd1 50%,#c2306b), linear-gradient(90deg,#5ff5e3,#a78bfa 50%,#ff7ab6));
+  --f-d:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;  /* 標題改無襯線粗體：去掉公文感 */
+}
+body.kf{background:var(--bg)}
+/* 吸頂修正：body 的 overflow-x:hidden 會讓 body 變捲動容器，魚池導覽 sticky 失效；clip 不建捲動容器 */
+html,body{overflow-x:clip}
+body.kf.kf-grid{background-image:none}
+/* 背景：三團洋流光斑緩慢漂移（fixed，不影響版面） */
+body.kf::before,body.kf::after{content:"";position:fixed;inset:-20vmax;z-index:-1;pointer-events:none}
+body.kf::before{
+  background:
+    radial-gradient(38vmax 30vmax at 12% 18%, light-dark(rgba(46,230,214,.30),rgba(46,230,214,.20)), transparent 70%),
+    radial-gradient(34vmax 30vmax at 88% 12%, light-dark(rgba(167,139,250,.30),rgba(124,92,255,.24)), transparent 70%),
+    radial-gradient(40vmax 34vmax at 70% 92%, light-dark(rgba(255,95,162,.22),rgba(255,95,162,.16)), transparent 70%),
+    radial-gradient(30vmax 26vmax at 20% 85%, light-dark(rgba(77,124,255,.22),rgba(77,124,255,.20)), transparent 70%);
+  animation:tp-drift 38s ease-in-out infinite alternate}
+/* 細微泡泡顆粒 */
+body.kf::after{inset:0;opacity:light-dark(.5,.7);
+  background-image:
+    radial-gradient(1.6px 1.6px at 20px 30px, light-dark(rgba(77,124,255,.35),rgba(207,240,255,.55)), transparent 60%),
+    radial-gradient(1.2px 1.2px at 140px 90px, light-dark(rgba(194,48,107,.3),rgba(255,180,220,.45)), transparent 60%),
+    radial-gradient(2px 2px at 90px 160px, light-dark(rgba(11,124,112,.3),rgba(95,245,227,.45)), transparent 60%);
+  background-size:180px 200px;animation:tp-bubble 60s linear infinite}
+@keyframes tp-drift{0%{transform:translate3d(0,0,0) rotate(0)}50%{transform:translate3d(3vmax,-2vmax,0) rotate(6deg)}100%{transform:translate3d(-2vmax,2vmax,0) rotate(-4deg)}}
+@keyframes tp-bubble{to{background-position:0 -1200px}}
+
+/* ---------- 頁首：極光洋流帶＋底部浪緣 ---------- */
+.kf-band{background-color:#071a3a;
+  background-image:
+    radial-gradient(60% 140% at 85% 0%, rgba(255,95,162,.45), transparent 60%),
+    radial-gradient(50% 120% at 10% 100%, rgba(46,230,214,.45), transparent 60%),
+    linear-gradient(115deg,#0a1f4a 0%,#1b2b78 45%,#4a2a86 100%);
+  padding-bottom:18px}
+.kf-band::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:22px;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 22'%3E%3Cpath d='M0 12 Q30 0 60 12 T120 12 T180 12 T240 12 V22 H0Z' fill='%23eef8ff'/%3E%3C/svg%3E") repeat-x 0 0/240px 22px;
+  animation:tp-wave 14s linear infinite}
+:root[data-theme="night"] .kf-band::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 22'%3E%3Cpath d='M0 12 Q30 0 60 12 T120 12 T180 12 T240 12 V22 H0Z' fill='%23050b1f'/%3E%3C/svg%3E")}
+@media (prefers-color-scheme:dark){:root:not([data-theme]) .kf-band::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 22'%3E%3Cpath d='M0 12 Q30 0 60 12 T120 12 T180 12 T240 12 V22 H0Z' fill='%23050b1f'/%3E%3C/svg%3E")}}
+@keyframes tp-wave{to{background-position:-240px 0}}
+.kf-mark{background:var(--tp-grad-brand);box-shadow:0 6px 18px -6px rgba(255,95,162,.7)}
+.kf-band-sub{color:#bdf7ef}
+.kf-band .theme-seg,.kf-band .kf-band-r .kf-btn{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.28);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.kf-band-r .kf-btn{border-radius:var(--tp-pill)}
+.theme-seg{border-radius:var(--tp-pill)}
+.theme-seg>button[aria-pressed="true"]{background:#fff;color:#1b2b78;border-radius:var(--tp-pill)}
+
+/* ---------- 日誌頭：漸層大標＋膠囊狀態 ---------- */
+.kf-loghead{border-bottom:0}
+.kf-loghead .kf-eyebrow{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:var(--tp-pill);
+  background:var(--surface);border:1px solid var(--rule);color:var(--ink-2);letter-spacing:.12em;backdrop-filter:blur(10px)}
+.kf-loghead .kf-eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--current);box-shadow:0 0 0 4px color-mix(in srgb,var(--current) 25%,transparent)}
+.kf-h1,.kf-h2{font-weight:900;letter-spacing:.01em}
+.kf-loghead .kf-h1{background:var(--tp-grad-text);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:clamp(32px,5.2vw,56px);padding-bottom:.08em}
+.kf-logline{gap:8px}
+.kf-logline>*{padding:4px 12px;border-radius:var(--tp-pill);background:var(--surface);border:1px solid var(--rule)}
+.kf-logline>*:not(:last-child)::after{content:none}
+.kf-live::after{animation:tp-pulse 2.4s ease-in-out infinite}
+@keyframes tp-pulse{50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--current) 0%,transparent);opacity:.55}}
+#market-regime-banner,.kf-notice{border-radius:var(--tp-r-sm)}
+#market-regime-banner{border-left:0;background:var(--surface);border:1px solid var(--rule);backdrop-filter:blur(10px)}
+.kf-notice{padding:10px 14px;background:var(--surface);border:1px solid var(--rule);border-left:3px solid var(--buoy);backdrop-filter:blur(10px)}
+.kf-notice--alert{border-left-color:var(--seal)}
+.search-box{border-radius:var(--tp-pill);padding:0 18px;border:1px solid var(--rule);background:var(--surface);backdrop-filter:blur(10px);box-shadow:var(--tp-shadow)}
+.search-box:focus-visible{outline:none;border-color:var(--tp-blue);box-shadow:0 0 0 4px color-mix(in srgb,var(--tp-blue) 25%,transparent)}
+
+/* ---------- 按鈕／分段：膠囊 ---------- */
+.kf-btn{border-radius:var(--tp-pill);border-color:var(--rule);background:var(--surface);backdrop-filter:blur(8px);transition:transform .18s ease,box-shadow .18s ease,background .18s}
+.kf-btn:hover{transform:translateY(-1px);box-shadow:var(--tp-shadow);background:var(--surface)}
+.subpage-btn .kf-icon{color:var(--tp-blue)}
+.kf-btn--sig{background:var(--tp-grad-brand);border-color:transparent;box-shadow:0 8px 22px -10px rgba(194,48,107,.8)}
+.kf-btn--sig:hover{background:var(--tp-grad-brand);filter:brightness(1.06)}
+.action-box.kf-btn--sig:hover{background:var(--tp-grad-brand)}
+.kf-seg{border-radius:var(--tp-pill);border-color:var(--rule);background:var(--surface);backdrop-filter:blur(8px)}
+.kf-seg>*{border-left-color:transparent}
+.kf-seg>[aria-pressed="true"],.kf-seg>.is-on{background:var(--ink);color:var(--bg);border-radius:var(--tp-pill)}
+.kf-chop{border-radius:8px}
+.tag,.industry-badge,.kf-tag{border-radius:var(--tp-pill);padding:1px 9px}
+.tag{background:color-mix(in srgb,currentColor 9%,transparent)}
+.grade-badge{border-radius:7px}
+
+/* ---------- KPI：四顆玻璃泡泡 ---------- */
+.kpi-wrap .kf-scale{display:none}
+.kf-readings{gap:14px;border-bottom:0}
+.kf-reading,.kf-reading:first-child{padding:16px 18px 18px;border:1px solid var(--rule);border-radius:var(--tp-r);background:var(--surface);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:var(--tp-shadow),inset 0 1px 0 var(--tp-glass-hi);position:relative;overflow:hidden}
+.kf-reading::after{content:"";position:absolute;width:120px;height:120px;right:-40px;top:-50px;border-radius:50%;
+  background:radial-gradient(circle,color-mix(in srgb,var(--tp-aqua) 35%,transparent),transparent 70%);pointer-events:none}
+.kf-reading:nth-child(3)::after{background:radial-gradient(circle,color-mix(in srgb,var(--tp-blue) 35%,transparent),transparent 70%)}
+.kf-reading:nth-child(4)::after{background:radial-gradient(circle,color-mix(in srgb,var(--tp-lilac) 35%,transparent),transparent 70%)}
+.kf-reading--sig::after{background:radial-gradient(circle,color-mix(in srgb,var(--tp-pink) 45%,transparent),transparent 70%)}
+.kf-reading--sig{border-color:color-mix(in srgb,var(--sub) 40%,transparent)}
+@media (max-width:600px){.kf-readings{gap:10px}.kf-reading:nth-child(n+3){border-top:1px solid var(--rule)}.kf-reading:nth-child(odd){border-left:1px solid var(--rule);padding-left:18px}}
+
+/* ---------- 魚池導覽：浮動玻璃膠囊列 ---------- */
+.pool-quick-nav{top:8px;margin:0;padding:6px;gap:4px;border:1px solid var(--rule);border-radius:var(--tp-pill);
+  background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);box-shadow:var(--tp-shadow)}
+.pool-nav-label{padding:0 6px 0 10px}
+.pool-nav-btn,.pool-nav-btn:last-child{border:0;border-radius:var(--tp-pill);min-height:36px;transition:background .18s,color .18s}
+.pool-nav-btn:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.pool-nav-btn.active{box-shadow:none;color:#fff;background:linear-gradient(110deg,#1b6fd8,#7b3fd1)}
+.pool-nav-btn.active .kf-chop{background:#fff;border-color:#fff;color:#4b3fd1}
+.pool-nav-btn.active .pool-nav-count{color:rgba(255,255,255,.8)}
+
+/* ---------- 魚池區塊與卡片 ---------- */
+.pool-section{margin:0 0 var(--s-3)}
+.pool-title{border-top:0;padding:14px 18px;margin-top:6px;border-radius:var(--tp-r);background:var(--surface);border:1px solid var(--rule);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.pool-layer-head{border-top:0;display:flex;align-items:center;gap:10px;color:var(--ink-2)}
+.pool-layer-head::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--rule-2),transparent)}
+.card{border-radius:var(--tp-r);border:1px solid var(--rule);background:var(--surface);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:var(--tp-shadow),inset 0 1px 0 var(--tp-glass-hi);transition:transform .22s ease,box-shadow .22s ease}
+.card:hover{transform:translateY(-3px);box-shadow:0 18px 40px -18px light-dark(rgba(77,90,180,.45),rgba(0,0,0,.85)),inset 0 1px 0 var(--tp-glass-hi)}
+.card.is-buy{border-top:1px solid transparent;
+  background:linear-gradient(var(--surface),var(--surface)) padding-box,
+             linear-gradient(130deg,var(--tp-pink),var(--tp-lilac) 45%,var(--tp-aqua)) border-box;
+  border:1.5px solid transparent}
+.card.is-buy{box-shadow:0 14px 36px -16px light-dark(rgba(194,48,107,.45),rgba(255,95,162,.55)),0 0 0 4px light-dark(rgba(167,139,250,.10),rgba(167,139,250,.08)),inset 0 1px 0 var(--tp-glass-hi)}
+.card-zone{border-top:1px dashed var(--rule)}
+.data-row.dr-box{border-left:0;padding:6px 10px;border-radius:10px;background:var(--surface-2)}
+.data-row.dr-note{border-left:0;padding:6px 10px;border-radius:10px;background:color-mix(in srgb,var(--buoy) 12%,transparent)}
+.sweet-zone{border:0;padding:10px 12px;border-radius:var(--tp-r-sm);background:linear-gradient(120deg,color-mix(in srgb,var(--tp-sun) 16%,transparent),color-mix(in srgb,var(--tp-pink) 10%,transparent))}
+.score-bar-track{height:6px;border-radius:var(--tp-pill)}
+.score-bar-fill{border-radius:var(--tp-pill)}
+.sim-panel,.sim-input{border-radius:var(--tp-r-sm)}
+.tiger-countdown{border-radius:var(--tp-pill);padding:2px 9px}
+.compact-row{border-radius:var(--tp-r-sm);border:1px solid var(--rule);margin-top:6px;background:var(--surface)}
+.grid-container.compact-mode{border-bottom:0}
+.cr-action{border-radius:var(--tp-pill)}
+.cr-action.buy{background:var(--tp-grad-brand)}
+
+/* ---------- 儀表板／回測／維運 ---------- */
+.dash-card,.bt-pool,.info-section{border-radius:var(--tp-r);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:var(--tp-shadow)}
+.kf-sec-h .kf-scale{height:4px;border:0;border-radius:var(--tp-pill);width:72px;background:linear-gradient(90deg,var(--tp-aqua),var(--tp-lilac),var(--tp-pink))}
+.pool-health-track{border-radius:var(--tp-pill);height:12px}
+.pool-health-fill{border-radius:var(--tp-pill)}
+.v86-formula-banner{border:1px solid var(--rule);border-radius:var(--tp-r);padding:20px 24px;background:var(--surface);backdrop-filter:blur(12px)}
+.v86-formula-text .fo-sig{background:var(--tp-grad-text);-webkit-background-clip:text;background-clip:text;color:transparent}
+.moly-status-bar{border:1px solid var(--rule);border-radius:var(--tp-pill);padding:10px 20px;background:var(--surface);backdrop-filter:blur(12px)}
+.moly-status-badge{border-radius:var(--tp-pill)}
+.back-to-top-btn{border-radius:50%;background:var(--tp-grad-brand);color:#fff;border:0;box-shadow:0 10px 24px -10px rgba(194,48,107,.8)}
+.back-to-top-btn:hover{background:var(--tp-grad-brand);filter:brightness(1.08)}
+.kf-foot{background:linear-gradient(115deg,#0a1f4a,#2a2470 60%,#4a2a86)}
+
+@media (max-width:600px){
+  .pool-quick-nav{top:4px;border-radius:16px}
+  .kf-reading,.kf-reading:first-child{padding:12px 14px 14px}
+}
+@media (prefers-reduced-motion:reduce){
+  body.kf::before,body.kf::after,.kf-band::after,.kf-live::after{animation:none}
+  .card:hover,.kf-btn:hover{transform:none}
+}
+
     </style>
 </head>
 <body class="kf kf-grid">
