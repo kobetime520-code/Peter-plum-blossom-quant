@@ -132,8 +132,11 @@ def test_merge_ocean_history():
 # =====================================================================
 def test_jiefu_etf_pool():
     section("③ 姊夫池貴金屬 ETF 固定名單（V9.3）")
-    ok(radar.JIEFU_ETF_POOL == ["00635U", "00708L", "00674R", "00738U", "009828"],
-       f"名單為貴金屬 4 檔＋009828（2026-10-02 加入）（實得 {radar.JIEFU_ETF_POOL}）")
+    ok(radar.JIEFU_ETF_POOL == ["00635U", "00708L", "00674R", "00738U"],
+       f"名單為貴金屬 4 檔（009828 已於 2026-12-11 D6 移出）（實得 {radar.JIEFU_ETF_POOL}）")
+    ok("009828" not in radar.JIEFU_ETF_PARAMS and
+       all("009828" not in v for v in radar.POOL_SETTINGS.values()),
+       "009828 不在姊夫參數表，也不在任何 POOL_SETTINGS 魚池（V10 藍圖 D6）")
     ok(radar.POOL_SETTINGS["🔥 姊夫爆發小魚池"] == radar.JIEFU_ETF_POOL,
        "POOL_SETTINGS 與 JIEFU_ETF_POOL 一致（不會出現空池日）")
     ok(list(radar.JIEFU_ETF_PARAMS.keys()) == radar.JIEFU_ETF_POOL,
@@ -275,16 +278,20 @@ def test_market_regime():
             ok((r["vol_threshold"], r["volratio_threshold"], r["score_factor"], r["rsi_ceiling"]) == (vt, vr, sf, rc),
                f"{expected} 的量能 {vt}／量比 {vr}／折扣 {sf}／RSI 上限 {rc} 全部對齊")
 
-        # 資料不足或抓取失敗一律回預設多頭門檻（不誤殺）
+        # 資料不足或抓取失敗一律回預設「中性」門檻（V10 藍圖 C7，2026-12-11 由多頭改中性）
+        vt, vr, sf, rc = _REGIME_TABLE["中性"]
         radar.yf = _FakeYF([100] * 10)
-        ok(radar._calc_market_regime()["rsi_ceiling"] == 80, "資料不足 65 筆 → 回預設多頭門檻（不誤殺）")
+        d = radar._calc_market_regime()
+        ok(d["regime"] == "中性" and (d["vol_threshold"], d["volratio_threshold"], d["score_factor"], d["rsi_ceiling"]) == (vt, vr, sf, rc),
+           "資料不足 65 筆 → 回預設中性門檻（2500／1.35／0.92／75）")
 
         class _Boom:
             def Ticker(self, *a, **k):
                 raise RuntimeError("yfinance 異常")
         radar.yf = _Boom()
         d = radar._calc_market_regime()
-        ok(d["regime"] == "多頭" and d["rsi_ceiling"] == 80, "yfinance 拋例外 → 回預設多頭門檻（不誤殺）")
+        ok(d["regime"] == "中性" and d["rsi_ceiling"] == 75 and "失敗" in d["note"],
+           "yfinance 拋例外 → 回預設中性門檻，note 註明抓取失敗")
     finally:
         radar.yf = original
 

@@ -26,7 +26,7 @@
 #     產業排除、融資遽增閘門）與 _select_jiefu_pool／_is_excluded_industry／
 #     _check_margin_not_surging 三個函式，改為固定 4 檔貴金屬期貨 ETF
 #   成員：00635U 黃金期貨、00708L 黃金正2、00674R 黃金反1、00738U 白銀期貨
-#     ＋ 009828 中信台日韓PCB（2026-10-02 JW 指示加入，股票型產業 ETF）
+#     （009828 中信台日韓PCB 曾於 2026-10-02 加入；2026-12-11 JW 拍板 D6 移出，避險層只留貴金屬）
 #   停損停利依商品分級（JIEFU_ETF_PARAMS）：原型／反向 -7%/+8%，正2倍槓桿 -10%/+12%
 #   訊號改純技術判定（close ≥ MA5 且 量比 ≥ 1.0）—— ETF 法人資料為自營避險造市，
 #     沿用 inst_buy_30d > 0 會失真；反向 ETF 另加註「訊號成立＝偏空方向」
@@ -155,10 +155,10 @@ from factory.config import TIGER_MIN_HITS  # 正本移至 factory/config.py（V9
 
 # --- 2. 魚池設定區 ---
 # 🆕 V9.3：姊夫爆發小魚池由 V9.2 動態篩選改回固定清單，成員為 4 檔貴金屬期貨 ETF
-#    ＋ 009828 台日韓PCB（2026-10-02 加入）
+#    （009828 台日韓PCB 2026-10-02 加入、2026-12-11 V10 藍圖 D6 移出）
 #    （名單與參數正本見 JIEFU_ETF_POOL／JIEFU_ETF_PARAMS）。不再依籌碼／趨勢動態填入。
 POOL_SETTINGS = {
-    "🔥 姊夫爆發小魚池": ["00635U", "00708L", "00674R", "00738U", "009828"],
+    "🔥 姊夫爆發小魚池": ["00635U", "00708L", "00674R", "00738U"],
     "🍁 楓大永動魚池": ["2308", "00923", "00910", "2327", "1785", "2344", "6155", "4532"],
     "🌟 彼神黃金魚池": ["2484", "3221", "8182", "8289", "3042", "3675", "4716"],
     "🔭 測試員觀察水域": ["5289", "5292", "4749", "6770", "8299", "3673", "5425", "6224", "3707", "3016", "5274", "6270", "6667", "3706"],
@@ -472,14 +472,15 @@ def download_yf_data_single(sid, market_map, retries=3):
 
 def _calc_market_regime():
     """V8.9 任務3：大盤環境判定（^TWII vs MA60，三段式）。零 FinMind API（1 次 yfinance）。
-    回傳 dict：regime / 燈號 / 門檻 / 折扣。抓取失敗 → 預設多頭正常門檻（不誤殺）。
+    回傳 dict：regime / 燈號 / 門檻 / 折扣。
+    抓取失敗 → 預設「中性」門檻（V10 藍圖 C7，2026-12-11 JW 拍板；原預設多頭為最寬鬆門檻）。
     """
     default = {
-        "regime": "多頭", "emoji": "🟢",
-        "twii_close": 0, "twii_ma60": 0, "gap_pct": 0.0, "slope_up": True,
-        "vol_threshold": 2000, "volratio_threshold": 1.2, "score_factor": 1.0,
-        "rsi_ceiling": 80,
-        "note": "^TWII 資料抓取失敗，套用多頭正常門檻",
+        "regime": "中性", "emoji": "🟡",
+        "twii_close": 0, "twii_ma60": 0, "gap_pct": 0.0, "slope_up": False,
+        "vol_threshold": 2500, "volratio_threshold": 1.35, "score_factor": 0.92,
+        "rsi_ceiling": 75,
+        "note": "^TWII 資料抓取失敗，套用中性門檻",
     }
     try:
         df = yf.Ticker("^TWII").history(period="6mo")
@@ -555,13 +556,7 @@ JIEFU_ETF_PARAMS = {
         "stop_pct": 0.07, "target_pct": 0.08,
         "note": "⚪ 追蹤白銀期貨：台股市場參與白銀行情的工具（白銀波動大於黃金）",
     },
-    # 2026-10-02 JW 指示加入：非貴金屬，為股票型產業 ETF（2026-09-02 上市）
-    "009828": {
-        "label": "台日韓PCB ETF", "underlying": "台日韓 PCB 產業股票", "kind": "原型",
-        "direction": "多", "leverage": 1.0,
-        "stop_pct": 0.07, "target_pct": 0.08,
-        "note": "🔵 股票型產業ETF（台日韓PCB）：與貴金屬無關，波動跟隨AI伺服器／PCB景氣；上市未滿30日前MA30以收盤價代入",
-    },
+    # 009828 中信台日韓PCB：2026-10-02 加入，2026-12-11 V10 藍圖 D6 拍板移出（股票型產業 ETF 不屬避險層）
 }
 
 JIEFU_ETF_POOL = list(JIEFU_ETF_PARAMS.keys())
@@ -1167,7 +1162,7 @@ def main():
     # 🆕 V9.3 姊夫爆發小魚池：貴金屬 ETF 固定池（V9.2 動態篩選已移除）
     # =====================================================================
     POOL_SETTINGS["🔥 姊夫爆發小魚池"] = list(JIEFU_ETF_POOL)
-    print(f"  - 🔥 姊夫魚池（V9.3 ETF固定池：貴金屬4＋PCB 1）：{JIEFU_ETF_POOL}"
+    print(f"  - 🔥 姊夫魚池（V9.3 ETF固定池：貴金屬 4 檔）：{JIEFU_ETF_POOL}"
           f"｜停損停利依商品分級、訊號採技術雙確認（不吃法人條件）")
 
     if guard and guard[0] == "shrank":

@@ -71,7 +71,7 @@
 
 | 魚池名稱 | 說明 | 目前股票數 |
 |---|---|---|
-| 🔥 姊夫爆發小魚池 | **貴金屬 ETF 戰術池**（V9.3 起：動態篩選全數移除，改固定 4 檔 — 00635U 黃金期貨、00708L 黃金正2、00674R 黃金反1、00738U 白銀期貨；**2026-10-02 加入 009828 中信台日韓PCB（股票型產業 ETF，非貴金屬）**；停損停利依商品分級：原型／反向 −7%/+8%、正2倍槓桿 −10%/+12%；訊號採技術雙確認） | 5 支（固定） |
+| 🔥 姊夫爆發小魚池 | **貴金屬 ETF 戰術池**（V9.3 起：動態篩選全數移除，改固定 4 檔 — 00635U 黃金期貨、00708L 黃金正2、00674R 黃金反1、00738U 白銀期貨；009828 中信台日韓PCB 2026-10-02 加入、**2026-12-11 依 V10 藍圖 D6 移出**；停損停利依商品分級：原型／反向 −7%/+8%、正2倍槓桿 −10%/+12%；訊號採技術雙確認） | 4 支（固定） |
 | 🍁 楓大永動魚池 | 穩定動能股（2308、00923、00910、2327、1785、2344、6155、4532） | 8 支 |
 | 🌟 彼神黃金魚池 | 核心精選股（2484、3221、8182、8289、3042、3675、4716） | 7 支 |
 | 🔭 測試員觀察水域 | 觀察中候選股（5289、5292、4749、6770、8299、3673、5425、6224、3707、3016、5274、6270、6667、3706） | 14 支 |
@@ -130,7 +130,7 @@ FinMind 法人籌碼細部製卡
 |---|---|
 | Close / Volume | 收盤價 / 成交量（單位：張） |
 | MA5 / MA10 / MA30 | 移動平均線 |
-| RSI14 | 14 日 RSI（Wilder 平均法） |
+| RSI14 | 14 日 RSI（**簡單平均 SMA**：`rolling(14).mean()`；舊文件誤寫 Wilder，2026-12-11 依 V10 藍圖 C6 更正，改 Wilder 列 V9.9 評估） |
 | vol_ratio | 量比 = 當日量 / 5 日均量 |
 | bull_align | 多頭排列：MA5 > MA10 > MA30 |
 | trend_quality | 3/5/8 趨勢品質（STRONG / HEALTHY / WATCH / WEAK，V8.8） |
@@ -161,18 +161,24 @@ action = "買入加碼" if close_price >= ma5 and inst_buy_30d > 0 else "靜候�
 - 法人組合：外資+投信雙買 +15 / 投信單買 +10 / 外資單買 +7
 - 強度等級：S級(≥5000張) +20 / A級(≥1000張) +15 / B級(≥500張) +10 / C級(>0張) +5
 
-> 大盤環境過濾（V8.9）：^TWII vs MA60 三段式，空頭時以 `_SCORE_FACTOR` 對評分降權並縮倉。
+> 大盤環境過濾（V8.9）：^TWII vs MA60 三段式，空頭時以 `_SCORE_FACTOR` 對評分降權並縮倉。**^TWII 抓取失敗（或不足 65 筆）時預設「中性」門檻**（2500 張／量比 1.35／折扣 0.92／RSI 上限 75；2026-12-11 V10 藍圖 C7 起，原為最寬鬆的多頭）。
 
 ---
 
-## 🎨 前端主題（V9.2 UI）
+## 🎨 前端主題（V9.8 UI：KF-V2 ＋ TIDE POP）
 
-| 主題 | 風格 | 說明 |
+> 2026-12-11 依 V10 藍圖 F5 補登。下表為現行；V9.2 的「極光玻璃／粉紅泡泡糖」雙主題已於 2026-12-06 由 KF-V2 取代（commit `2a5f9a2`），僅存於版本日誌。
+
+| 層 | 頁面 | 說明 |
 |---|---|---|
-| 深海太空・極光玻璃版（Aurora Glass） | 預設 | 紫青極光漸層底 + 磨砂玻璃面板 + 星空層 |
-| 粉紅泡泡糖・莓果馬卡龍版（Berry Macaron） | 可切換 | 淺色泡泡糖粉底 + 莓紅／薰衣草／蜜桃三色光暈，深莓文字（WCAG AA 全過），關閉星空層 |
+| 黑潮視覺語言 v2（**KF-V2**，2026-12-06） | `index.html`、`grace.html` | Kuroshio Fleet 共用樣式（與站台 test.engine 同源）；**夜航**（深海底，預設）／**日航**（海圖紙底）兩模式 |
+| 洋流潮感層 **TIDE POP**（2026-12-10） | 疊在 KF-V2 之後 | 四色洋流光斑、極光頁首＋浪緣、玻璃膠囊、Noto Sans TC 900 漸層大標；**刻意偏離 KF-V2 §12 動態守則**，`prefers-reduced-motion` 時全部靜止。index↔grace 共用段逐字相同，**改一邊須同步另一邊** |
+| TIDE POP 微互動（2026-12-11，方案 A） | `index.html` | 捲入浮現、評分條成長、數字滾動、排序 FLIP、點擊漣漪；只在 `html.tp-ia` 生效 |
+| `tp-skin`（2026-12-10） | `mengong.html`、`stellar_blueprint.html`、`warroom.html` | 三頁各自內嵌、逐字相同的 `<style id="tp-skin">`，靠 body `tp-day`／`tp-night` 區分；統一頁首 `.tp-band`；**無日航／夜航切換** |
 
-> 右上角「🌸 切換粉紅泡泡糖版 ／ 🌌 切換極光玻璃版」按鈕切換（`[data-theme="light-ocean"]`）。分頁：`grace.html`（Grace 題材）、`mengong.html`（孟恭道路指引）、`warroom.html`、`stellar_blueprint.html`。
+> 日航／夜航切換：`?theme=day|night` 參數優先，其次 localStorage `kf-theme`（與站台共用），最後跟隨系統（未表態＝夜航）。日航沿用舊值 `data-theme="light-ocean"`（已列為別名）。
+>
+> ⚠️ **V10 前端決策（F6，2026-12-11 JW 拍板）**：V10 工廠頁將**取代首頁 `index.html`**（原建議另開分頁），排程 V10.0＝2026-12-30；切換前須保留舊版入口或回滾方式。
 
 ---
 
@@ -311,6 +317,7 @@ action = "買入加碼" if close_price >= ma5 and inst_buy_30d > 0 else "靜候�
 
 | 日期 | 版本 | 說明 |
 |---|---|---|
+| 2026-12-11 | V9.8 | **V10 藍圖 16 項拍板後的四項落地**（JW 12-11 晚拍板、指示「四件一起做」；拍板全文見 `docs/05_Team_stock/V10_藍圖/00_V10_藍圖總覽.md` §5.0）：① **C7 ^TWII 失敗預設改中性**：`_calc_market_regime` 的 default 由多頭（2000／1.2／1.00／80）改為中性（2500／1.35／0.92／75），note 改「套用中性門檻」；只在 ^TWII 抓取失敗或不足 65 筆時生效，正常日零影響。② **D6 009828 移出姊夫池**：`POOL_SETTINGS` 與 `JIEFU_ETF_PARAMS` 刪除 009828，姊夫池 5 → 4 檔（純貴金屬），每日少 1～2 次 FinMind；009828 不再出現在戰報任何魚池（「改列 CCL/PCB 參考 ETF」尚未實作，題材池目前只收個股）。index.html 池說明、`Joe_SKILL.md` 參數表、`Grace_SKILL.md`、`docs/05_Team_stock/README.md` 同步。③ **C6 RSI 文件更正**：核心指標表由「Wilder 平均法」改為實況「簡單平均 SMA」，程式未動；改 Wilder 列 V9.9 評估。④ **F5 前端主題章節補登**：改寫為 KF-V2＋TIDE POP 現況，並註記 F6「V10 頁取代首頁」決策。⑤ **驗證**：`run_all.py` 4 組全過 —— gates 197 → **195 項**（009828 移除使迴圈式斷言少 3 項：參數齊全、停損區間、主身分；新增「009828 不在任何魚池」1 項；^TWII 兩項改斷言中性）＋git_sync 22＋盤前班 33＋黃金樣本 **1509/1509 未重建**（_calc_market_regime 不在樣本內；009828 案例以凍結卡片輸入，結果不變）。⑥ **未驗**：首次實跑為 12-14（一）20:39 Moly-Daily。 |
 | 2026-12-11 | V9.8 UI | **index.html 方案 A 微互動**（JW 指示，三方案中先做 A；B 資訊下鑽、C 操作台待議）：於 TIDE POP 層之後加一段樣式與一段腳本，資料邏輯不動、零 API。① 卡片與緊湊列**捲入畫面才浮現**（IntersectionObserver，同批錯開 45ms、上限 270ms；收合的魚池展開時才觸發；進場用 `animation … backwards`，不干擾既有 hover 微浮）；② 強勢評分條由 0 長到分數、評分數字滾動（卡片加 `.tp-num[data-v]`）；③ 頂部 KPI 三數字滾動（`tpCountUp`）；④ 排序切換時卡片從舊位置**滑到新位置**（FLIP，`tpFlip`；卡片與緊湊列加 `data-flip=股票代碼`，只量 `.grid-container` 直接子層）；⑤ 卡片、膠囊按鈕、緊湊列、魚池導覽的**點擊漣漪**（另掛 `.tp-ripple-host`，不改元素 overflow，避免裁到猛虎倒數徽章）。全部效果只在 `html.tp-ia`（未要求減少動態且支援 IntersectionObserver）時生效，JS 失敗或 reduced-motion 時畫面與改版前相同。驗證：本機預覽桌機／行動版（375px，無橫向捲動）、兩主題、緊湊列表展開內卡、連續排序後卡片全數可見、漣漪自動清除、無 console 錯誤。grace.html 未同步（共用段未動，無須同步）。 |
 | 2026-12-11 | V9.8 | **V9.8 其餘三項：P0 黃金樣本＋factory/ 零行為重構＋盤前 08:00 選股班**（JW 12-10 23:10 授權直接上 main，B5 視同拍板；Moly 08:00 開工）：① **P0**（`4fd13a0`）：重構前以 `1dc2044` radar.py 對凍結輸入（固定種子合成 K 線 24 組、`finmind_cache.json` 既有法人資料、12-10 戰報全部卡片、記憶海前 200 筆）算出 1,509 案例／23 個函式期望輸出，存 `tests/fixtures/golden_v98.json`；`tests/test_golden_sample.py` 比對「既有欄位含型別 100% 一致、只允許新增欄位、例外型別一致」，已入 `run_all.py`；變異測試確認改值與刪欄位皆會被攔下、加欄位放行。② **factory/**（`9898789`）：依 02_Right §2.4 將 18 個純函式搬入 `factory/`（config／warehouse／line／qc／shipping），以 AST 取原文逐字搬移：14 個本體逐字相同；`_theme_watch_sids`、`_apply_jiefu_risk_params`、`_apply_jiefu_etf_signal`、`_get_theme_tag` 4 個只把名單全域名稱改為參數，由 `radar.py` 同名包裝傳入 —— **名單類常數（POOL_SETTINGS、THEME_WATCH、JIEFU_ETF_PARAMS、PASSIVE_KAWA_TIERS、_THEME_GROUP_TAGS）刻意留在 radar.py**（F1「名單正本遷 config」尚待 JW 決策）；門檻常數移至 `factory/config.py`。`main()`、`calculate_stock_data` 等未搬函式與 `1dc2044` 逐字相同，舊版所有頂層名稱仍可由 `radar.xxx` 取用；`radar.py` 1,937 → 1,421 行，開頭補 `sys.path` 以利從任意 cwd 匯入。③ **盤前班**（`3e73d10`）：新增 `premarket.py`，只讀 `plum_blossom_data.json`／`ocean_history.json`，輸出 `premarket_brief.json`；依 04_Peter §4 三班參與表只排序戰術層（題材觀察池、被動卡娃、汪洋）主身分的買入加碼卡（強勢評分→28 天持續性→量比），核心／避險層買入卡列 `excluded`、觀察層不參與；確認戰報基準日是否為前一交易日（讀 `holidays.txt`）；警示＝接近停損（<3%）、高於甜蜜區上緣（>3%）勿追高、RSI≥75、費半前夜 ≤−2%（**門檻為暫定值，只影響提示文字**）。action 原樣抄錄，FinMind 0 次（yfinance 隔夜 3 檔）。新排程 `Moly-PreMarket`（一～五 08:00，經 `run_hidden.pyw`，StartWhenAvailable、限時 30 分），`C:\Moly\premarket_start.ps1` 比照 moly_start 交易日判斷、過 09:00 補跑即跳過、寫獨立 `premarket_ps.log`、python 未執行或結束碼為空回 1。④ **驗證**：`run_all.py` 4 組全過 —— gates 197＋git_sync 22＋黃金樣本 1509/1509＋盤前班 33 項；`Start-ScheduledTask Moly-PreMarket` 08:11 實測結果碼 0、排序 23 檔（維持 6／警示 17，費半前夜 −4.69%）、排除 7 檔、推送 `e791b01`。⑤ **未驗／風險**：重構後的 radar.py 尚未實際連網全跑（首次為 12-11 20:39 `Moly-Daily`，同時是 V9.8 四層＋標記首次排程實跑）；`schedule_progress.ps1` 看板尚未列入 Moly-PreMarket；盤前班尚無前端頁面讀取 `premarket_brief.json`。 |
 | 2026-12-10 | V9.8 UI | **三分頁同步洋流潮感外皮 TIDE POP SKIN**（JW 指示）：`mengong.html`／`stellar_blueprint.html`（Tailwind 淺色）與 `warroom.html`（自帶極光深色）原本各自一套樣式、無 KF-V2，故不搬 index 的覆寫層，改各頁 `<head>` 加同一段 `<style id="tp-skin">`（三頁逐字相同，頁別差異只在 body 的 `tp-day`／`tp-night` 與末段「頁別覆寫」）：① 頂端新增統一品牌頁首 `.tp-band`（洋流章＋「彼」漸層章＋彼夫有責戰情室／子頁名＋「← 返回戰情室」膠囊，極光漸層＋流動浪緣），取代各頁原本的返回連結（孟恭 nav 內連結、藍圖固定左上按鈕、抱爆報 `.back-link` 已移除，`.back-link` 樣式保留未刪）；② 背景加洋流光斑 `.tp-ocean`；③ 頁別：孟恭 nav 改玻璃吸頂、`.navy-card` 玻璃圓角、AI 彙整框改品牌漸層、區塊標題漸層字、篩選鈕選中漸層；藍圖 h1 漸層字；抱爆報 h1 漸層字＋分析師卡陰影與 hover 微浮。資料邏輯、React 元件、JS 一律未動；`prefers-reduced-motion` 時靜止。驗證：三頁桌機與行動版（375px）實測不跑版、無 console 錯誤；三頁未有日航／夜航切換（沿用各頁原本明暗）。 |
