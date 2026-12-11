@@ -87,6 +87,23 @@ from datetime import datetime, timedelta
 import warnings
 
 warnings.filterwarnings('ignore')
+
+# 🏭 V9.8 factory/ 零行為重構（2026-12-11，V10 藍圖 02_Right §2.4）：18 個純函式搬入 factory/，
+#    本檔保留為進入點並以同名再匯出 —— 既有 `radar.xxx` 呼叫、tests 與排程指令一律不變。
+#    名單類常數（POOL_SETTINGS、THEME_WATCH、JIEFU_ETF_PARAMS、PASSIVE_KAWA_TIERS、_THEME_GROUP_TAGS）仍以本檔為正本（F1 待 JW 決策）。
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from factory.warehouse.finmind_client import normalize_finmind_price_df
+from factory.line.indicators import _calc_rsi14, _calc_atr14, _calc_ma5_breakout, _calc_trend_quality
+from factory.line.scoring import _calc_technical_score, _calc_volume_score, _calc_chip_score
+from factory.line.gates import _passes_ocean_gates
+from factory.line.theme_tag import _THEME_MAP
+from factory.line import theme_tag as _f_theme_tag
+from factory.line.display_pools import _recent_closes
+from factory.line import display_pools as _f_display_pools
+from factory.line import jiefu as _f_jiefu
+from factory.qc.market_guard import _latest_trade_date, is_market_data_sufficient
+from factory.qc.halt_guard import _apply_trading_halt_guard
+from factory.shipping.ocean import merge_ocean_history
 logger = logging.getLogger('yfinance')
 logger.setLevel(logging.CRITICAL)
 
@@ -125,16 +142,16 @@ SYNC_TIMEOUT_SECONDS = 720                    # git_sync 子程序逾時（2026-
 #    grace_theme_data.json 的 source_price_date 變 0000-00-00、13 檔全評「低」。
 #    門檻取寬鬆值（正常執行覆蓋率約 78%，如 2026-09-17 為 1985/2543），
 #    僅攔截「明顯整批失敗」，避免誤殺部分股票抓不到的正常情境。
-MIN_VALID_DFS = 100                           # 有效股價檔數絕對下限
-MIN_VALID_DFS_RATIO = 0.30                    # 有效股價佔下載目標的比例下限
+from factory.config import MIN_VALID_DFS  # 正本移至 factory/config.py（V9.8 重構）
+from factory.config import MIN_VALID_DFS_RATIO  # 正本移至 factory/config.py（V9.8 重構）
 
 # 🐅 V9.5 猛虎晉升改滑動窗口（2026-10-18 Right）
 #    累計 count 只增不減，2026-10-16 記憶海 660 支中 count≥3 達 374 支（57%），
 #    門檻已失去鑑別度（猛虎池 ≈ 汪洋大魚當日前 8 名）。改為「近 28 個日曆天
 #    （約 20 個掃描日）內出現 ≥3 次」才晉升；回放 08-05～10-16 該比例降至 27%、
 #    猛虎池滿編日數不變。窗口只在讀取端計算，記憶海仍真·僅追加（新增 dates 欄位）。
-TIGER_WINDOW_DAYS = 28
-TIGER_MIN_HITS = 3
+from factory.config import TIGER_WINDOW_DAYS  # 正本移至 factory/config.py（V9.8 重構）
+from factory.config import TIGER_MIN_HITS  # 正本移至 factory/config.py（V9.8 重構）
 
 # --- 2. 魚池設定區 ---
 # 🆕 V9.3：姊夫爆發小魚池由 V9.2 動態篩選改回固定清單，成員為 4 檔貴金屬期貨 ETF
@@ -306,27 +323,9 @@ def _persistence_badge(entry, today_str: str):
 
 
 def _theme_watch_sids() -> list:
-    """V9.7：THEME_WATCH 全部代碼（去重、保留首次出現順序）。"""
-    seen = []
-    for cfg in THEME_WATCH.values():
-        for sids in cfg["groups"].values():
-            for sid in sids:
-                if sid not in seen:
-                    seen.append(sid)
-    return seen
+    """V9.7：THEME_WATCH 全部代碼（去重、保留首次出現順序）。本體見 factory/line/display_pools.py。"""
+    return _f_display_pools._theme_watch_sids(THEME_WATCH)
 
-
-def _recent_closes(df_prices, n: int = 21) -> list:
-    """V9.7：近 n 日收盤（供 Grace 算題材連動）；資料不足或格式異常回傳空清單，不中斷主流程。"""
-    try:
-        if df_prices is None or df_prices.empty:
-            return []
-        if 'Close' not in df_prices.columns:
-            df_prices = normalize_finmind_price_df(df_prices)
-        closes = pd.to_numeric(df_prices['Close'], errors='coerce').dropna().tail(n)
-        return [round(float(x), 2) for x in closes]
-    except Exception:
-        return []
 
 # =====================================================================
 # 🎯 V7.4 全域快取與 API 計數器
@@ -471,102 +470,6 @@ def download_yf_data_single(sid, market_map, retries=3):
     return pd.DataFrame()
 
 
-# 🎯 V7.3 新增：FinMind 股價前處理標準化函數
-def normalize_finmind_price_df(df_finmind):
-    """
-    將 FinMind TaiwanStockPrice 的欄位名稱標準化，
-    使其與 calculate_stock_data 內部邏輯相容。
-    """
-    if df_finmind is None or df_finmind.empty:
-        return pd.DataFrame()
-
-    df = df_finmind.copy()
-    rename_map = {}
-    col_lower = {c.lower(): c for c in df.columns}
-
-    for candidate in ['close', 'closing_price', 'Close']:
-        if candidate.lower() in col_lower:
-            rename_map[col_lower[candidate.lower()]] = 'Close'
-            break
-
-    for candidate in ['trading_volume', 'volume', 'Volume', 'Trading_Volume']:
-        if candidate.lower() in col_lower:
-            rename_map[col_lower[candidate.lower()]] = 'Volume'
-            break
-
-    if rename_map:
-        df = df.rename(columns=rename_map)
-
-    if 'date' in df.columns:
-        df['date'] = pd.to_datetime(df['date'])
-        df = df.set_index('date').sort_index()
-    elif 'Date' in df.columns:
-        df['Date'] = pd.to_datetime(df['Date'])
-        df = df.set_index('Date').sort_index()
-
-    if 'Close' in df.columns:
-        df['Close'] = pd.to_numeric(df['Close'], errors='coerce')
-    if 'Volume' in df.columns:
-        df['Volume'] = pd.to_numeric(df['Volume'], errors='coerce')
-
-    required_cols = [c for c in ['Close', 'Volume'] if c in df.columns]
-    if required_cols:
-        df = df.dropna(subset=required_cols)
-
-    return df
-
-
-def _calc_rsi14(prices: pd.Series) -> float:
-    if len(prices) < 15:
-        return 50.0
-    delta = prices.diff()
-    gain = delta.clip(lower=0)
-    loss = -delta.clip(upper=0)
-    avg_gain = gain.rolling(window=14).mean().iloc[-1]
-    avg_loss = loss.rolling(window=14).mean().iloc[-1]
-    if avg_loss == 0:
-        return 100.0
-    return round(100 - (100 / (1 + avg_gain / avg_loss)), 1)
-
-
-def _calc_atr14(df: pd.DataFrame):
-    """V8.9 任務2：計算 ATR14（波動度停損用），零 API 消耗。
-    回傳 (atr14: float, mode: str)
-      - mode="ATR"          ：有 High/Low，標準 True Range
-      - mode="VOL_FALLBACK" ：缺 High/Low（FinMind 後備），改用 |收盤變動| 近似
-      - mode="N/A"          ：資料不足（< 15 筆）
-    平滑法採 rolling(14).mean()，與 _calc_rsi14 風格一致。
-    """
-    try:
-        if df is None or len(df) < 15:
-            return 0.0, "N/A"
-
-        has_hl = ("High" in df.columns) and ("Low" in df.columns)
-        close = df["Close"].astype(float)
-        prev_close = close.shift(1)
-
-        if has_hl:
-            high = df["High"].astype(float)
-            low = df["Low"].astype(float)
-            tr = pd.concat([
-                (high - low).abs(),
-                (high - prev_close).abs(),
-                (low - prev_close).abs(),
-            ], axis=1).max(axis=1)
-            mode = "ATR"
-        else:
-            # 後備：缺 High/Low 時以收盤對收盤變動近似真實波幅
-            tr = (close - prev_close).abs()
-            mode = "VOL_FALLBACK"
-
-        atr = tr.rolling(window=14).mean().iloc[-1]
-        if pd.isna(atr) or atr <= 0:
-            return 0.0, "N/A"
-        return round(float(atr), 2), mode
-    except Exception:
-        return 0.0, "N/A"
-
-
 def _calc_market_regime():
     """V8.9 任務3：大盤環境判定（^TWII vs MA60，三段式）。零 FinMind API（1 次 yfinance）。
     回傳 dict：regime / 燈號 / 門檻 / 折扣。抓取失敗 → 預設多頭正常門檻（不誤殺）。
@@ -610,199 +513,6 @@ def _calc_market_regime():
         return default
 
 
-def _calc_technical_score(close, ma5, ma10, ma30, rsi14) -> int:
-    score = 0
-    if ma5 > ma10 and ma10 > ma30:
-        score += 15
-    elif ma5 > ma30:
-        score += 8
-    elif close > ma30:
-        score += 3
-    if 50 <= rsi14 <= 70:
-        score += 15
-    elif 40 <= rsi14 < 50:
-        score += 8
-    elif rsi14 > 70:
-        score += 5
-    elif 30 <= rsi14 < 40:
-        score += 2
-    gap = (close - ma5) / ma5 * 100 if ma5 > 0 else 0
-    if gap >= 3:
-        score += 10
-    elif gap >= 1:
-        score += 7
-    elif gap >= 0:
-        score += 4
-    return min(score, 40)
-
-
-def _calc_volume_score(vol_lots, vol_ratio) -> int:
-    score = 0
-    if vol_ratio >= 2.0:
-        score += 15
-    elif vol_ratio >= 1.5:
-        score += 12
-    elif vol_ratio >= 1.0:
-        score += 8
-    elif vol_ratio >= 0.7:
-        score += 4
-    if vol_lots >= 10000:
-        score += 10
-    elif vol_lots >= 5000:
-        score += 8
-    elif vol_lots >= 3000:
-        score += 6
-    elif vol_lots >= 2000:
-        score += 4
-    return min(score, 25)
-
-
-
-def _calc_chip_score(inst_buy, foreign_buy, trust_buy) -> int:
-    score = 0
-    if foreign_buy > 0 and trust_buy > 0:
-        score += 15
-    elif trust_buy > 0:
-        score += 10
-    elif foreign_buy > 0:
-        score += 7
-    if inst_buy >= 5000:
-        score += 20
-    elif inst_buy >= 1000:
-        score += 15
-    elif inst_buy >= 500:
-        score += 10
-    elif inst_buy > 0:
-        score += 5
-    return min(score, 35)
-
-
-def _calc_ma5_breakout(df_prices: pd.DataFrame) -> dict:
-    """V8.7 Joe：計算 MA5 突破 MA30 後第幾天（用現有 60 日 yfinance K 線，零 API）"""
-    try:
-        if len(df_prices) < 30:
-            return {"ma5_breakout_day": 0, "breakout_label": "", "ma5_above_ma10_days": 0}
-
-        closes = df_prices['Close']
-        ma5_series  = closes.rolling(window=5).mean()
-        ma10_series = closes.rolling(window=10).mean()
-        ma30_series = closes.rolling(window=30).mean()
-
-        breakout_day = 0
-        for i in range(1, min(len(df_prices), 30)):
-            ma5_now   = ma5_series.iloc[-i]
-            ma30_now  = ma30_series.iloc[-i]
-            if pd.isna(ma5_now) or pd.isna(ma30_now):
-                continue
-            if ma5_now > ma30_now:
-                breakout_day += 1
-            else:
-                break
-
-        ma5_above_ma10_days = 0
-        for i in range(1, min(len(df_prices), 30)):
-            ma5_val  = ma5_series.iloc[-i]
-            ma10_val = ma10_series.iloc[-i]
-            if pd.isna(ma5_val) or pd.isna(ma10_val):
-                continue
-            if ma5_val > ma10_val:
-                ma5_above_ma10_days += 1
-            else:
-                break
-
-        if breakout_day == 0:
-            breakout_label = ""
-        elif breakout_day == 1:
-            breakout_label = "🔥 第一日強勢突破"
-        elif breakout_day <= 3:
-            breakout_label = f"⚡ 突破確認中（第 {breakout_day} 日）"
-        elif breakout_day <= 7:
-            breakout_label = f"✅ 突破穩固（第 {breakout_day} 日）"
-        else:
-            breakout_label = f"📈 趨勢延伸（第 {breakout_day} 日）"
-
-        return {
-            "ma5_breakout_day":    breakout_day,
-            "breakout_label":      breakout_label,
-            "ma5_above_ma10_days": ma5_above_ma10_days,
-        }
-    except Exception:
-        return {"ma5_breakout_day": 0, "breakout_label": "", "ma5_above_ma10_days": 0}
-
-
-def _calc_trend_quality(df: pd.DataFrame) -> dict:
-    """
-    V8.8 PLAN G-v2：3/5/8 趨勢品質法則
-    輸入: 60 日 OHLCV DataFrame (yfinance，含 Close / Low 欄位)
-    輸出: trend_quality dict
-    零 API 消耗（純 yfinance 本地計算）
-    """
-    # V8.9 任務2：缺 Low 欄位（FinMind 後備路徑）時容錯回傳 N/A，
-    # 避免拋例外導致整張卡走「計算異常」分支（讓 ATR VOL_FALLBACK 得以生效）
-    if 'Low' not in df.columns or 'Close' not in df.columns:
-        return {
-            "trend_quality": "N/A",
-            "above_ma5_streak": 0,
-            "low_guard_today": False,
-            "bottom_rising": False,
-            "node_3": False, "node_5": False, "node_8": False,
-        }
-
-    closes = df['Close'].values
-    lows   = df['Low'].values
-    n = len(closes)
-
-    if n < 9:
-        return {
-            "trend_quality": "N/A",
-            "above_ma5_streak": 0,
-            "low_guard_today": False,
-            "bottom_rising": False,
-            "node_3": False, "node_5": False, "node_8": False,
-        }
-
-    ma5_arr = pd.Series(closes).rolling(window=5).mean().values
-
-    above_ma5_streak = 0
-    for i in range(n - 1, max(n - 10, -1), -1):
-        if pd.isna(ma5_arr[i]):
-            break
-        if closes[i] >= ma5_arr[i]:
-            above_ma5_streak += 1
-        else:
-            break
-
-    low_guard_today = bool(lows[-1] >= lows[-2] * 0.995)
-
-    bottom_rising = bool(
-        lows[-1] >= lows[-2] * 0.995 and
-        lows[-2] >= lows[-3] * 0.995
-    )
-
-    node_3 = above_ma5_streak >= 3
-    node_5 = above_ma5_streak >= 5
-    node_8 = above_ma5_streak >= 8
-
-    if above_ma5_streak >= 8 and bottom_rising and low_guard_today:
-        trend_quality = "STRONG"
-    elif above_ma5_streak >= 5 and bottom_rising:
-        trend_quality = "HEALTHY"
-    elif above_ma5_streak >= 3 and low_guard_today:
-        trend_quality = "WATCH"
-    else:
-        trend_quality = "WEAK"
-
-    return {
-        "trend_quality":    trend_quality,
-        "above_ma5_streak": above_ma5_streak,
-        "low_guard_today":  low_guard_today,
-        "bottom_rising":    bottom_rising,
-        "node_3":           node_3,
-        "node_5":           node_5,
-        "node_8":           node_8,
-    }
-
-
 # =====================================================================
 # 🆕 V9.3 姊夫爆發小魚池：貴金屬期貨 ETF 固定池（取代 V9.2 動態選股引擎）
 # =====================================================================
@@ -817,7 +527,7 @@ def _calc_trend_quality(df: pd.DataFrame) -> dict:
 #      沿用 inst_buy_30d > 0 會失真，改用 close >= MA5 且 vol_ratio >= 1.0。
 # =====================================================================
 
-JIEFU_RISK_BUDGET = 2000  # 單筆最大可承受虧損（10萬本金 × 2%）
+from factory.config import JIEFU_RISK_BUDGET  # 正本移至 factory/config.py（V9.8 重構）
 
 # 名單與商品參數正本（改名單／改停損停利請只動這裡）
 JIEFU_ETF_PARAMS = {
@@ -857,264 +567,17 @@ JIEFU_ETF_PARAMS = {
 JIEFU_ETF_POOL = list(JIEFU_ETF_PARAMS.keys())
 
 # 訊號量比門檻：ETF 法人資料失真，改以價（站上 MA5）＋量（量比）雙確認
-JIEFU_SIGNAL_VOLRATIO = 1.0
+from factory.config import JIEFU_SIGNAL_VOLRATIO  # 正本移至 factory/config.py（V9.8 重構）
 
 
 def _apply_jiefu_risk_params(s_data: dict) -> dict:
-    """
-    V9.3：姊夫池（貴金屬 ETF）專屬停損停利，依商品槓桿倍數分級，
-    取代全局 ATR 動態停損。建議部位以 10 萬本金、單筆 2% 曝險反推
-    （曝險金額 ÷ 停損幅度），槓桿商品因停損幅度較寬，部位自動縮小。
-    僅作用於姊夫池，不影響其他魚池既有 stop_loss／target_price 計算。
-    """
-    try:
-        close_price = s_data.get("close")
-        if not isinstance(close_price, (int, float)) or close_price <= 0:
-            return s_data
-
-        sid = str(s_data.get("stock_id", ""))
-        cfg = JIEFU_ETF_PARAMS.get(sid, {})
-        stop_pct   = cfg.get("stop_pct", 0.07)
-        target_pct = cfg.get("target_pct", 0.08)
-
-        s_data["stop_loss"]    = round(close_price * (1 - stop_pct), 2)
-        s_data["target_price"] = round(close_price * (1 + target_pct), 2)
-        s_data["first_target"] = s_data["target_price"]
-        s_data["stop_loss_mode"] = f"JIEFU_ETF_{int(round(stop_pct * 100))}PCT"
-        s_data["suggested_position"] = int(round((JIEFU_RISK_BUDGET / stop_pct) / 1000) * 1000)
-
-        if cfg:
-            s_data["etf_label"]     = cfg["label"]
-            s_data["etf_kind"]      = cfg["kind"]
-            s_data["etf_underlying"] = cfg["underlying"]
-            s_data["etf_direction"] = cfg["direction"]
-            s_data["etf_leverage"]  = cfg["leverage"]
-            s_data["etf_note"]      = cfg["note"]
-    except Exception:
-        pass
-    return s_data
+    """V9.3 姊夫池分級停損停利。本體見 factory/line/jiefu.py（名單 JIEFU_ETF_PARAMS 由此傳入）。"""
+    return _f_jiefu._apply_jiefu_risk_params(s_data, JIEFU_ETF_PARAMS)
 
 
 def _apply_jiefu_etf_signal(s_data: dict) -> dict:
-    """
-    V9.3：姊夫池（貴金屬 ETF）專屬動作訊號。
-    全局邏輯為 close >= MA5 且 inst_buy_30d > 0，但 ETF 的三大法人買賣超
-    以自營商避險造市為主（Dealer_Hedging），不代表看多，據以判斷會失真。
-    改為純技術雙確認：close >= MA5（價站上）且 vol_ratio >= 1.0（量能不縮）。
-    反向 ETF 另加註方向說明，避免把「買入加碼」誤讀成看多金價。
-    """
-    try:
-        close_price = s_data.get("close")
-        ma5 = s_data.get("ma5")
-        if not isinstance(close_price, (int, float)) or not isinstance(ma5, (int, float)):
-            return s_data
-
-        vol_ratio = s_data.get("vol_ratio") or 0
-        is_buy = close_price >= ma5 and vol_ratio >= JIEFU_SIGNAL_VOLRATIO
-        s_data["action"] = "買入加碼" if is_buy else "靜候觀察"
-        s_data["action_basis"] = f"技術雙確認：收盤 ≥ MA5 且 量比 ≥ {JIEFU_SIGNAL_VOLRATIO}（ETF 不採法人條件）"
-        s_data["chip_note"] = "ℹ️ 期貨ETF的法人買賣以自營商避險造市為主，不代表看多看空，故不納入訊號判定"
-
-        sid = str(s_data.get("stock_id", ""))
-        cfg = JIEFU_ETF_PARAMS.get(sid, {})
-        if cfg.get("direction") == "空":
-            s_data["signal_direction_note"] = "🔻 訊號成立＝偏向金價下跌方向（本ETF與金價反向）"
-        elif cfg:
-            s_data["signal_direction_note"] = f"🔺 訊號成立＝偏向{cfg['underlying'].replace('單日正向2倍', '')}上漲方向"
-    except Exception:
-        pass
-    return s_data
-
-
-def _latest_trade_date(valid_dfs: dict):
-    """
-    V9.5：全市場最新交易日 = 各檔最後一列日期的眾數。
-    不取 max：單一檔異常的未來日期會讓其餘約 2000 檔全被判為落後。
-    無資料時回傳 None（守門只做量 0 判斷）。
-    """
-    counts = {}
-    for df in valid_dfs.values():
-        try:
-            if df is not None and not df.empty:
-                d = str(df.index[-1])[:10]
-                counts[d] = counts.get(d, 0) + 1
-        except Exception:
-            continue
-    if not counts:
-        return None
-    return max(counts, key=counts.get)
-
-
-def _apply_trading_halt_guard(s_data: dict, latest_trade_date) -> dict:
-    """
-    V9.5 停牌／資料落後守門（2026-10-18，6173 信昌電現金減資停止買賣 10/7～10/16）。
-    Yahoo 對停牌股補「收盤凍結、量 0」的列，5 日後 MA5 = 收盤，close ≥ MA5 恆成立，
-    再加上 30 日法人買超 > 0 就產生假「買入加碼」。
-    當日量 0，或 price_date 落後全市場最新交易日 → 強制「靜候觀察」並加註；
-    評分、停損等其餘欄位一律不動。
-    """
-    try:
-        if not isinstance(s_data.get("close"), (int, float)):
-            return s_data   # 「無資料」「計算異常」卡本來就是靜候觀察
-
-        reason = ""
-        if s_data.get("volume") == 0:
-            reason = "停牌／無成交"
-        elif latest_trade_date and str(s_data.get("price_date", "")) < str(latest_trade_date):
-            reason = f"股價資料停在 {s_data.get('price_date')}，落後最新交易日 {latest_trade_date}"
-
-        if reason:
-            s_data["action"] = "靜候觀察"
-            s_data["data_note"] = f"⏸️ {reason}，訊號暫停"
-            s_data["signal_paused"] = True
-    except Exception:
-        pass
-    return s_data
-
-
-# =====================================================================
-# 🆕 V8.7 Grace：擴充版題材對應表（含英文關鍵字，yfinance 相容）
-# =====================================================================
-_THEME_MAP = [
-    (["CoWoS", "HBM", "Chiplet", "Advanced Package", "先進封裝", "異質整合",
-      "AI", "人工智慧", "伺服器", "Server", "雲端", "Cloud",
-      "資料中心", "Data Center", "網路通訊", "GB200", "Blackwell"], "🤖 AI/雲端"),
-    (["半導體", "積體電路", "晶圓", "Wafer", "IC", "封測", "OSAT",
-      "Foundry", "晶圓代工", "製程"], "🔬 半導體"),
-    (["DRAM", "NAND", "Flash", "記憶體", "Memory", "SSD", "儲存"], "💾 記憶體"),
-    (["石英", "Quartz", "晶振", "Oscillator", "諧振", "TCXO", "OCXO",
-      "被動元件", "電容", "Capacitor", "電阻", "Resistor",
-      "電感", "Inductor", "MLCC"], "🔩 石英/被動元件"),
-    (["電動車", "EV", "Electric Vehicle", "電池", "Battery",
-      "儲能", "Energy Storage", "新能源", "BMS", "充電"], "🚗 電動車/儲能"),
-    (["衛星", "Satellite", "LEO", "Low Earth Orbit", "Starlink",
-      "航太", "Aerospace", "天線", "Antenna"], "🛰️ 低軌衛星"),
-    (["風電", "Wind", "太陽能", "Solar", "離岸風電", "Offshore",
-      "光伏", "綠能", "再生能源", "Renewable"], "🌱 綠能"),
-    (["面板", "Panel", "顯示器", "Display", "OLED", "光電",
-      "Optoelectronics", "背光", "Backlight"], "📺 面板/光電"),
-    (["生技", "Biotech", "醫療", "Medical", "製藥", "Pharma",
-      "醫材", "Healthcare", "新藥", "臨床"], "💊 生技醫療"),
-    (["金融", "Finance", "銀行", "Bank", "保險", "Insurance",
-      "證券", "Securities", "投信", "資產管理"], "🏦 金融"),
-    (["航運", "Shipping", "海運", "Marine", "空運", "Airline",
-      "貨運", "Freight", "貨櫃", "Container"], "🚢 航運"),
-    (["鋼鐵", "Steel", "金屬", "Metal", "原物料", "Commodity",
-      "銅", "Copper", "鋁", "Aluminum"], "🏗️ 原物料"),
-    (["軟體", "Software", "資訊服務", "IT Service", "遊戲", "Game",
-      "SaaS", "雲端服務", "數位", "Digital"], "💻 軟體/遊戲"),
-    (["網通", "Networking", "連接器", "Connector", "路由器", "Router",
-      "交換器", "Switch", "光纖", "Fiber", "5G", "Wi-Fi"], "📡 網通/連接器"),
-    (["ETF", "指數", "Index Fund", "基金"], "📊 ETF"),
-]
-
-
-def is_market_data_sufficient(valid_count: int, target_count: int) -> tuple:
-    """
-    🛡️ V9.4 全市場空跑保護（2026-09-17 稽核）。
-
-    判斷 yfinance 全市場下載結果是否足以產出可信戰報。
-    不足時呼叫端須「中止且不覆寫戰報、不推送」——寧可沿用昨日戰報，
-    也不要把全「無資料」的空殼推上線並污染隔日 Grace。
-
-    回傳 (是否足夠, 說明字串)。
-    """
-    if target_count <= 0:
-        return False, "下載目標清單為空（市場清單取得失敗）"
-    if valid_count < MIN_VALID_DFS:
-        return False, f"有效股價僅 {valid_count} 檔，低於絕對下限 {MIN_VALID_DFS} 檔"
-    ratio = valid_count / target_count
-    if ratio < MIN_VALID_DFS_RATIO:
-        return False, (f"有效股價 {valid_count}/{target_count} 檔＝{ratio:.1%}，"
-                       f"低於覆蓋率下限 {MIN_VALID_DFS_RATIO:.0%}")
-    return True, ""
-
-
-def _passes_ocean_gates(s_data: dict, rsi_ceiling) -> tuple:
-    """
-    🆕 V9.0 汪洋大魚入池雙閘門（2026-08-01 稽核 D3 由 main() 原地抽出，判斷條件未變）。
-
-    A1 籌碼方向閘門：合計淨買超 > 0 之外，至少一主力（外資或投信）同向買超，
-                     剔除「假合計正」（自營商撐起的合計正值）。
-    A2 追高防護    ：RSI 達環境上限（多頭 80／中性 75／空頭 70）即剔除，避免買在波段高點。
-
-    回傳 (通過與否, 攔截原因)；原因為 "chip"／"rsi"，通過時為空字串。
-    """
-    if not (s_data['foreign_buy'] > 0 or s_data['trust_buy'] > 0):
-        return False, "chip"
-    if s_data['rsi14'] >= rsi_ceiling:
-        return False, "rsi"
-    return True, ""
-
-
-def merge_ocean_history(history: dict, today_ocean_sids, today_str: str) -> tuple:
-    """
-    🛡️ 記憶海「真·僅追加」合併（2026-08-01 A1 修正；稽核 D3 由 main() 原地抽出，邏輯未變）。
-
-    舊版以 new_history = {} 起手、只寫入當日命中股 → 等同每日整檔覆寫，
-    與 CLAUDE.md「僅追加，不刪除歷史記錄」的設計矛盾；
-    2026-07-09 加的「0 支不覆寫」護欄只擋得住當日完全掃不到，
-    擋不住「當日只命中少數幾支」這個常態（實測 07-06 119 支 → 07-30 3 支），
-    導致 count 無法累積、🐅 猛虎池長期近乎空池。
-    改為：以既有累計為基底正規化複製，當日未命中者原樣保留。
-
-    🐅 V9.6：每筆另存 dates（命中日清單，只追加），晉升改看近 TIGER_WINDOW_DAYS 天的
-    命中次數；count／last_date 照舊累計，向下相容。缺 dates 的舊格式退回累計 count 判斷
-    （既有 660 支已由 tools/backfill_ocean_dates.py 回補 dates）。
-
-    回傳 (new_history, promoted_sids, guard)：
-      promoted_sids — 當日命中且窗口內 ≥ TIGER_MIN_HITS 次者，供呼叫端晉升猛虎池
-                      （刻意只從當日命中股取，避免拉入無當日股價個股觸發雙重火力補抓、推高 API）
-      guard         — None／("shrank", 合併後筆數)／("empty_day", None)
-                      "shrank" 時 new_history 已改回既有累計，故縮水後的筆數一併回傳供告警列印
-    """
-    new_history = {}
-    for sid, old_data in history.items():
-        if isinstance(old_data, int):          # 向下相容：V6 以前為純數字計數
-            old_data = {"count": old_data, "last_date": ""}
-        new_history[sid] = {
-            "count": old_data.get("count", 0),
-            "last_date": old_data.get("last_date", ""),
-        }
-        if "dates" in old_data:
-            new_history[sid]["dates"] = list(old_data["dates"])
-
-    window_start = (datetime.strptime(today_str, "%Y-%m-%d")
-                    - timedelta(days=TIGER_WINDOW_DAYS - 1)).strftime("%Y-%m-%d")
-
-    promoted_sids = []
-    for sid in today_ocean_sids:
-        is_new = sid not in new_history
-        entry = new_history.get(sid, {"count": 0, "last_date": ""})
-
-        if entry["last_date"] != today_str:
-            entry["count"] += 1
-        entry["last_date"] = today_str
-        if is_new:
-            entry["dates"] = []
-        if "dates" in entry and today_str not in entry["dates"]:
-            entry["dates"].append(today_str)
-        new_history[sid] = entry
-
-        if "dates" in entry:
-            hits = sum(1 for d in entry["dates"] if window_start <= d <= today_str)
-        else:
-            hits = entry["count"]              # 舊格式（無逐日紀錄）退回累計判斷
-        if hits >= TIGER_MIN_HITS:
-            promoted_sids.append(sid)
-
-    # 🛡️ 記憶海防縮水護欄（2026-08-01 強化）
-    # 真·僅追加下 new_history 必為 history 的超集；一旦筆數變少即代表
-    # 上游有非預期路徑（例外吞掉、資料格式異常等），寧可不寫也不洗掉累計。
-    # 原「汪洋 0 支不覆寫」護欄已被此條涵蓋（0 支時 new_history == history）。
-    guard = None
-    if len(new_history) < len(history):
-        guard = ("shrank", len(new_history))
-        new_history = history
-    elif not today_ocean_sids:
-        guard = ("empty_day", None)
-
-    return new_history, promoted_sids, guard
+    """V9.3 姊夫池技術雙確認訊號。本體見 factory/line/jiefu.py（名單 JIEFU_ETF_PARAMS 由此傳入）。"""
+    return _f_jiefu._apply_jiefu_etf_signal(s_data, JIEFU_ETF_PARAMS)
 
 
 # THEME_WATCH 成分股依「子類」指定標籤，優先於產業別關鍵字比對（2026-12-04～05）
@@ -1146,17 +609,8 @@ for _cfg in THEME_WATCH.values():
 
 
 def _get_theme_tag(industry: str, yf_industry: str = "", yf_sector: str = "", sid: str = "") -> str:
-    """V8.7 Grace：題材標籤對應（代碼指定優先，其次 yfinance industry/sector，備援 FinMind industry_category）"""
-    if sid in _THEME_TAG_BY_SID:
-        return _THEME_TAG_BY_SID[sid]
-    combined = " ".join(filter(None, [industry, yf_industry, yf_sector]))
-    if not combined.strip():
-        return "📌 其他"
-    for keywords, tag in _THEME_MAP:
-        for kw in keywords:
-            if kw.lower() in combined.lower():
-                return tag
-    return "📌 其他"
+    """V8.7 Grace：題材標籤（代碼指定優先，其次關鍵字）。本體見 factory/line/theme_tag.py。"""
+    return _f_theme_tag._get_theme_tag(industry, yf_industry, yf_sector, sid, _THEME_TAG_BY_SID)
 
 
 def calculate_stock_data(sid, name, industry, df_prices, df_inst, force_show=False, yf_info=None):
