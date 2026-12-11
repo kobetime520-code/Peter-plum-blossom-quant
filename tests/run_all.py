@@ -7,6 +7,7 @@ tests/run_all.py — 離線測試批次入口（稽核 D3）
 納入批次：
   test_gates.py      V9.x 選股閘門回歸測試（純假資料）
   test_git_sync.py   git_sync 推送流程回歸測試（暫存 bare repo 當 origin，不碰 GitHub）
+  test_golden_sample.py  V9.8 P0 黃金樣本（factory/ 重構前凍結；既有欄位 100% 一致、只允許新增欄位）
 
 不納入批次（需連網，請手動執行）：
   manual_atr_stop.py        ATR×2 動態停損實測（yfinance 抓真實股價）
@@ -24,10 +25,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import test_gates
 import test_git_sync
+import test_golden_sample
 
 SUITES = [
     ("V9.x 閘門回歸", test_gates.main),
     ("git_sync 推送流程", test_git_sync.main),
+    ("V9.8 黃金樣本", test_golden_sample.main),
 ]
 
 
