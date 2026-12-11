@@ -16,7 +16,7 @@
 | 🏢 AI 總管理處 | `C:\AIworkplace\AI Magic\AI總管理處\` | Sidney、Ken、Joseph ＋ 清冊/架構圖/公告日期版系列（最新 20260706） |
 | 🤖 Team AI | `C:\AIworkplace\AI Magic\Team AI\` | Ted（V2.0）＋ IT_memory.md |
 | 🏠 Team Life | `C:\AIworkplace\AI Magic\Team Life\` | ChingWen ＋ 教育/財管/家庭/旅遊四顧問 ＋ Life_memory.md |
-| 🏭 Team PID | `C:\AIworkplace\AI Magic\Team PID\` | Jeff（協理）、Oscar、Ann、Sian、Luci、Edda ＋ PID_memory.md |
+| 🏭 Team PID | `C:\AIworkplace\AI Magic\Team PID\` | Jeff（Team leader）、Oscar、Ann、Sian、Luci、Edda ＋ PID_memory.md |
 | 📈 Team Stock | `docs/05_Team_stock/`（本 repo） | 見下表 |
 | ✨ 先鋒號 Pathfinder | `C:\AIworkplace\AI Agent\` | Terry、Miles、Wayne、Wesley（Claude Code skill 形式） |
 
