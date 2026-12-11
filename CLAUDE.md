@@ -1,6 +1,6 @@
 # 彼夫有責戰情室 — Claude 協作記憶檔
 
-> 最後更新：2026-12-10
+> 最後更新：2026-12-11
 > 負責人：Jeff（kobetime520@gmail.com）
 > 版本：**V9.8 ／ 前端 V9.8 UI（魚池四層＋標記）**
 
@@ -38,11 +38,13 @@
 | `push_status.json` | 推送狀態 sidecar（**本機專有、不進版控**，2026-08-01 E5；帶 `last_update` 供時效比對） |
 | `index.html` / `grace.html` / `mengong.html` | 前端展示頁面（根目錄） |
 | `backtest_run.py` / `grace_run.py` / `mengong_auto.py` | 排程執行器（回測 / 題材 / 孟恭） |
-| `tests/` | 離線回歸測試（`run_all.py` 為批次入口；`manual_*.py` 需連網，不入批次，2026-08-01 D3） |
+| `tests/` | 離線回歸測試（`run_all.py` 為批次入口；`manual_*.py` 需連網，不入批次，2026-08-01 D3）；`fixtures/golden_v98.json` 為 V9.8 P0 黃金樣本（重構前凍結，**不可以重構後的程式重建**） |
+| `factory/` | **V9.8 零行為重構**（2026-12-11）：18 個純函式自 `radar.py` 搬入 —— `config.py`（門檻常數正本：`MIN_VALID_*`、`TIGER_WINDOW_DAYS`／`TIGER_MIN_HITS`、`JIEFU_RISK_BUDGET`／`JIEFU_SIGNAL_VOLRATIO`）、`warehouse/`、`line/`（指標、評分、A1/A2、姊夫、題材標籤、展示池）、`qc/`（空跑保護、停牌守門）、`shipping/`（記憶海）；`radar.py` 仍是進入點並同名再匯出，`radar.xxx` 用法不變。**名單類常數仍以 `radar.py` 為正本**（F1 待 JW 決策） |
+| `premarket.py` / `premarket_brief.json` | **V9.8 盤前 08:00 選股班**（2026-12-11，B5）：唯讀戰報與記憶海，只排序戰術層主身分的「買入加碼」卡＋確認＋警示，**不產生新買入、不改寫戰報與記憶海**；輸出獨立檔 `premarket_brief.json` 並經 `git_sync` 推送；FinMind 0 次（只抓 yfinance 隔夜 ^SOX／^IXIC／TSM） |
 | `tools/` | 一次性維運工具（`backfill_ocean_dates.py`：記憶海 `dates` 自 git 歷史回補，V9.6；預設預演、`--apply` 才寫檔） |
 | `_archive/` | 已停用檔案歸檔（附 README 逐檔記錄停用原因，2026-08-01 E2）；**內容一律不要直接執行** |
 | `finmind_cache.json` 等 `*_cache.json` | 本地快取（不推送） |
-| `C:\Moly\`（倉庫外） | 排程進入點：**`run_hidden.pyw`（無視窗啟動器，四支排程共用，2026-09-30）**、`moly_start.ps1`（含交易日判斷）、`backtest_start.ps1`、`grace_start.ps1`（2026-12-05 起寫獨立 `grace_ps.log`，避開週六與回測搶 `moly_ps.log`）、`holidays.txt`（證交所休市日）、`norton_root.pem`、`task_backup_20260930\`（改啟動器前的排程 XML 備份） |
+| `C:\Moly\`（倉庫外） | 排程進入點：**`run_hidden.pyw`（無視窗啟動器，五支排程共用，2026-09-30）**、`moly_start.ps1`（含交易日判斷）、`premarket_start.ps1`（2026-12-11；交易日判斷、過 09:00 補跑即跳過、獨立 `premarket_ps.log`）、`backtest_start.ps1`、`grace_start.ps1`（2026-12-05 起寫獨立 `grace_ps.log`，避開週六與回測搶 `moly_ps.log`）、`holidays.txt`（證交所休市日）、`norton_root.pem`、`task_backup_20260930\`（改啟動器前的排程 XML 備份） |
 | `.github/workflows/manual_radar_update.yml` | GitHub Actions 手動備援（僅 workflow_dispatch，無 cron） |
 
 ---
@@ -51,7 +53,7 @@
 
 > 架構為方案 B 本地主算：重度運算在本機執行，GitHub 僅展示戰報。排程任務設定為「使用者登入時執行」，排程時刻須保持開機且 User 帳號登入。
 >
-> **四支排程的動作一律經無視窗啟動器**（2026-09-30）：`pythonw.exe "C:\Moly\run_hidden.pyw" <原指令>`。勿改回 `powershell -WindowStyle Hidden` 或直接 `cmd.exe /c` —— Windows 11 由 Windows Terminal 接管主控台後，「隱藏」實為最小化在工作列，視窗一被關掉整串程序就以 `0xC000013A`（3221225786）結束。新增或重建排程（含換機）須沿用此啟動器。
+> **五支排程的動作一律經無視窗啟動器**（2026-09-30）：`pythonw.exe "C:\Moly\run_hidden.pyw" <原指令>`。勿改回 `powershell -WindowStyle Hidden` 或直接 `cmd.exe /c` —— Windows 11 由 Windows Terminal 接管主控台後，「隱藏」實為最小化在工作列，視窗一被關掉整串程序就以 `0xC000013A`（3221225786）結束。新增或重建排程（含換機）須沿用此啟動器。
 
 | 任務名稱 | 時間（台灣） | 執行內容 |
 |---|---|---|
@@ -59,6 +61,7 @@
 | `Moly-GraceDaily` | 每日 06:00 | `C:\Moly\grace_start.ps1` → grace_theme_gen.py 題材更新 |
 | `Moly-BacktestWeekly` | 週六 06:00 | `C:\Moly\backtest_start.ps1` → backtest_generator.py 週回測 |
 | `MengongAuto_Daily` | 每日 21:00 | `mengong_auto_run.bat` → 孟恭道路指引彙整（無需 API） |
+| `Moly-PreMarket` | 週一～五 08:00 | `C:\Moly\premarket_start.ps1` → premarket.py 盤前班（B5 只排序／確認／警示，FinMind 0 次；2026-12-11 新增） |
 
 手動備援：GitHub Actions 頁面觸發 `manual_radar_update.yml`（workflow_dispatch）。
 
@@ -85,7 +88,7 @@
 >
 > 🏗️ **V9.8 四層＋標記**（2026-12-10）：分層正本為 `radar.py` `POOL_LAYERS`／`POOL_PRIORITY`／`POOL_DISPLAY_NAMES` — 核心（楓大、彼神黃金）／戰術（題材觀察池、被動卡娃、汪洋）／避險（姊夫）／觀察（測試員，前端顯示「🔭 題材候補區」）／標記（猛虎，不競逐主身分）。跨池主身分序 避險＞核心＞題材＞汪洋＞候補，由 `_assign_primary_pool` 寫入每張卡片 `primary_pool`；汪洋卡另有 `persistence_badge`（28 天窗口命中次數）；戰報頂層新增 `pool_meta`。**`pools` 鍵名、名單、訊號、多空統計皆未改**。新增輸出池鍵須先補 `POOL_LAYERS`，否則 import 即報錯。
 >
-> 📍 名單正本在 `radar.py` 的 `POOL_SETTINGS`、`PASSIVE_KAWA_TIERS` 與 `THEME_WATCH`（V9.7）；此表於 2026-08-01 對齊程式實況，日後改名單請同步兩處。
+> 📍 名單正本在 `radar.py` 的 `POOL_SETTINGS`、`PASSIVE_KAWA_TIERS` 與 `THEME_WATCH`（V9.7）；此表於 2026-08-01 對齊程式實況，日後改名單請同步兩處。V9.8 重構後門檻常數（猛虎窗口、空跑保護、姊夫風控門檻）改在 `factory/config.py`。
 
 ---
 
@@ -192,7 +195,7 @@ action = "買入加碼" if close_price >= ma5 and inst_buy_30d > 0 else "靜候�
 ## 📅 每日作業 SOP（半自動流程）
 
 ### 自動段（本機工作排程器負責）
-- 每週一～五 **20:39** 台灣時間，自動執行雷達掃描並推回 GitHub（另有每日 06:00 Grace、週六 06:00 回測、每日 21:00 孟恭）
+- 每週一～五 **20:39** 台灣時間，自動執行雷達掃描並推回 GitHub（另有每日 06:00 Grace、週六 06:00 回測、每日 21:00 孟恭、週一～五 08:00 盤前班）
 - 執行狀態可用 `排程進度看板.bat`（或 `schedule_progress.ps1 -Watch`）查看
 
 ### 人工段（Jeff 每日確認）
@@ -274,7 +277,7 @@ action = "買入加碼" if close_price >= ma5 and inst_buy_30d > 0 else "靜候�
 5. **優化前端展示**（直接改 `index.html`／`grace.html`／`mengong.html`）
 6. **維護手動備援**（`.github/workflows/manual_radar_update.yml`，僅 `workflow_dispatch`）
 7. **排查排程異常**（`排程進度看板.bat`／`moly_ps.log`／`radar_run.log`；結果碼 `3221225786`＝`0xC000013A` 代表主控台被關閉或外部終止，先查排程動作是否仍為 `run_hidden.pyw`；戰報未產出時以 `python moly.py` 補跑，不經排程器）
-8. **跑回歸測試**（改動 `radar.py` 閘門邏輯後執行 `python tests/run_all.py`，全離線、零 API）
+8. **跑回歸測試**（改動 `radar.py`／`factory/` 閘門邏輯後執行 `python tests/run_all.py`，全離線、零 API；含 V9.8 黃金樣本與盤前班）
 9. **手動補推**（`python git_sync.py`＝5 個戰報檔；`python git_sync.py <檔名>`＝指定檔案；V1.4 起無新變更時也會推出前次失敗滯留的 commit。通常不必手動——孟恭 21:00／Grace 06:00 會自動帶走）
 
 ---
@@ -286,7 +289,7 @@ action = "買入加碼" if close_price >= ma5 and inst_buy_30d > 0 else "靜候�
 - 規格文件單一事實來源為本檔，`README.md` 與 `docs/00_INDEX.md` 只作導引（見「📖 文件分工」）
 - `ocean_history.json`（根目錄）**真·僅追加**：以既有累計為基底，當日未命中股原樣保留；筆數縮水即不覆寫
 - **推送一律走 `git_sync.py`**（2026-08-01 D1 收斂後為唯一實作），勿在任何腳本內自行 `git add/commit/push`——會繞過 stash 防呆、rebase 衝突處理、推送重試與 `.git_sync.lock` 互斥，重蹈孟恭旁路的覆轍
-- **改動 `radar.py` 閘門邏輯或 `git_sync.py` 推送流程後須跑 `python tests/run_all.py`**（離線、零 API、不碰 GitHub），並視情況補測試
+- **改動 `radar.py`／`factory/` 閘門邏輯或 `git_sync.py` 推送流程後須跑 `python tests/run_all.py`**（離線、零 API、不碰 GitHub），並視情況補測試
 - 程式、戰報、快取、前端頁面位於**專案根目錄**（2026-07-04 起集中）；例外為 `tests/`（回歸測試）與 `_archive/`（停用檔歸檔），皆 2026-08-01 建立
 - FinMind API token 以環境變數傳入，不寫入程式碼；日誌目前仍會落明文 token（**JW 決議接受風險、不處置**，自保方式為日誌不外傳）
 
@@ -309,6 +312,7 @@ action = "買入加碼" if close_price >= ma5 and inst_buy_30d > 0 else "靜候�
 | 日期 | 版本 | 說明 |
 |---|---|---|
 | 2026-12-11 | V9.8 UI | **index.html 方案 A 微互動**（JW 指示，三方案中先做 A；B 資訊下鑽、C 操作台待議）：於 TIDE POP 層之後加一段樣式與一段腳本，資料邏輯不動、零 API。① 卡片與緊湊列**捲入畫面才浮現**（IntersectionObserver，同批錯開 45ms、上限 270ms；收合的魚池展開時才觸發；進場用 `animation … backwards`，不干擾既有 hover 微浮）；② 強勢評分條由 0 長到分數、評分數字滾動（卡片加 `.tp-num[data-v]`）；③ 頂部 KPI 三數字滾動（`tpCountUp`）；④ 排序切換時卡片從舊位置**滑到新位置**（FLIP，`tpFlip`；卡片與緊湊列加 `data-flip=股票代碼`，只量 `.grid-container` 直接子層）；⑤ 卡片、膠囊按鈕、緊湊列、魚池導覽的**點擊漣漪**（另掛 `.tp-ripple-host`，不改元素 overflow，避免裁到猛虎倒數徽章）。全部效果只在 `html.tp-ia`（未要求減少動態且支援 IntersectionObserver）時生效，JS 失敗或 reduced-motion 時畫面與改版前相同。驗證：本機預覽桌機／行動版（375px，無橫向捲動）、兩主題、緊湊列表展開內卡、連續排序後卡片全數可見、漣漪自動清除、無 console 錯誤。grace.html 未同步（共用段未動，無須同步）。 |
+| 2026-12-11 | V9.8 | **V9.8 其餘三項：P0 黃金樣本＋factory/ 零行為重構＋盤前 08:00 選股班**（JW 12-10 23:10 授權直接上 main，B5 視同拍板；Moly 08:00 開工）：① **P0**（`4fd13a0`）：重構前以 `1dc2044` radar.py 對凍結輸入（固定種子合成 K 線 24 組、`finmind_cache.json` 既有法人資料、12-10 戰報全部卡片、記憶海前 200 筆）算出 1,509 案例／23 個函式期望輸出，存 `tests/fixtures/golden_v98.json`；`tests/test_golden_sample.py` 比對「既有欄位含型別 100% 一致、只允許新增欄位、例外型別一致」，已入 `run_all.py`；變異測試確認改值與刪欄位皆會被攔下、加欄位放行。② **factory/**（`9898789`）：依 02_Right §2.4 將 18 個純函式搬入 `factory/`（config／warehouse／line／qc／shipping），以 AST 取原文逐字搬移：14 個本體逐字相同；`_theme_watch_sids`、`_apply_jiefu_risk_params`、`_apply_jiefu_etf_signal`、`_get_theme_tag` 4 個只把名單全域名稱改為參數，由 `radar.py` 同名包裝傳入 —— **名單類常數（POOL_SETTINGS、THEME_WATCH、JIEFU_ETF_PARAMS、PASSIVE_KAWA_TIERS、_THEME_GROUP_TAGS）刻意留在 radar.py**（F1「名單正本遷 config」尚待 JW 決策）；門檻常數移至 `factory/config.py`。`main()`、`calculate_stock_data` 等未搬函式與 `1dc2044` 逐字相同，舊版所有頂層名稱仍可由 `radar.xxx` 取用；`radar.py` 1,937 → 1,421 行，開頭補 `sys.path` 以利從任意 cwd 匯入。③ **盤前班**（`3e73d10`）：新增 `premarket.py`，只讀 `plum_blossom_data.json`／`ocean_history.json`，輸出 `premarket_brief.json`；依 04_Peter §4 三班參與表只排序戰術層（題材觀察池、被動卡娃、汪洋）主身分的買入加碼卡（強勢評分→28 天持續性→量比），核心／避險層買入卡列 `excluded`、觀察層不參與；確認戰報基準日是否為前一交易日（讀 `holidays.txt`）；警示＝接近停損（<3%）、高於甜蜜區上緣（>3%）勿追高、RSI≥75、費半前夜 ≤−2%（**門檻為暫定值，只影響提示文字**）。action 原樣抄錄，FinMind 0 次（yfinance 隔夜 3 檔）。新排程 `Moly-PreMarket`（一～五 08:00，經 `run_hidden.pyw`，StartWhenAvailable、限時 30 分），`C:\Moly\premarket_start.ps1` 比照 moly_start 交易日判斷、過 09:00 補跑即跳過、寫獨立 `premarket_ps.log`、python 未執行或結束碼為空回 1。④ **驗證**：`run_all.py` 4 組全過 —— gates 197＋git_sync 22＋黃金樣本 1509/1509＋盤前班 33 項；`Start-ScheduledTask Moly-PreMarket` 08:11 實測結果碼 0、排序 23 檔（維持 6／警示 17，費半前夜 −4.69%）、排除 7 檔、推送 `e791b01`。⑤ **未驗／風險**：重構後的 radar.py 尚未實際連網全跑（首次為 12-11 20:39 `Moly-Daily`，同時是 V9.8 四層＋標記首次排程實跑）；`schedule_progress.ps1` 看板尚未列入 Moly-PreMarket；盤前班尚無前端頁面讀取 `premarket_brief.json`。 |
 | 2026-12-10 | V9.8 UI | **三分頁同步洋流潮感外皮 TIDE POP SKIN**（JW 指示）：`mengong.html`／`stellar_blueprint.html`（Tailwind 淺色）與 `warroom.html`（自帶極光深色）原本各自一套樣式、無 KF-V2，故不搬 index 的覆寫層，改各頁 `<head>` 加同一段 `<style id="tp-skin">`（三頁逐字相同，頁別差異只在 body 的 `tp-day`／`tp-night` 與末段「頁別覆寫」）：① 頂端新增統一品牌頁首 `.tp-band`（洋流章＋「彼」漸層章＋彼夫有責戰情室／子頁名＋「← 返回戰情室」膠囊，極光漸層＋流動浪緣），取代各頁原本的返回連結（孟恭 nav 內連結、藍圖固定左上按鈕、抱爆報 `.back-link` 已移除，`.back-link` 樣式保留未刪）；② 背景加洋流光斑 `.tp-ocean`；③ 頁別：孟恭 nav 改玻璃吸頂、`.navy-card` 玻璃圓角、AI 彙整框改品牌漸層、區塊標題漸層字、篩選鈕選中漸層；藍圖 h1 漸層字；抱爆報 h1 漸層字＋分析師卡陰影與 hover 微浮。資料邏輯、React 元件、JS 一律未動；`prefers-reduced-motion` 時靜止。驗證：三頁桌機與行動版（375px）實測不跑版、無 console 錯誤；三頁未有日航／夜航切換（沿用各頁原本明暗）。 |
 | 2026-12-10 | V9.8 UI | **index.html「洋流潮感 TIDE POP」換膚**（JW 指示「太僵硬、不夠品牌感，要更接近 Z 世代洋流氛圍」，Zoey 設計）：於 KF-V2 樣式末端疊加只作用於 index.html 的覆寫層，結構／id／資料邏輯不動、零 API。① 背景改四色洋流光斑（青／藍／紫／粉）緩慢漂移＋泡泡顆粒；頁首改極光漸層並加流動浪緣；② 大標改 Noto Sans TC 900 漸層字（`--f-d` 改無襯線，字型連結補 900 字重）；狀態列、公告、搜尋框、按鈕、分段切換改玻璃膠囊；KPI 改四顆玻璃泡泡卡；魚池導覽改浮動玻璃膠囊列（選中為漸層實底）；個股卡 18px 圓角玻璃＋hover 微浮，買入卡改三色漸層框＋外光暈，買入按鈕改梅紅→紫漸層（白字對比 ≥5.3）。③ 順修：`html,body` 的 `overflow-x:hidden` 使 body 成為捲動容器、魚池導覽 sticky 失效（改版前即存在），改 `overflow-x:clip` 恢復吸頂。④ **刻意偏離 KF-V2 §12 動態守則**（允許背景漂移、浪緣、hover 微浮與玻璃陰影），`prefers-reduced-motion` 時全數靜止；站台仍為 KF-V2，尚未同步。⑤ 驗證：本機預覽夜航／日航、桌機／行動版（375px）實測可讀不跑版、無 console 錯誤。同日 **`grace.html` 同步**（JW 指示）：共用段（Token、背景、頁首、日誌頭、膠囊按鈕、區塊標、頁尾）與 index.html 逐字相同，**改一邊須同步另一邊**；另加 grace 專屬覆寫 — 題材總覽與港口條目改玻璃圓角卡、成鏈港口改青→紫→粉漸層框、熱度條漸層、主題鏈連線改流動漸層、航線帳本改漸層軸線、連動矩陣圓角格、深度專題玻璃卡；兩主題與行動版實測正常、無 console 錯誤。 |
 | 2026-12-10 | V9.8 | **魚池分類「四層＋標記」**（V10 藍圖 A1～A3，JW 12-10 拍板；A4 定案 V9.8 自 12-10 開工；規格正本 `docs/05_Team_stock/V10_藍圖/04_Peter_魚池重設計.md` §3.9）：① `radar.py` 新增 `POOL_LAYERS`／`POOL_PRIORITY`／`POOL_DISPLAY_NAMES`（不改 `POOL_SETTINGS` 結構），import 時斷言每個輸出池鍵皆有分層；新增純函式 `_assign_primary_pool`（跨池主身分：避險＞核心＞題材＞汪洋＞候補，猛虎為標記不競逐，未設層池鍵報錯）、`_persistence_badge`／`_window_hits`（與猛虎晉升同口徑的 28 天窗口次數）、`_build_pool_meta`；戰報新增頂層 `pool_meta`、卡片 `primary_pool`、汪洋卡 `persistence_badge`。**訊號、名單、`pools` 鍵名、`dashboard_stats`、猛虎輸出一律不變**，零 API。② `index.html`：魚池依核心→戰術→避險→觀察→標記分組並加層標題；測試員顯示「題材候補區」（讀 `pool_meta.display_name`，舊戰報退回原名）；猛虎改預設收合；卡片加「持續性 n 次」與非主身分處「主身分：○○」徽章；版本徽章、航行公告、頁尾、規則說明升 V9.8。③ **驗證**：`tests/test_gates.py` 新增 ⑬ 段 32 項（2308／2344／2327→楓大、4716→彼神黃金、4749／8299→題材、姊夫 ETF→姊夫、冪等、未設層報錯、徽章窗口邊界），gates 165 → **197 項**＋git_sync 22 項全過；以 12-10 實際戰報離線套用，既有欄位逐欄一致（只多新增欄位）；`grace_theme_gen.py` 新舊戰報產出完全相同；瀏覽器實測新／舊戰報皆正常渲染、兩主題無 console 錯誤。未驗：`backtest_generator.py`（需連網，僅讀既有欄位）。|
