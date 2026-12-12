@@ -55,3 +55,6 @@ Thumbs.db
 # === 集團總部機密保護 ===
 AI_Magic_Workspace/
 *.csv
+
+# === V9.9 歷史訊號回測價格快取（aftersales/price_cache.py 產出，可重建，不進版控）===
+aftersales/.cache/
