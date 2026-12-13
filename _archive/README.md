@@ -18,6 +18,7 @@
 | `moly_ps_legacy_20260709.log` | 2026-07-09 | 編碼修復事件的歷史保留（UTF-16 污染） | `moly_ps.log` |
 | `institutional_investors_test.csv` | 2026-05-09 | `finmind_gateway testing/` 唯一殘留檔，父層兩級皆為空殼目錄，已一併移除 | 無（測試資料） |
 | `yongguang_transcript.txt` | 2026-06-14 | 逐字稿素材暫存，非系統檔案 | 無 |
+| `stellar_blueprint.html` | 2026-12-13 | 深海戰術藍圖（雙頂／雙底型態工具頁，V8.9）。不讀戰報、與選股系統脫鉤；唯一動態功能「聲納掃描」依賴的公開 CORS 代理 12-13 實測失效（corsproxy.io 401 需 API key、allorigins.win 520），JW 決議下架、之後另想新創意。頁內 tp-skin 樣式與 mengong／warroom 同源 | 無（型態知識保留於 `docs/05_Team_stock/Joe_SKILL.md`） |
 
 ## 同時清除的殘留（無保留價值，未歸檔）
 

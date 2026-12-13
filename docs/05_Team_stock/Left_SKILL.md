@@ -23,7 +23,6 @@ Left 不負責底層架構設計與演算法優化，此類任務由研發長 Ri
 - **已知 Bug 修復**：依 Bug 清單逐一修復，記錄根因與防護措施
 - **多分頁前端響應式 UI**：確保下列頁面在手機與桌機瀏覽不跑版、整合視覺修改：
   - `index.html`（戰情室主頁，V9.1 UI）
-  - `stellar_blueprint.html`（深海戰術藍圖，V8.9）
   - `mengong.html`（孟恭的道路指引）
   - `warroom.html`（辰希抱爆報）
   - `grace.html`（Grace 被動元件題材分頁，2026-06-27 上線）
@@ -107,7 +106,7 @@ index.html 排列優化 P1–P4，純前端、零 API 影響。Left 維護時須
 |---|---|---|
 | 核心引擎 | `radar.py`（V9.0） | 實彈測試對象（核心邏輯改動須 Right 授權） |
 | 自動推送 | `git_sync.py` | 全系統唯一推送實作（預設 5 個戰報檔，可帶 files 參數；含 `.git_sync.lock` 互斥鎖） |
-| 前端五分頁 | `index.html` / `stellar_blueprint.html` / `mengong.html` / `warroom.html` / `grace.html` | 響應式 UI 維護主戰場 |
+| 前端四分頁 | `index.html` / `mengong.html` / `warroom.html` / `grace.html` | 響應式 UI 維護主戰場 |
 | 維運日誌 | `log_report.json` | 實彈測試驗收（status）；推送狀態另見本機 `push_status.json` |
 | 手動備援 | `.github/workflows/manual_radar_update.yml` | GitHub Actions 手動觸發（僅 workflow_dispatch） |
 | 專屬工具 Skill | `skills/karpathy-coder/SKILL.md` | commit 前程式碼紀律守門 |
@@ -135,7 +134,7 @@ index.html 排列優化 P1–P4，純前端、零 API 影響。Left 維護時須
 - Git 版本控制與分支管理
 - Python 程式除錯與 Bug 修復
 - 實彈測試執行與結果驗證（含 push_status 確認）
-- 多分頁前端響應式設計調整（index / stellar_blueprint / mengong / warroom / grace）
+- 多分頁前端響應式設計調整（index / mengong / warroom / grace）
 - V9.1/V9.2 UI 機制維護（POOL_ORDER / sortStocks / viewMode / localStorage 記憶 / sticky 圖層 / 極光玻璃／泡泡糖波浪雙主題樣式）
 - log_report.json 產出品質確認
 

@@ -40,7 +40,6 @@ Zoey 是 Team Stock 的投資行銷創意長，負責將量化選股數據轉化
 - **版本徽章與標語**：標題徽章隨引擎升版同步（現行 `V9.7 UI`），核心引擎標語「核心引擎 V9.7 上線｜六大題材觀察＋題材鏈：CCL/PCB/玻纖布/樹脂・記憶體/HDD・封測・散熱/電源・資安/軟體・特用化學，連動題材於 Grace 頁置頂成鏈｜猛虎晉升 28 天滑動窗口｜停牌／資料落後守門：當日無成交或股價日期落後即暫停訊號｜全市場空跑保護：資料整批失敗即中止，保留前一輪戰報不覆寫｜姊夫爆發小魚池為貴金屬ETF戰術池（黃金／黃金正2／黃金反1／白銀）｜本地無菌主算 + 雲端靜態展示｜創造 × 創新 × 創意 × 全能」（2026-10-19 V9.7 起；前為 V9.2 的姊夫爆發小魚池動態短線引擎標語）
 - **宇宙海洋視覺**：星空層（`body::before` 多層 radial-gradient 星點，與既有 canvas/SVG 疊加）
 - **分頁生態（導覽列入口卡片）**：
-  - `stellar_blueprint.html` — 深海戰術藍圖（雙峰巨礁／雙子海溝 型態分析；**型態邏輯由 Joe 主責**，Zoey 負責頁面視覺與沙盤 UI）
   - `mengong.html` — 孟恭的道路指引（股癌 PODCAST 集數彙整）
   - `warroom.html` — 辰希抱爆報
 - **回測績效區塊（V8.4）**：讀 `backtest_report.json`，展示各魚池 5/30/126 日勝率、平均報酬、超額報酬，支援展開個股明細
@@ -97,7 +96,7 @@ Zoey 是 Team Stock 的投資行銷創意長，負責將量化選股數據轉化
 
 - 使用 Chart.js（已整合於 index.html），不引入額外重型框架
 - 色彩：戰情室深海藍／金色調 + V8.9 星雲視覺，符合「彼夫有責」品牌風格
-- 多分頁視覺一致性：主頁與 stellar_blueprint／mengong／warroom 共用品牌色系與入口卡片風格
+- 多分頁視覺一致性：主頁與 mengong／warroom 共用品牌色系與入口卡片風格
 - 所有 UI 修改需通知 Left 執行實彈測試，確認 HTML 結尾完整性（`</html>`）與分頁不跑版
 
 ---
@@ -109,7 +108,7 @@ Zoey 是 Team Stock 的投資行銷創意長，負責將量化選股數據轉化
 | 連結對象 | 路徑 | Zoey 的用途 |
 |---|---|---|
 | 主戰場 | `index.html`（V9.1 UI） | Dashboard 2.0 + P1–P4 排列機制的視覺規劃 |
-| 品牌分頁 | `stellar_blueprint.html` / `mengong.html` / `warroom.html` / `grace.html` | 多分頁品牌視覺一致性 |
+| 品牌分頁 | `mengong.html` / `warroom.html` / `grace.html` | 多分頁品牌視覺一致性 |
 | 資料源三檔 | `plum_blossom_data.json` / `backtest_report.json` / `log_report.json` | 視覺化欄位的資料依據 |
 | 實作夥伴 | `docs/05_Team_stock/Left_SKILL.md` | UI 修改須交 Left 實彈測試（HTML 結尾完整性 + 不跑版） |
 

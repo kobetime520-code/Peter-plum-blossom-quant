@@ -114,7 +114,7 @@ Joe 是 Team Stock 的技術面研究員，隸屬於 JW 指揮官的研究團隊
 
 ## 深海戰術藍圖：雙頂／雙底型態戰術（V8.9，併入 Joe 技術面）
 
-工具頁：`stellar_blueprint.html`（獨立分頁，純前端運算，零 FinMind 消耗）。Joe 負責型態訊號解讀與實戰判斷。
+原工具頁 `stellar_blueprint.html` 已於 2026-12-13 下架並歸檔至 `_archive/`（聲納掃描依賴的公開 CORS 代理失效）；以下型態知識仍為 Joe 技術判讀依據。
 
 ### 型態定義
 
@@ -161,7 +161,6 @@ Joe 是 Team Stock 的技術面研究員，隸屬於 JW 指揮官的研究團隊
 |---|---|---|
 | 核心引擎 | `radar.py`（V9.2） | 技術/量能評分、ATR 停損、A2 RSI 上限的邏輯源頭 |
 | 每日戰報 | `plum_blossom_data.json` | 汪洋大魚/猛虎池技術面欄位解讀 |
-| 深海戰術藍圖 | `stellar_blueprint.html` | 雙頂/雙底型態偵測工具頁 |
 | 週回測報告 | `backtest_report.json`（週六 06:00 產出） | 5/30/126 日勝率驗證技術訊號有效性 |
 | ATR 停損測試 | `test_atr_stop.py` | 動態停損邏輯驗證腳本 |
 | 大盤環境測試 | `test_market_regime.py` | 三段式環境判定驗證腳本 |
