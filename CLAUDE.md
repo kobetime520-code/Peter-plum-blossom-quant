@@ -66,6 +66,8 @@
 
 手動備援：GitHub Actions 頁面觸發 `manual_radar_update.yml`（workflow_dispatch）。
 
+> 📝 **Claude 桌面 App 排程（非 Windows 工作排程器）**：`mengong-weekly-notes`（每週日 22:00，2026-12-13 建立，Auto 模式）—— 為 `mengong_logs.json` 中 `auto: true` 的條目依第三方收聽筆記（pathfindernote.substack.com 等）改寫 type／sentiment／emotion／tags／tldr／action 並附 `ref`，經 `git_sync` 只推該檔；筆記未出的集數保留自動條目、下週重試。**需 App 開啟且電腦醒著**，錯過則於下次開 App 時補跑。任務檔：`%USERPROFILE%\.claude\scheduled-tasks\mengong-weekly-notes\SKILL.md`。
+
 ---
 
 ## 🐠 魚池設定（Pool Settings）
