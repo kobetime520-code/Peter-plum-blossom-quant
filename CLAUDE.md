@@ -61,7 +61,7 @@
 | `Moly-Daily` | 週一～五 20:39 | `C:\Moly\moly_start.ps1` → radar.py 掃描 + git_sync 推送 |
 | `Moly-GraceDaily` | 每日 06:00 | `C:\Moly\grace_start.ps1` → grace_theme_gen.py 題材更新 |
 | `Moly-BacktestWeekly` | 週六 06:00 | `C:\Moly\backtest_start.ps1` → backtest_generator.py 週回測 |
-| `MengongAuto_Daily` | 每日 21:00 | `mengong_auto_run.bat` → 孟恭道路指引彙整（無需 API） |
+| `MengongAuto_Daily` | 每日 21:00 | `mengong_auto_run.bat` → 孟恭道路指引彙整（無需 API）；**週日另補歷史航跡典藏庫 `mengong_logs.json`**（V2.2，2026-12-13） |
 | `Moly-PreMarket` | 週一～五 08:00 | `C:\Moly\premarket_start.ps1` → premarket.py 盤前班（B5 只排序／確認／警示，FinMind 0 次；2026-12-11 新增） |
 
 手動備援：GitHub Actions 頁面觸發 `manual_radar_update.yml`（workflow_dispatch）。
@@ -318,6 +318,7 @@ action = "買入加碼" if close_price >= ma5 and inst_buy_30d > 0 else "靜候�
 
 | 日期 | 版本 | 說明 |
 |---|---|---|
+| 2026-12-13 | — | **孟恭歷史航跡典藏庫改週更**（JW 指示「mengong_logs.json 定期一週更新一次」）：該檔原為手動維護、停在 2026-05-23（EP664）。`mengong_auto.py` V2.1 → **V2.2**：沿用 `MengongAuto_Daily`（不新增排程），**週日 21:00** 把 RSS 最新 8 集中典藏庫沒有的集數補成自動條目（`auto: true`），與每日彙整同一次 `git_sync` 推送；`--logs` 可手動強制。規則：既有條目以 id 為鍵**永不覆寫**（人工改寫自動條目後也不會被蓋回）；主題比對只取標題＋描述第一行金句（業配常含「風險控管」等字會誤命中）；多空與情緒溫度無從判讀，留空不猜；典藏庫出錯不拖垮每日彙整推送。`mengong.html`：自動條目顯示「🤖 自動」徽章、無情緒值時隱藏溫度計、集數標題連到原影片、截止日提示改為週更說明。新增 `tests/test_mengong_logs.py`（15 項）入 `run_all.py`，8 組全過；以 12-12 RSS 離線預演新增 EP715～EP722 共 8 集，8 集金句皆未命中主題規則（摘要為「未經人工判讀」）。**限制**：RSS 只給最新 8 集，EP665～EP714 空窗補不回來；自動條目內容只是線索，需人工補註才有判讀價值。首次實跑為 12-13（日）21:00。 |
 | 2026-12-13 | — | **AGENTS.md 納入版控＋同步規則**（JW 指示）：AGENTS.md（Codex 用協作記憶檔）原停在 2026-10-20 的 V9.7 且未進版控，改由正本整份產生並推上 main（`d4793a2`）。新增 `tools/sync_agents_md.py`（沿用首版手工換名規則；`--check` 只比對）；`tests/run_all.py` 加入「AGENTS.md 同步」一組，正本改了沒同步即失敗；「📖 文件分工」表補列 AGENTS.md。 |
 | 2026-12-13 | — | **下架深海戰術藍圖 `stellar_blueprint.html`**（JW 指示）：頁面不讀戰報、與選股系統脫鉤；唯一動態功能「聲納掃描」靠公開 CORS 代理抓 Yahoo，12-13 本機實測兩個代理皆失效（corsproxy.io 401 需 API key、allorigins.win 520）。曾列 V9.9 候選「型態偵測移至 radar 端」，JW 改決下架、之後另想新創意。`git mv` 至 `_archive/`（README 記停用原因）；`index.html` 移除分頁入口按鈕（版本歷程舊文字保留）；tp-skin 由三頁同步改為 mengong／warroom 兩頁；Joe／Left／Zoey SKILL 移除頁面引用（雙頂／雙底型態知識保留於 Joe）；V10 藍圖候選項標記撤銷。GitHub Pages 該網址推送後成 404。 |
 | 2026-12-11 | V9.8 | **V10 藍圖 16 項拍板後的四項落地**（JW 12-11 晚拍板、指示「四件一起做」；拍板全文見 `docs/05_Team_stock/V10_藍圖/00_V10_藍圖總覽.md` §5.0）：① **C7 ^TWII 失敗預設改中性**：`_calc_market_regime` 的 default 由多頭（2000／1.2／1.00／80）改為中性（2500／1.35／0.92／75），note 改「套用中性門檻」；只在 ^TWII 抓取失敗或不足 65 筆時生效，正常日零影響。② **D6 009828 移出姊夫池**：`POOL_SETTINGS` 與 `JIEFU_ETF_PARAMS` 刪除 009828，姊夫池 5 → 4 檔（純貴金屬），每日少 1～2 次 FinMind；009828 不再出現在戰報任何魚池（「改列 CCL/PCB 參考 ETF」尚未實作，題材池目前只收個股）。index.html 池說明、`Joe_SKILL.md` 參數表、`Grace_SKILL.md`、`docs/05_Team_stock/README.md` 同步。③ **C6 RSI 文件更正**：核心指標表由「Wilder 平均法」改為實況「簡單平均 SMA」，程式未動；改 Wilder 列 V9.9 評估。④ **F5 前端主題章節補登**：改寫為 KF-V2＋TIDE POP 現況，並註記 F6「V10 頁取代首頁」決策。⑤ **驗證**：`run_all.py` 4 組全過 —— gates 197 → **195 項**（009828 移除使迴圈式斷言少 3 項：參數齊全、停損區間、主身分；新增「009828 不在任何魚池」1 項；^TWII 兩項改斷言中性）＋git_sync 22＋盤前班 33＋黃金樣本 **1509/1509 未重建**（_calc_market_regime 不在樣本內；009828 案例以凍結卡片輸入，結果不變）。⑥ **未驗**：首次實跑為 12-14（一）20:39 Moly-Daily。 |

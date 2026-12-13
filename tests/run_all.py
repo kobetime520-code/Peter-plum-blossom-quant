@@ -11,6 +11,7 @@ tests/run_all.py — 離線測試批次入口（稽核 D3）
   test_golden_sample.py  V9.8 P0 黃金樣本（factory/ 重構前凍結；既有欄位 100% 一致、只允許新增欄位）
   test_signal_backtest.py  V9.9 歷史訊號回測 replay_loader（暫存 git repo 手造戰報，零 API）
   test_data_audit.py       V9.9 回測資料品質稽核（手造價格序列：缺日／價差／跳空／停牌回溯，零 API）
+  test_mengong_logs.py     孟恭歷史航跡典藏庫週更（mengong_auto V2.2；手造 RSS，不連網、不寫檔）
   tools/sync_agents_md.py  AGENTS.md 是否與 CLAUDE.md 同步（--check；不同步請執行該工具重新產生）
 
 不納入批次（需連網，請手動執行）：
@@ -33,6 +34,7 @@ import test_golden_sample
 import test_premarket
 import test_signal_backtest
 import test_data_audit
+import test_mengong_logs
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools"))
 import sync_agents_md
@@ -49,6 +51,7 @@ SUITES = [
     ("V9.8 盤前班", test_premarket.main),
     ("V9.9 訊號回測讀取器", test_signal_backtest.main),
     ("V9.9 資料品質稽核", test_data_audit.main),
+    ("孟恭典藏庫週更", test_mengong_logs.main),
     ("AGENTS.md 同步", _check_agents_md),
 ]
 

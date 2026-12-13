@@ -505,8 +505,8 @@ async function loadLogs() {
     filterLogs();
     document.getElementById('logCount').textContent = `${logData.length} / ${logData.length} 筆`;
 
-    // 凍結資料標註（稽核 E4／F-14）：mengong_logs.json 為手動維護、無自動寫入者，
-    // 陣列本身無 metadata，故取資料中最新的 date 當作截止日，避免被誤認為即時值。
+    // 資料截止日標註（稽核 E4／F-14 → 2026-12-13 改週更）：mengong_auto.py V2.2 起
+    // 每週日 21:00 補入新集數（auto 條目為規則式摘要），陣列無 metadata，故取最新 date。
     const note = document.getElementById('logsFrozenNote');
     if (note && logData.length) {
         const latest = logData
@@ -515,7 +515,7 @@ async function loadLogs() {
             .sort()
             .pop();
         if (latest) {
-            note.textContent = `📌 手動維護典藏庫 · 資料截至 ${latest}（不隨每日 21:00 排程更新）`;
+            note.textContent = `📌 典藏庫每週日 21:00 自動補入新集數 · 資料截至 ${latest}（🤖 自動條目為標題關鍵字摘要，未經人工判讀）`;
             note.style.display = 'inline-block';
         }
     }
@@ -542,7 +542,8 @@ function renderLogs(data, kw='') {
         return;
     }
     container.innerHTML = data.map(item => {
-        const emotion  = item.emotion  ?? 50;
+        const hasEmotion = typeof item.emotion === 'number';
+        const emotion  = hasEmotion ? item.emotion : 50;
         const sentiment = item.sentiment || '';
         const type     = item.type     || '';
         const quote    = item.quote    || '';
@@ -560,21 +561,22 @@ function renderLogs(data, kw='') {
                     </span>
                     ${type      ? `<span class="type-badge type-${type}">${type}</span>` : ''}
                     ${sentiment ? `<span class="sentiment-badge sentiment-${sentiment}">${sentiment==='多'?'📈':sentiment==='空'?'📉':'↔️'} ${sentiment}</span>` : ''}
-                    <h5 class="text-lg font-bold text-deep-navy">${h(item.id)} | ${h(item.title)}</h5>
+                    ${item.auto ? `<span class="text-xs font-bold bg-slate-100 text-slate-500 px-2 py-0.5 rounded border border-slate-200" title="每週日自動補入，依標題與金句關鍵字產生，未經人工判讀">🤖 自動</span>` : ''}
+                    <h5 class="text-lg font-bold text-deep-navy">${item.link ? `<a href="${item.link}" target="_blank" rel="noopener" class="hover:underline">` : ''}${h(item.id)} | ${h(item.title)}${item.link ? '</a>' : ''}</h5>
                 </div>
                 <div class="flex flex-wrap gap-1.5 flex-shrink-0">
-                    ${item.tags.map(t=>`<span class="tag-pill">${h('#'+t)}</span>`).join('')}
+                    ${(item.tags||[]).map(t=>`<span class="tag-pill">${h('#'+t)}</span>`).join('')}
                 </div>
             </div>
 
-            <!-- 情緒溫度計 -->
-            <div class="flex items-center gap-3 mb-4">
+            <!-- 情緒溫度計（自動條目無法判讀情緒，不顯示） -->
+            ${hasEmotion ? `<div class="flex items-center gap-3 mb-4">
                 <span class="text-xs text-gray-400 flex-shrink-0">情緒溫度</span>
                 <div class="emotion-bar-wrap flex-1">
                     <div class="emotion-bar" style="width:${emotion}%;background:${eColor}"></div>
                 </div>
                 <span class="text-xs font-bold flex-shrink-0" style="color:${eColor}">${emotion}</span>
-            </div>
+            </div>` : ''}
 
             <!-- 關鍵金句 -->
             ${quote ? `<div class="bg-slate-50 border-l-2 border-slate-300 px-3 py-2 mb-4 rounded-r-lg">
@@ -659,7 +661,7 @@ function smartReply(query) {
     // 查歷史航跡
     const matched = logData.filter(l =>
         l.title.toLowerCase().includes(q) ||
-        l.tags.some(t => t.toLowerCase().includes(q)) ||
+        (l.tags||[]).some(t => t.toLowerCase().includes(q)) ||
         l.tldr.toLowerCase().includes(q)
     );
     if (matched.length) {

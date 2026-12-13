@@ -1,9 +1,12 @@
 """
 孟恭的道路指引 — 全自動彙整腳本
-版本：V2.1 | 2026-08-01
+版本：V2.2 | 2026-12-13
 
 排程時間（台灣時間）：
-    每天 21:00（晚上 9 點）
+    每天 21:00（晚上 9 點）；週日另補歷史航跡典藏庫 mengong_logs.json（V2.2）
+
+V2.2：典藏庫週更 —— 週日把 RSS 中典藏庫沒有的集數補成自動條目（auto: true），
+    既有條目永不覆寫；手動強制：python mengong_auto.py --logs
 
 流程：
     1. 抓取 YouTube RSS（股癌頻道最新影片）— 公開來源，無需 API
@@ -21,6 +24,7 @@ V2.1（稽核 D1／F-09）：移除自帶的 git add/commit/push 旁路，
 
 import os
 import re
+import sys
 import json
 import requests
 import xml.etree.ElementTree as ET
@@ -164,6 +168,116 @@ def generate_summary_local(videos: list[dict]) -> str:
 
 
 # ==========================================
+# 2b. 歷史航跡典藏庫週更（V2.2，2026-12-13）
+# ==========================================
+# mengong_logs.json 原為手動維護（最後一筆 2026-05-23），V2.2 起每週日 21:00
+# 由本排程把 RSS 中「典藏庫還沒有的集數」補成自動條目：
+#   - 既有條目（含人工撰寫者）以 id 為鍵，永不覆寫；人工改寫自動條目後也不會被蓋回
+#   - 比對文字只取標題＋描述第一段（節目金句），不含業配文——
+#     業配常出現「投資要做好風險控管」等字眼，會誤觸主題規則
+#   - 多空情境與情緒溫度無法從標題判讀，留空（不猜），前端隱藏溫度計
+#   - RSS 只給最新 8 集（約 4 週），漏跑一兩次週日仍可補齊；更早的空窗補不回來
+LOGS_JSON       = "mengong_logs.json"
+LOGS_UPDATE_DAY = 6        # datetime.weekday()：6＝週日
+# 主題（THEME_RULES 名稱）→ 典藏庫類型（前端篩選鈕：操作／心態／產業）
+THEME_TO_TYPE = {
+    "風險控管": "操作", "高位 / 回調修正": "操作",
+    "市場情緒 / 心態": "心態",
+    "台積電 / 權值股": "產業", "AI 題材": "產業", "財報 / 基本面": "產業", "升降息 / 總經": "產業",
+}
+
+
+def _episode_quote(description: str) -> str:
+    """描述第一段第一行＝節目金句（其後多為業配）。"""
+    return (description or "").strip().split("\n")[0].strip()[:40]
+
+
+def _tw_date(pub: str) -> str:
+    """RSS published（UTC ISO）→ 台灣日期 'YYYY.MM.DD'；解析失敗回空字串。"""
+    try:
+        return datetime.fromisoformat(pub).astimezone(TW_TZ).strftime("%Y.%m.%d")
+    except (TypeError, ValueError):
+        return ""
+
+
+def build_log_entry(video: dict) -> dict | None:
+    """把一支 RSS 影片轉成典藏庫自動條目；非 EP 集數（無集數標籤）回 None。"""
+    title = video.get("title", "") or ""
+    ep = _episode_label(title)
+    if not re.fullmatch(r"EP\d+", ep):
+        return None
+    quote = _episode_quote(video.get("description", ""))
+    after_pipe = title.split("|", 1)[1].strip() if "|" in title else ""
+    # 集數標題多為單一 emoji；偶有整句（如 EP719 跑步紀錄），只有短的才當前綴
+    prefix = after_pipe if after_pipe and len(after_pipe) <= 4 else ""
+    disp_title = " ".join(x for x in (prefix, quote or after_pipe) if x) or ep
+
+    text = f"{title} {quote}".lower()
+    themes = [(name, sentence) for name, kws, sentence in THEME_RULES
+              if any(k in text for k in kws)]
+    if themes:
+        tldr = themes[0][1]
+        action = "自動摘要僅依標題與金句關鍵字比對，操作細節請收聽原集後人工補註。"
+    else:
+        tldr = (f"本集金句「{quote}」未命中主題規則，重點未經人工判讀，請收聽原集。"
+                if quote else "本集重點未經人工判讀，請收聽原集。")
+        action = "待人工補註戰術行動。"
+
+    return {
+        "id": ep,
+        "title": disp_title,
+        "date": _tw_date(video.get("pubDate", "")),
+        "source": "youtube",
+        "link": video.get("link", ""),
+        "type": THEME_TO_TYPE.get(themes[0][0], "") if themes else "",
+        "sentiment": "",
+        "emotion": None,
+        "tags": [name for name, _ in themes][:3],
+        "quote": quote,
+        "tldr": tldr,
+        "action": action,
+        "auto": True,
+    }
+
+
+def merge_logs(existing: list[dict], videos: list[dict]) -> tuple[list[dict], int]:
+    """只新增典藏庫沒有的集數；既有條目原樣保留。回傳（合併後依日期降序, 新增數）。"""
+    have = {str(x.get("id", "")).upper() for x in existing}
+    added = []
+    for v in videos:
+        entry = build_log_entry(v)
+        if entry and entry["id"] not in have:
+            added.append(entry)
+            have.add(entry["id"])
+    merged = list(existing) + added
+    # 日期格式 'YYYY.MM.DD' 或 'YYYY.MM'，字串排序即時間序；同日以集數大者在前
+    merged.sort(key=lambda x: (str(x.get("date", "")),
+                               int(re.sub(r"\D", "", str(x.get("id", ""))) or 0)),
+                reverse=True)
+    return merged, len(added)
+
+
+def update_logs(videos: list[dict]) -> bool:
+    """週更典藏庫；有新增才寫檔並回 True。RSS 失敗（videos 為空）時不動檔案。"""
+    print(f"[週更] 📚 歷史航跡典藏庫 {LOGS_JSON}...")
+    if not videos:
+        print("      ⚠️ 無 RSS 資料，典藏庫不更新")
+        return False
+    path = os.path.join(REPO_DIR, LOGS_JSON)
+    with open(path, encoding="utf-8") as f:
+        existing = json.load(f)
+    merged, n = merge_logs(existing, videos)
+    if n == 0:
+        print("      ✅ 無新集數，典藏庫不變")
+        return False
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(merged, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    print(f"      ✅ 新增 {n} 集（共 {len(merged)} 筆）")
+    return True
+
+
+# ==========================================
 # 3. 寫入 JSON
 # ==========================================
 def write_output(videos: list[dict], summary: str) -> None:
@@ -185,7 +299,7 @@ def write_output(videos: list[dict], summary: str) -> None:
 # ==========================================
 # 4. Git commit + push（V2.1：改走共用的 git_sync）
 # ==========================================
-def git_push() -> None:
+def git_push(extra_files: list[str] | None = None) -> None:
     """
     改由 git_sync.sync_to_github 統一推送（稽核 D1／F-09）。
 
@@ -197,14 +311,16 @@ def git_push() -> None:
     """
     print(f"[4/4] 🚀 交由 git_sync 推送...")
     today = datetime.now(TW_TZ).strftime("%Y-%m-%d %H:%M")
+    files = [OUTPUT_JSON] + list(extra_files or [])
     ok = sync_to_github(
-        files=[OUTPUT_JSON],
-        commit_msg=f"🤖 自動彙整：孟恭道路指引 {today}",
+        files=files,
+        commit_msg=f"🤖 自動彙整：孟恭道路指引 {today}"
+                   + ("（含典藏庫週更）" if extra_files else ""),
     )
     if ok:
         print(f"      ✅ Push 完成")
     else:
-        print(f"      ❌ 推送未完成，請手動執行：python git_sync.py {OUTPUT_JSON}")
+        print(f"      ❌ 推送未完成，請手動執行：python git_sync.py {' '.join(files)}")
 
 
 # ==========================================
@@ -219,7 +335,16 @@ if __name__ == "__main__":
     videos  = fetch_youtube_videos(CHANNEL_ID, FETCH_COUNT)
     summary = generate_summary_local(videos)
     write_output(videos, summary)
-    git_push()
+
+    # 典藏庫每週日更新一次；--logs 可手動強制
+    extra = []
+    if "--logs" in sys.argv or datetime.now(TW_TZ).weekday() == LOGS_UPDATE_DAY:
+        try:
+            if update_logs(videos):
+                extra.append(LOGS_JSON)
+        except Exception as e:   # 典藏庫出錯不得拖垮每日彙整推送
+            print(f"      ❌ 典藏庫週更失敗（每日彙整照常推送）：{e}")
+    git_push(extra)
 
     print("=" * 55)
     print("✅ 全部完成")
