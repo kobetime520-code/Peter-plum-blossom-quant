@@ -561,6 +561,7 @@ function renderLogs(data, kw='') {
                     </span>
                     ${type      ? `<span class="type-badge type-${type}">${type}</span>` : ''}
                     ${sentiment ? `<span class="sentiment-badge sentiment-${sentiment}">${sentiment==='多'?'📈':sentiment==='空'?'📉':'↔️'} ${sentiment}</span>` : ''}
+                    ${item.ref ? `<a href="${item.ref}" target="_blank" rel="noopener" class="text-xs text-slate-500 bg-slate-50 px-2 py-0.5 rounded border border-slate-200 hover:underline" title="摘要依據之第三方收聽筆記，非節目原文">📝 參考筆記</a>` : ''}
                     ${item.auto ? `<span class="text-xs font-bold bg-slate-100 text-slate-500 px-2 py-0.5 rounded border border-slate-200" title="每週日自動補入，依標題與金句關鍵字產生，未經人工判讀">🤖 自動</span>` : ''}
                     <h5 class="text-lg font-bold text-deep-navy">${item.link ? `<a href="${item.link}" target="_blank" rel="noopener" class="hover:underline">` : ''}${h(item.id)} | ${h(item.title)}${item.link ? '</a>' : ''}</h5>
                 </div>

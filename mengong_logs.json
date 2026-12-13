@@ -5,14 +5,18 @@
     "date": "2026.12.12",
     "source": "youtube",
     "link": "https://www.youtube.com/watch?v=n0L3iqDL2jg",
-    "type": "",
-    "sentiment": "",
-    "emotion": null,
-    "tags": [],
+    "type": "產業",
+    "sentiment": "空",
+    "emotion": 45,
+    "tags": [
+      "零組件下修",
+      "Neocloud融資",
+      "不上空單"
+    ],
     "quote": "輸到怕了",
-    "tldr": "本集金句「輸到怕了」未命中主題規則，重點未經人工判讀，請收聽原集。",
-    "action": "待人工補註戰術行動。",
-    "auto": true
+    "tldr": "季線下反彈無力，盤面以空方看待；CSP 砍單集中在重複下單的零組件，機櫃總量預估未變，上游晶片與先進封裝未見下修。下週看 Fed 重啟買短債能否改善流動性。",
+    "action": "相信 AI 長線不上空單，但縮小做多力道；避開明確受砍單衝擊的零組件，不頻繁換股。",
+    "ref": "https://pathfindernote.substack.com/p/ep722"
   },
   {
     "id": "EP721",
@@ -20,14 +24,18 @@
     "date": "2026.12.09",
     "source": "youtube",
     "link": "https://www.youtube.com/watch?v=qOGoAbKnPHY",
-    "type": "",
-    "sentiment": "",
-    "emotion": null,
-    "tags": [],
+    "type": "產業",
+    "sentiment": "盤整",
+    "emotion": 45,
+    "tags": [
+      "供應鏈調查",
+      "槓桿檢驗",
+      "資安"
+    ],
     "quote": "爸，我看看就好",
-    "tldr": "本集金句「爸，我看看就好」未命中主題規則，重點未經人工判讀，請收聽原集。",
-    "action": "待人工補註戰術行動。",
-    "auto": true
+    "tldr": "美方 AI 供應鏈調查外溢台灣，組裝廠 Buy&Sell 與 Consignment 模式風險不同；Neocloud 客戶財務槓桿是關鍵，市場出現便宜卻沒人敢買的錯配。",
+    "action": "挑未來一兩季能交出營收獲利的標的，遠期故事暫緩；被套的 AI 硬體不攤平，避免過度槓桿。",
+    "ref": "https://pathfindernote.substack.com/p/ep721"
   },
   {
     "id": "EP720",
@@ -35,14 +43,18 @@
     "date": "2026.12.05",
     "source": "youtube",
     "link": "https://www.youtube.com/watch?v=43zjCA2sU3Q",
-    "type": "",
-    "sentiment": "",
-    "emotion": null,
-    "tags": [],
+    "type": "操作",
+    "sentiment": "盤整",
+    "emotion": 35,
+    "tags": [
+      "主流換手",
+      "衛星與軟體",
+      "停損紀律"
+    ],
     "quote": "我認得這些渣男",
-    "tldr": "本集金句「我認得這些渣男」未命中主題規則，重點未經人工判讀，請收聽原集。",
-    "action": "待人工補註戰術行動。",
-    "auto": true
+    "tldr": "資金由 AI 硬體轉向衛星、軟體與資安，盤面對利空反應加劇；軟體股估值推升快、下修也快，政治風險上升。",
+    "action": "現金維持 15–20%；每筆進場先定 5–10% 資金比例與離手點，停損停利都要設，不讓單一部位虧到三成以上。",
+    "ref": "https://pathfindernote.substack.com/p/ep720"
   },
   {
     "id": "EP719",
@@ -50,14 +62,18 @@
     "date": "2026.12.02",
     "source": "youtube",
     "link": "https://www.youtube.com/watch?v=4c1CAVc7gEM",
-    "type": "",
-    "sentiment": "",
-    "emotion": null,
-    "tags": [],
+    "type": "操作",
+    "sentiment": "盤整",
+    "emotion": 55,
+    "tags": [
+      "反彈減碼",
+      "留現金",
+      "衛星資安"
+    ],
     "quote": "this is the way",
-    "tldr": "本集金句「this is the way」未命中主題規則，重點未經人工判讀，請收聽原集。",
-    "action": "待人工補註戰術行動。",
-    "auto": true
+    "tldr": "反彈收復失土但仍視為反彈，需站上季線並橫盤後才算轉多；衛星題材反彈最強，下一輪可能輪動到資安。",
+    "action": "趁反彈減碼，股票部位降至 80–100%、留 15–20% 現金；不追眾人看好的股票，對漲價最兇的零組件保持懷疑。",
+    "ref": "https://pathfindernote.substack.com/p/ep719"
   },
   {
     "id": "EP718",
@@ -65,14 +81,18 @@
     "date": "2026.11.28",
     "source": "youtube",
     "link": "https://www.youtube.com/watch?v=0UOcbS3l3SQ",
-    "type": "",
-    "sentiment": "",
-    "emotion": null,
-    "tags": [],
+    "type": "操作",
+    "sentiment": "盤整",
+    "emotion": 40,
+    "tags": [
+      "反彈觀察",
+      "CDS灰犀牛",
+      "訂單鬆動"
+    ],
     "quote": "希望順利跑完",
-    "tldr": "本集金句「希望順利跑完」未命中主題規則，重點未經人工判讀，請收聽原集。",
-    "action": "待人工補註戰術行動。",
-    "auto": true
+    "tldr": "洗盤後先當反彈看待，反彈到季線附近轉弱就要提高警覺；訂單鬆動與 CDS、融資成本上升是潛在灰犀牛。",
+    "action": "不加槓桿、保留 15–20% 現金，不接下跌中的股票。",
+    "ref": "https://pathfindernote.substack.com/p/ep718-cds"
   },
   {
     "id": "EP717",
@@ -80,14 +100,18 @@
     "date": "2026.11.25",
     "source": "youtube",
     "link": "https://www.youtube.com/watch?v=6mQCdt-T4qY",
-    "type": "",
-    "sentiment": "",
-    "emotion": null,
-    "tags": [],
+    "type": "操作",
+    "sentiment": "盤整",
+    "emotion": 35,
+    "tags": [
+      "縮圈降槓桿",
+      "漲價題材退潮",
+      "錯殺股"
+    ],
     "quote": "GTA 都不敢這樣編劇",
-    "tldr": "本集金句「GTA 都不敢這樣編劇」未命中主題規則，重點未經人工判讀，請收聽原集。",
-    "action": "待人工補註戰術行動。",
-    "auto": true
+    "tldr": "老黃回任只消除部分技術不確定性，政治與對中限制仍在；漲價缺料題材將因 push out 鬆動，部分設備股已被估值錯殺。",
+    "action": "看不懂就縮小圈子、降槓桿先求活下來；不追已漲過的漲價股，挑被錯殺且不受漲價退潮影響的標的，並設風控上限。",
+    "ref": "https://pathfindernote.substack.com/p/ep717"
   },
   {
     "id": "EP716",
@@ -95,14 +119,18 @@
     "date": "2026.11.21",
     "source": "youtube",
     "link": "https://www.youtube.com/watch?v=TBTMp-Gqieg",
-    "type": "",
-    "sentiment": "",
-    "emotion": null,
-    "tags": [],
+    "type": "操作",
+    "sentiment": "空",
+    "emotion": 20,
+    "tags": [
+      "流動性危機",
+      "斷頭潮",
+      "降槓桿"
+    ],
     "quote": "靠 GTA VI 的籃球和路人打發時間",
-    "tldr": "本集金句「靠 GTA VI 的籃球和路人打發時間」未命中主題規則，重點未經人工判讀，請收聽原集。",
-    "action": "待人工補註戰術行動。",
-    "auto": true
+    "tldr": "熱門股跌停打不開、量縮，融資與質押被動斷頭，屬非自願砍倉的流動性危機；此時基本面與題材暫時失效，解了才有暴力反彈。",
+    "action": "不再往下加碼，等催化打出底部再判斷；先降低槓桿並設定風控上限。",
+    "ref": "https://pathfindernote.substack.com/p/ep716"
   },
   {
     "id": "EP715",
@@ -110,14 +138,18 @@
     "date": "2026.11.18",
     "source": "youtube",
     "link": "https://www.youtube.com/watch?v=he7MpS37yQI",
-    "type": "",
-    "sentiment": "",
-    "emotion": null,
-    "tags": [],
+    "type": "操作",
+    "sentiment": "空",
+    "emotion": 30,
+    "tags": [
+      "老黃交接",
+      "push out",
+      "守淨值"
+    ],
     "quote": "回去唐門找尋溫暖",
-    "tldr": "本集金句「回去唐門找尋溫暖」未命中主題規則，重點未經人工判讀，請收聽原集。",
-    "action": "待人工補註戰術行動。",
-    "auto": true
+    "tldr": "NVIDIA 財報未下修但擴大買回，被解讀為踩剎車；AI 總需求大致不變但延後出貨機率大增，大盤已見斷頭跡象。",
+    "action": "看不懂或持續虧損的部位不加碼並縮小，拉高現金；虧損後切勿加大槓桿想一次打回。",
+    "ref": "https://pathfindernote.substack.com/p/ep715"
   },
   {
     "id": "EP664",
