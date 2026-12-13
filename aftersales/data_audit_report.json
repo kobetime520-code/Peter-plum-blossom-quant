@@ -1,0 +1,4593 @@
+{
+ "generated_at": "2026-12-13T08:07:26",
+ "spec": "docs/05_Team_stock/V10_藍圖/05_V9.9_回測規劃.md §5 12/13、§6 R5",
+ "since": "2026-07-07",
+ "last_signal_date": "2026-12-11",
+ "price_cache": {
+  "built_at": "2026-12-13T08:01:03",
+  "start": "2026-04-28",
+  "end": "2026-12-14",
+  "requested": 736,
+  "got": 733,
+  "missing": [
+   "2867",
+   "5371",
+   "8183"
+  ],
+  "missing_rate": 0.0041,
+  "elapsed_sec": 9.0
+ },
+ "sample": {
+  "main_buy_cards": 4430,
+  "main_buy_signals": 3690,
+  "main_buy_signals_with_price": 3682,
+  "requested_codes_all_pools": 736
+ },
+ "price_basis": {
+  "yfinance_setting": "auto_adjust=False（aftersales/price_cache.py）",
+  "close": "Yahoo「Close」：已做分割／減資類股本調整（如 6173 10/6 前價格出現 302.127655 等非跳動單位值），未做現金股利調整；最接近當日原始成交價",
+  "adj_close": "Yahoo「Adj Close」：另含現金股利還原，除息日前的價格往下修",
+  "returns_use": "adj_close",
+  "returns_reason": "持有期跨除息日時，原始價會把配息當成下跌、低估報酬；調整價把股利再投入，報酬口徑一致。T+1 開盤進場價以 open × adj_close / close 換算到同一口徑",
+  "entry_price_check_use": "close",
+  "entry_price_check_reason": "戰報卡片 close 為當時 Yahoo 原始收盤，比對進場價與停損／目標價須用同口徑；adj_close 會因事後除息而與戰報不一致",
+  "stop_target_rescale": "停損停利實戰版：卡片 stop_loss／target_price 是當時原始價，個股若事後有減資／股票股利／分割，快取 close 已被 Yahoo 回溯乘係數（見 C 項 constant_factor 與 D 項 yahoo_capital_adjusted_list）。觸價判斷前先以 scale＝快取 close(price_date) ÷ 卡片 close 換算停損停利，再與快取高低價比較"
+ },
+ "A_missing_price": {
+  "requested_codes": 736,
+  "missing_codes": 3,
+  "missing_code_rate": 0.0041,
+  "main_buy_cards": 4430,
+  "affected_main_buy_cards": 10,
+  "affected_card_rate": 0.0023,
+  "missing": [
+   {
+    "stock_id": "2867",
+    "stock_name": "三商壽",
+    "industry": "金融保險",
+    "listing_type": "twse",
+    "info_last_listed": "2026-08-20",
+    "main_buy_cards": 4,
+    "signal_dates": [
+     "2026-07-08",
+     "2026-08-18"
+    ],
+    "pools": [
+     "🌊 汪洋大魚",
+     "🐅 三日成猛虎水池"
+    ],
+    "possible_cause": "推斷：FinMind 股票資訊最後列名日 2026-08-20（全表最新 2026-12-08），之後未再列名 → 可能下市、合併或轉板改代碼【資料不足，未核對公告】"
+   },
+   {
+    "stock_id": "5371",
+    "stock_name": "中光電",
+    "industry": "光電業",
+    "listing_type": "tpex",
+    "info_last_listed": "2026-08-26",
+    "main_buy_cards": 5,
+    "signal_dates": [
+     "2026-07-08",
+     "2026-08-17"
+    ],
+    "pools": [
+     "🌊 汪洋大魚",
+     "🔥 姊夫爆發小魚池"
+    ],
+    "possible_cause": "推斷：FinMind 股票資訊最後列名日 2026-08-26（全表最新 2026-12-08），之後未再列名 → 可能下市、合併或轉板改代碼【資料不足，未核對公告】"
+   },
+   {
+    "stock_id": "8183",
+    "stock_name": "精星",
+    "industry": "其他電子類",
+    "listing_type": "tpex",
+    "info_last_listed": "2026-09-23",
+    "main_buy_cards": 1,
+    "signal_dates": [
+     "2026-07-13",
+     "2026-07-13"
+    ],
+    "pools": [
+     "🌊 汪洋大魚"
+    ],
+    "possible_cause": "推斷：FinMind 股票資訊最後列名日 2026-09-23（全表最新 2026-12-08），之後未再列名 → 可能下市、合併或轉板改代碼【資料不足，未核對公告】"
+   }
+  ],
+  "status": "pass"
+ },
+ "B_date_alignment": {
+  "signals": 3682,
+  "calendar_first": "2026-04-28",
+  "calendar_last": "2026-12-11",
+  "no_entry_day_yet": 7,
+  "entry_missing": 0,
+  "entry_missing_list": [],
+  "entry_zero_volume": 3,
+  "entry_zero_volume_list": [
+   {
+    "signal_date": "2026-08-27",
+    "stock_id": "1563",
+    "entry_day": "2026-08-28"
+   },
+   {
+    "signal_date": "2026-09-30",
+    "stock_id": "2323",
+    "entry_day": "2026-10-01"
+   },
+   {
+    "signal_date": "2026-10-01",
+    "stock_id": "2323",
+    "entry_day": "2026-10-02"
+   }
+  ],
+  "entry_bad_rate": 0.0008,
+  "immature": {
+   "5": 44,
+   "10": 200,
+   "20": 289
+  },
+  "mature": {
+   "5": 3638,
+   "10": 3482,
+   "20": 3393
+  },
+  "incomplete_window": {
+   "5": 0,
+   "10": 0,
+   "20": 0
+  },
+  "incomplete_window_list_20": [],
+  "zero_volume_in_window": {
+   "5": 9,
+   "10": 9,
+   "20": 15
+  },
+  "status": "pass",
+  "benchmarks": {
+   "^TWII": {
+    "first": "2026-04-28",
+    "last": "2026-12-11",
+    "rows": 156
+   },
+   "0050": {
+    "first": "2026-04-28",
+    "last": "2026-12-11",
+    "rows": 157
+   }
+  },
+  "benchmarks_cover_last_signal": true,
+  "stock_rows_off_calendar": 732,
+  "off_calendar_dates": {
+   "2026-10-23": 732
+  },
+  "calendar_note": "交易日曆以 ^TWII 為準。個股序列在 ^TWII 無資料的日子多為休市補列（如 2026-10-23 颱風休市，Yahoo 對全市場補量 0 列），回測取 T+1／T+h 一律走 ^TWII 日曆，不可用個股自身列序"
+ },
+ "C_price_consistency": {
+  "constant_factor_codes": 47,
+  "constant_factor_cards": 177,
+  "constant_factor_ratio_card_over_cache": {
+   "5292": 1.1,
+   "2838": 1.06,
+   "5880": 1.025,
+   "4114": 1.0798,
+   "2601": 0.8371,
+   "2515": 1.0501,
+   "2834": 1.07,
+   "4167": 1.068,
+   "2801": 1.025,
+   "3034": 0.9576,
+   "6142": 0.9197,
+   "3303": 0.9493,
+   "3706": 1.1,
+   "2845": 1.012,
+   "5871": 1.02,
+   "6241": 0.7296,
+   "4764": 1.013,
+   "4534": 0.7926,
+   "3028": 1.0155,
+   "1808": 0.8,
+   "2449": 1.05,
+   "9941": 1.02,
+   "2812": 1.067,
+   "2890": 1.02,
+   "6141": 0.794,
+   "4707": 1.025,
+   "4123": 1.0499,
+   "5392": 1.02,
+   "1815": 1.05,
+   "3714": 0.542,
+   "9933": 1.0191,
+   "2885": 1.04,
+   "3356": 0.8511,
+   "6669": 2.9828,
+   "2323": 0.9003,
+   "3135": 1.0477,
+   "1795": 1.013,
+   "2442": 1.0711,
+   "2614": 1.08,
+   "7777": 1.0147,
+   "6108": 0.7,
+   "3013": 1.04,
+   "3591": 0.8968,
+   "6173": 0.94,
+   "6834": 1.0282,
+   "4562": 1.0111,
+   "5475": 1.0242
+  },
+  "irregular_codes": [
+   "1563"
+  ],
+  "irregular_cards": 4,
+  "compared": 4420,
+  "not_comparable": 10,
+  "over_1pct_vs_close": 181,
+  "over_1pct_vs_close_rate": 0.041,
+  "over_1pct_vs_adj_close": 448,
+  "over_1pct_vs_adj_close_rate": 0.1014,
+  "top_stock_ids": [
+   [
+    "3706",
+    28
+   ],
+   [
+    "3714",
+    18
+   ],
+   [
+    "6108",
+    13
+   ],
+   [
+    "2845",
+    11
+   ],
+   [
+    "5880",
+    8
+   ],
+   [
+    "1808",
+    7
+   ],
+   [
+    "6141",
+    7
+   ],
+   [
+    "2601",
+    6
+   ],
+   [
+    "5871",
+    6
+   ],
+   [
+    "2801",
+    5
+   ],
+   [
+    "2323",
+    5
+   ],
+   [
+    "4114",
+    4
+   ],
+   [
+    "5392",
+    4
+   ],
+   [
+    "1563",
+    4
+   ],
+   [
+    "3135",
+    4
+   ]
+  ],
+  "top_price_dates": [
+   [
+    "2026-07-15",
+    10
+   ],
+   [
+    "2026-07-08",
+    8
+   ],
+   [
+    "2026-07-13",
+    7
+   ],
+   [
+    "2026-08-21",
+    7
+   ],
+   [
+    "2026-07-14",
+    6
+   ],
+   [
+    "2026-07-16",
+    6
+   ],
+   [
+    "2026-08-06",
+    6
+   ],
+   [
+    "2026-08-14",
+    6
+   ],
+   [
+    "2026-08-24",
+    6
+   ],
+   [
+    "2026-07-07",
+    5
+   ]
+  ],
+  "list_vs_close": [
+   {
+    "signal_date": "2026-08-14",
+    "price_date": "2026-08-14",
+    "stock_id": "6669",
+    "stock_name": "緯穎",
+    "card_close": 6435.0,
+    "cache_close": 2157.3728,
+    "cache_adj_close": 2157.3728,
+    "diff_vs_close": 1.9828,
+    "diff_vs_adj": 1.9828
+   },
+   {
+    "signal_date": "2026-08-06",
+    "price_date": "2026-08-06",
+    "stock_id": "3714",
+    "stock_name": "富采",
+    "card_close": 57.7,
+    "cache_close": 106.4479,
+    "cache_adj_close": 101.7876,
+    "diff_vs_close": -0.458,
+    "diff_vs_adj": -0.4331
+   },
+   {
+    "signal_date": "2026-08-10",
+    "price_date": "2026-08-10",
+    "stock_id": "3714",
+    "stock_name": "富采",
+    "card_close": 59.0,
+    "cache_close": 108.8462,
+    "cache_adj_close": 104.0809,
+    "diff_vs_close": -0.458,
+    "diff_vs_adj": -0.4331
+   },
+   {
+    "signal_date": "2026-08-17",
+    "price_date": "2026-08-17",
+    "stock_id": "3714",
+    "stock_name": "富采",
+    "card_close": 59.7,
+    "cache_close": 110.1376,
+    "cache_adj_close": 105.3158,
+    "diff_vs_close": -0.458,
+    "diff_vs_adj": -0.4331
+   },
+   {
+    "signal_date": "2026-08-24",
+    "price_date": "2026-08-24",
+    "stock_id": "3714",
+    "stock_name": "富采",
+    "card_close": 57.2,
+    "cache_close": 105.5255,
+    "cache_adj_close": 100.9056,
+    "diff_vs_close": -0.458,
+    "diff_vs_adj": -0.4331
+   },
+   {
+    "signal_date": "2026-08-24",
+    "price_date": "2026-08-24",
+    "stock_id": "3714",
+    "stock_name": "富采",
+    "card_close": 57.2,
+    "cache_close": 105.5255,
+    "cache_adj_close": 100.9056,
+    "diff_vs_close": -0.458,
+    "diff_vs_adj": -0.4331
+   },
+   {
+    "signal_date": "2026-09-04",
+    "price_date": "2026-09-04",
+    "stock_id": "3714",
+    "stock_name": "富采",
+    "card_close": 66.8,
+    "cache_close": 123.2361,
+    "cache_adj_close": 117.8408,
+    "diff_vs_close": -0.458,
+    "diff_vs_adj": -0.4331
+   },
+   {
+    "signal_date": "2026-09-04",
+    "price_date": "2026-09-04",
+    "stock_id": "3714",
+    "stock_name": "富采",
+    "card_close": 66.8,
+    "cache_close": 123.2361,
+    "cache_adj_close": 117.8408,
+    "diff_vs_close": -0.458,
+    "diff_vs_adj": -0.4331
+   },
+   {
+    "signal_date": "2026-09-16",
+    "price_date": "2026-09-16",
+    "stock_id": "3714",
+    "stock_name": "富采",
+    "card_close": 64.3,
+    "cache_close": 118.6239,
+    "cache_adj_close": 113.4306,
+    "diff_vs_close": -0.458,
+    "diff_vs_adj": -0.4331
+   },
+   {
+    "signal_date": "2026-09-16",
+    "price_date": "2026-09-16",
+    "stock_id": "3714",
+    "stock_name": "富采",
+    "card_close": 64.3,
+    "cache_close": 118.6239,
+    "cache_adj_close": 113.4306,
+    "diff_vs_close": -0.458,
+    "diff_vs_adj": -0.4331
+   },
+   {
+    "signal_date": "2026-09-17",
+    "price_date": "2026-09-17",
+    "stock_id": "3714",
+    "stock_name": "富采",
+    "card_close": 65.5,
+    "cache_close": 120.8378,
+    "cache_adj_close": 115.5475,
+    "diff_vs_close": -0.458,
+    "diff_vs_adj": -0.4331
+   },
+   {
+    "signal_date": "2026-09-18",
+    "price_date": "2026-09-18",
+    "stock_id": "3714",
+    "stock_name": "富采",
+    "card_close": 67.4,
+    "cache_close": 124.343,
+    "cache_adj_close": 118.8992,
+    "diff_vs_close": -0.458,
+    "diff_vs_adj": -0.4331
+   },
+   {
+    "signal_date": "2026-09-18",
+    "price_date": "2026-09-18",
+    "stock_id": "3714",
+    "stock_name": "富采",
+    "card_close": 67.4,
+    "cache_close": 124.343,
+    "cache_adj_close": 118.8992,
+    "diff_vs_close": -0.458,
+    "diff_vs_adj": -0.4331
+   },
+   {
+    "signal_date": "2026-09-21",
+    "price_date": "2026-09-21",
+    "stock_id": "3714",
+    "stock_name": "富采",
+    "card_close": 68.8,
+    "cache_close": 126.9258,
+    "cache_adj_close": 121.369,
+    "diff_vs_close": -0.458,
+    "diff_vs_adj": -0.4331
+   },
+   {
+    "signal_date": "2026-09-21",
+    "price_date": "2026-09-21",
+    "stock_id": "3714",
+    "stock_name": "富采",
+    "card_close": 68.8,
+    "cache_close": 126.9258,
+    "cache_adj_close": 121.369,
+    "diff_vs_close": -0.458,
+    "diff_vs_adj": -0.4331
+   },
+   {
+    "signal_date": "2026-09-22",
+    "price_date": "2026-09-22",
+    "stock_id": "3714",
+    "stock_name": "富采",
+    "card_close": 68.9,
+    "cache_close": 127.1102,
+    "cache_adj_close": 121.5454,
+    "diff_vs_close": -0.458,
+    "diff_vs_adj": -0.4331
+   },
+   {
+    "signal_date": "2026-09-22",
+    "price_date": "2026-09-22",
+    "stock_id": "3714",
+    "stock_name": "富采",
+    "card_close": 68.9,
+    "cache_close": 127.1102,
+    "cache_adj_close": 121.5454,
+    "diff_vs_close": -0.458,
+    "diff_vs_adj": -0.4331
+   },
+   {
+    "signal_date": "2026-10-02",
+    "price_date": "2026-10-02",
+    "stock_id": "3714",
+    "stock_name": "富采",
+    "card_close": 70.8,
+    "cache_close": 130.6155,
+    "cache_adj_close": 124.8971,
+    "diff_vs_close": -0.458,
+    "diff_vs_adj": -0.4331
+   },
+   {
+    "signal_date": "2026-10-02",
+    "price_date": "2026-10-02",
+    "stock_id": "3714",
+    "stock_name": "富采",
+    "card_close": 70.8,
+    "cache_close": 130.6155,
+    "cache_adj_close": 124.8971,
+    "diff_vs_close": -0.458,
+    "diff_vs_adj": -0.4331
+   },
+   {
+    "signal_date": "2026-08-28",
+    "price_date": "2026-08-28",
+    "stock_id": "6108",
+    "stock_name": "競國",
+    "card_close": 25.7,
+    "cache_close": 36.7143,
+    "cache_adj_close": 34.4196,
+    "diff_vs_close": -0.3,
+    "diff_vs_adj": -0.2533
+   },
+   {
+    "signal_date": "2026-10-01",
+    "price_date": "2026-10-01",
+    "stock_id": "6108",
+    "stock_name": "競國",
+    "card_close": 25.0,
+    "cache_close": 35.7143,
+    "cache_adj_close": 33.4821,
+    "diff_vs_close": -0.3,
+    "diff_vs_adj": -0.2533
+   },
+   {
+    "signal_date": "2026-10-13",
+    "price_date": "2026-10-13",
+    "stock_id": "6108",
+    "stock_name": "競國",
+    "card_close": 26.25,
+    "cache_close": 37.5,
+    "cache_adj_close": 35.1562,
+    "diff_vs_close": -0.3,
+    "diff_vs_adj": -0.2533
+   },
+   {
+    "signal_date": "2026-11-10",
+    "price_date": "2026-11-10",
+    "stock_id": "6108",
+    "stock_name": "競國",
+    "card_close": 32.5,
+    "cache_close": 46.4286,
+    "cache_adj_close": 43.5268,
+    "diff_vs_close": -0.3,
+    "diff_vs_adj": -0.2533
+   },
+   {
+    "signal_date": "2026-11-12",
+    "price_date": "2026-11-12",
+    "stock_id": "6108",
+    "stock_name": "競國",
+    "card_close": 39.3,
+    "cache_close": 56.1429,
+    "cache_adj_close": 52.6339,
+    "diff_vs_close": -0.3,
+    "diff_vs_adj": -0.2533
+   },
+   {
+    "signal_date": "2026-11-13",
+    "price_date": "2026-11-13",
+    "stock_id": "6108",
+    "stock_name": "競國",
+    "card_close": 41.0,
+    "cache_close": 58.5714,
+    "cache_adj_close": 54.9107,
+    "diff_vs_close": -0.3,
+    "diff_vs_adj": -0.2533
+   },
+   {
+    "signal_date": "2026-11-13",
+    "price_date": "2026-11-13",
+    "stock_id": "6108",
+    "stock_name": "競國",
+    "card_close": 41.0,
+    "cache_close": 58.5714,
+    "cache_adj_close": 54.9107,
+    "diff_vs_close": -0.3,
+    "diff_vs_adj": -0.2533
+   },
+   {
+    "signal_date": "2026-11-16",
+    "price_date": "2026-11-16",
+    "stock_id": "6108",
+    "stock_name": "競國",
+    "card_close": 40.4,
+    "cache_close": 57.7143,
+    "cache_adj_close": 54.1071,
+    "diff_vs_close": -0.3,
+    "diff_vs_adj": -0.2533
+   },
+   {
+    "signal_date": "2026-11-16",
+    "price_date": "2026-11-16",
+    "stock_id": "6108",
+    "stock_name": "競國",
+    "card_close": 40.4,
+    "cache_close": 57.7143,
+    "cache_adj_close": 54.1071,
+    "diff_vs_close": -0.3,
+    "diff_vs_adj": -0.2533
+   },
+   {
+    "signal_date": "2026-12-01",
+    "price_date": "2026-12-01",
+    "stock_id": "6108",
+    "stock_name": "競國",
+    "card_close": 37.2,
+    "cache_close": 53.1429,
+    "cache_adj_close": 49.8214,
+    "diff_vs_close": -0.3,
+    "diff_vs_adj": -0.2533
+   },
+   {
+    "signal_date": "2026-12-01",
+    "price_date": "2026-12-01",
+    "stock_id": "6108",
+    "stock_name": "競國",
+    "card_close": 37.2,
+    "cache_close": 53.1429,
+    "cache_adj_close": 49.8214,
+    "diff_vs_close": -0.3,
+    "diff_vs_adj": -0.2533
+   },
+   {
+    "signal_date": "2026-12-04",
+    "price_date": "2026-12-04",
+    "stock_id": "6108",
+    "stock_name": "競國",
+    "card_close": 37.5,
+    "cache_close": 53.5714,
+    "cache_adj_close": 50.2232,
+    "diff_vs_close": -0.3,
+    "diff_vs_adj": -0.2533
+   },
+   {
+    "signal_date": "2026-12-04",
+    "price_date": "2026-12-04",
+    "stock_id": "6108",
+    "stock_name": "競國",
+    "card_close": 37.5,
+    "cache_close": 53.5714,
+    "cache_adj_close": 50.2232,
+    "diff_vs_close": -0.3,
+    "diff_vs_adj": -0.2533
+   },
+   {
+    "signal_date": "2026-07-13",
+    "price_date": "2026-07-13",
+    "stock_id": "6241",
+    "stock_name": "鑫永洋",
+    "card_close": 17.3,
+    "cache_close": 23.7102,
+    "cache_adj_close": 23.7102,
+    "diff_vs_close": -0.2704,
+    "diff_vs_adj": -0.2704
+   },
+   {
+    "signal_date": "2026-07-14",
+    "price_date": "2026-07-14",
+    "stock_id": "6241",
+    "stock_name": "鑫永洋",
+    "card_close": 17.7,
+    "cache_close": 24.2584,
+    "cache_adj_close": 24.2584,
+    "diff_vs_close": -0.2704,
+    "diff_vs_adj": -0.2704
+   },
+   {
+    "signal_date": "2026-08-11",
+    "price_date": "2026-08-11",
+    "stock_id": "1563",
+    "stock_name": "巧新",
+    "card_close": 62.1,
+    "cache_close": 82.8,
+    "cache_adj_close": 80.4477,
+    "diff_vs_close": -0.25,
+    "diff_vs_adj": -0.2281
+   },
+   {
+    "signal_date": "2026-08-12",
+    "price_date": "2026-08-12",
+    "stock_id": "1563",
+    "stock_name": "巧新",
+    "card_close": 65.3,
+    "cache_close": 87.0667,
+    "cache_adj_close": 84.5932,
+    "diff_vs_close": -0.25,
+    "diff_vs_adj": -0.2281
+   },
+   {
+    "signal_date": "2026-08-25",
+    "price_date": "2026-08-25",
+    "stock_id": "1563",
+    "stock_name": "巧新",
+    "card_close": 65.1,
+    "cache_close": 86.8,
+    "cache_adj_close": 84.3341,
+    "diff_vs_close": -0.25,
+    "diff_vs_adj": -0.2281
+   },
+   {
+    "signal_date": "2026-07-15",
+    "price_date": "2026-07-15",
+    "stock_id": "4534",
+    "stock_name": "慶騰",
+    "card_close": 38.5,
+    "cache_close": 48.5743,
+    "cache_adj_close": 48.5743,
+    "diff_vs_close": -0.2074,
+    "diff_vs_adj": -0.2074
+   },
+   {
+    "signal_date": "2026-07-23",
+    "price_date": "2026-07-23",
+    "stock_id": "6141",
+    "stock_name": "柏承",
+    "card_close": 42.9,
+    "cache_close": 54.0321,
+    "cache_adj_close": 54.0321,
+    "diff_vs_close": -0.206,
+    "diff_vs_adj": -0.206
+   },
+   {
+    "signal_date": "2026-08-17",
+    "price_date": "2026-08-17",
+    "stock_id": "6141",
+    "stock_name": "柏承",
+    "card_close": 38.5,
+    "cache_close": 48.4903,
+    "cache_adj_close": 48.4903,
+    "diff_vs_close": -0.206,
+    "diff_vs_adj": -0.206
+   },
+   {
+    "signal_date": "2026-08-18",
+    "price_date": "2026-08-18",
+    "stock_id": "6141",
+    "stock_name": "柏承",
+    "card_close": 41.25,
+    "cache_close": 51.9539,
+    "cache_adj_close": 51.9539,
+    "diff_vs_close": -0.206,
+    "diff_vs_adj": -0.206
+   },
+   {
+    "signal_date": "2026-09-10",
+    "price_date": "2026-09-10",
+    "stock_id": "6141",
+    "stock_name": "柏承",
+    "card_close": 55.4,
+    "cache_close": 69.7757,
+    "cache_adj_close": 69.7757,
+    "diff_vs_close": -0.206,
+    "diff_vs_adj": -0.206
+   },
+   {
+    "signal_date": "2026-09-10",
+    "price_date": "2026-09-10",
+    "stock_id": "6141",
+    "stock_name": "柏承",
+    "card_close": 55.4,
+    "cache_close": 69.7757,
+    "cache_adj_close": 69.7757,
+    "diff_vs_close": -0.206,
+    "diff_vs_adj": -0.206
+   },
+   {
+    "signal_date": "2026-09-22",
+    "price_date": "2026-09-22",
+    "stock_id": "6141",
+    "stock_name": "柏承",
+    "card_close": 50.8,
+    "cache_close": 63.982,
+    "cache_adj_close": 63.982,
+    "diff_vs_close": -0.206,
+    "diff_vs_adj": -0.206
+   },
+   {
+    "signal_date": "2026-09-23",
+    "price_date": "2026-09-23",
+    "stock_id": "6141",
+    "stock_name": "柏承",
+    "card_close": 51.8,
+    "cache_close": 65.2415,
+    "cache_adj_close": 65.2415,
+    "diff_vs_close": -0.206,
+    "diff_vs_adj": -0.206
+   },
+   {
+    "signal_date": "2026-07-16",
+    "price_date": "2026-07-16",
+    "stock_id": "1808",
+    "stock_name": "潤隆",
+    "card_close": 32.1,
+    "cache_close": 40.125,
+    "cache_adj_close": 36.4231,
+    "diff_vs_close": -0.2,
+    "diff_vs_adj": -0.1187
+   },
+   {
+    "signal_date": "2026-08-20",
+    "price_date": "2026-08-20",
+    "stock_id": "1808",
+    "stock_name": "潤隆",
+    "card_close": 34.5,
+    "cache_close": 43.125,
+    "cache_adj_close": 39.1464,
+    "diff_vs_close": -0.2,
+    "diff_vs_adj": -0.1187
+   },
+   {
+    "signal_date": "2026-08-21",
+    "price_date": "2026-08-21",
+    "stock_id": "1808",
+    "stock_name": "潤隆",
+    "card_close": 37.0,
+    "cache_close": 46.25,
+    "cache_adj_close": 41.9831,
+    "diff_vs_close": -0.2,
+    "diff_vs_adj": -0.1187
+   },
+   {
+    "signal_date": "2026-08-21",
+    "price_date": "2026-08-21",
+    "stock_id": "1808",
+    "stock_name": "潤隆",
+    "card_close": 37.0,
+    "cache_close": 46.25,
+    "cache_adj_close": 41.9831,
+    "diff_vs_close": -0.2,
+    "diff_vs_adj": -0.1187
+   },
+   {
+    "signal_date": "2026-09-09",
+    "price_date": "2026-09-09",
+    "stock_id": "1808",
+    "stock_name": "潤隆",
+    "card_close": 35.1,
+    "cache_close": 43.875,
+    "cache_adj_close": 39.8272,
+    "diff_vs_close": -0.2,
+    "diff_vs_adj": -0.1187
+   },
+   {
+    "signal_date": "2026-09-18",
+    "price_date": "2026-09-18",
+    "stock_id": "1808",
+    "stock_name": "潤隆",
+    "card_close": 35.9,
+    "cache_close": 44.875,
+    "cache_adj_close": 40.7349,
+    "diff_vs_close": -0.2,
+    "diff_vs_adj": -0.1187
+   },
+   {
+    "signal_date": "2026-10-13",
+    "price_date": "2026-10-13",
+    "stock_id": "1808",
+    "stock_name": "潤隆",
+    "card_close": 35.5,
+    "cache_close": 44.375,
+    "cache_adj_close": 42.0847,
+    "diff_vs_close": -0.2,
+    "diff_vs_adj": -0.1565
+   },
+   {
+    "signal_date": "2026-07-07",
+    "price_date": "2026-07-07",
+    "stock_id": "2601",
+    "stock_name": "益航",
+    "card_close": 6.87,
+    "cache_close": 8.2074,
+    "cache_adj_close": 8.2074,
+    "diff_vs_close": -0.1629,
+    "diff_vs_adj": -0.1629
+   },
+   {
+    "signal_date": "2026-07-08",
+    "price_date": "2026-07-08",
+    "stock_id": "2601",
+    "stock_name": "益航",
+    "card_close": 7.55,
+    "cache_close": 9.0198,
+    "cache_adj_close": 9.0198,
+    "diff_vs_close": -0.1629,
+    "diff_vs_adj": -0.1629
+   },
+   {
+    "signal_date": "2026-07-08",
+    "price_date": "2026-07-08",
+    "stock_id": "2601",
+    "stock_name": "益航",
+    "card_close": 7.55,
+    "cache_close": 9.0198,
+    "cache_adj_close": 9.0198,
+    "diff_vs_close": -0.1629,
+    "diff_vs_adj": -0.1629
+   },
+   {
+    "signal_date": "2026-08-05",
+    "price_date": "2026-08-05",
+    "stock_id": "2601",
+    "stock_name": "益航",
+    "card_close": 6.5,
+    "cache_close": 7.7654,
+    "cache_adj_close": 7.7654,
+    "diff_vs_close": -0.1629,
+    "diff_vs_adj": -0.1629
+   },
+   {
+    "signal_date": "2026-08-18",
+    "price_date": "2026-08-18",
+    "stock_id": "2601",
+    "stock_name": "益航",
+    "card_close": 6.82,
+    "cache_close": 8.1477,
+    "cache_adj_close": 8.1477,
+    "diff_vs_close": -0.1629,
+    "diff_vs_adj": -0.1629
+   },
+   {
+    "signal_date": "2026-08-21",
+    "price_date": "2026-08-21",
+    "stock_id": "2601",
+    "stock_name": "益航",
+    "card_close": 7.39,
+    "cache_close": 8.8286,
+    "cache_adj_close": 8.8286,
+    "diff_vs_close": -0.1629,
+    "diff_vs_adj": -0.1629
+   },
+   {
+    "signal_date": "2026-08-14",
+    "price_date": "2026-08-14",
+    "stock_id": "3356",
+    "stock_name": "奇偶",
+    "card_close": 65.5,
+    "cache_close": 76.9576,
+    "cache_adj_close": 75.3159,
+    "diff_vs_close": -0.1489,
+    "diff_vs_adj": -0.1303
+   },
+   {
+    "signal_date": "2026-08-14",
+    "price_date": "2026-08-14",
+    "stock_id": "3356",
+    "stock_name": "奇偶",
+    "card_close": 65.5,
+    "cache_close": 76.9576,
+    "cache_adj_close": 75.3159,
+    "diff_vs_close": -0.1489,
+    "diff_vs_adj": -0.1303
+   },
+   {
+    "signal_date": "2026-09-07",
+    "price_date": "2026-09-07",
+    "stock_id": "3591",
+    "stock_name": "艾笛森",
+    "card_close": 23.6,
+    "cache_close": 26.315,
+    "cache_adj_close": 25.2854,
+    "diff_vs_close": -0.1032,
+    "diff_vs_adj": -0.0667
+   },
+   {
+    "signal_date": "2026-07-07",
+    "price_date": "2026-07-07",
+    "stock_id": "5292",
+    "stock_name": "華懋",
+    "card_close": 224.0,
+    "cache_close": 203.6364,
+    "cache_adj_close": 198.1241,
+    "diff_vs_close": 0.1,
+    "diff_vs_adj": 0.1306
+   },
+   {
+    "signal_date": "2026-07-13",
+    "price_date": "2026-07-13",
+    "stock_id": "3706",
+    "stock_name": "神達",
+    "card_close": 90.8,
+    "cache_close": 82.5455,
+    "cache_adj_close": 79.5867,
+    "diff_vs_close": 0.1,
+    "diff_vs_adj": 0.1409
+   },
+   {
+    "signal_date": "2026-07-13",
+    "price_date": "2026-07-13",
+    "stock_id": "3706",
+    "stock_name": "神達",
+    "card_close": 90.8,
+    "cache_close": 82.5455,
+    "cache_adj_close": 79.5867,
+    "diff_vs_close": 0.1,
+    "diff_vs_adj": 0.1409
+   },
+   {
+    "signal_date": "2026-07-31",
+    "price_date": "2026-07-31",
+    "stock_id": "3706",
+    "stock_name": "神達",
+    "card_close": 87.4,
+    "cache_close": 79.4545,
+    "cache_adj_close": 76.6066,
+    "diff_vs_close": 0.1,
+    "diff_vs_adj": 0.1409
+   },
+   {
+    "signal_date": "2026-08-03",
+    "price_date": "2026-08-03",
+    "stock_id": "3706",
+    "stock_name": "神達",
+    "card_close": 89.5,
+    "cache_close": 81.3636,
+    "cache_adj_close": 78.4472,
+    "diff_vs_close": 0.1,
+    "diff_vs_adj": 0.1409
+   },
+   {
+    "signal_date": "2026-08-04",
+    "price_date": "2026-08-04",
+    "stock_id": "3706",
+    "stock_name": "神達",
+    "card_close": 91.3,
+    "cache_close": 83.0,
+    "cache_adj_close": 80.0249,
+    "diff_vs_close": 0.1,
+    "diff_vs_adj": 0.1409
+   },
+   {
+    "signal_date": "2026-08-05",
+    "price_date": "2026-08-05",
+    "stock_id": "3706",
+    "stock_name": "神達",
+    "card_close": 91.9,
+    "cache_close": 83.5455,
+    "cache_adj_close": 80.5508,
+    "diff_vs_close": 0.1,
+    "diff_vs_adj": 0.1409
+   },
+   {
+    "signal_date": "2026-08-05",
+    "price_date": "2026-08-05",
+    "stock_id": "3706",
+    "stock_name": "神達",
+    "card_close": 91.9,
+    "cache_close": 83.5455,
+    "cache_adj_close": 80.5508,
+    "diff_vs_close": 0.1,
+    "diff_vs_adj": 0.1409
+   },
+   {
+    "signal_date": "2026-08-06",
+    "price_date": "2026-08-06",
+    "stock_id": "3706",
+    "stock_name": "神達",
+    "card_close": 92.9,
+    "cache_close": 84.4545,
+    "cache_adj_close": 81.4274,
+    "diff_vs_close": 0.1,
+    "diff_vs_adj": 0.1409
+   },
+   {
+    "signal_date": "2026-08-06",
+    "price_date": "2026-08-06",
+    "stock_id": "3706",
+    "stock_name": "神達",
+    "card_close": 92.9,
+    "cache_close": 84.4545,
+    "cache_adj_close": 81.4274,
+    "diff_vs_close": 0.1,
+    "diff_vs_adj": 0.1409
+   },
+   {
+    "signal_date": "2026-08-06",
+    "price_date": "2026-08-06",
+    "stock_id": "3706",
+    "stock_name": "神達",
+    "card_close": 92.9,
+    "cache_close": 84.4545,
+    "cache_adj_close": 81.4274,
+    "diff_vs_close": 0.1,
+    "diff_vs_adj": 0.1409
+   },
+   {
+    "signal_date": "2026-08-07",
+    "price_date": "2026-08-07",
+    "stock_id": "3706",
+    "stock_name": "神達",
+    "card_close": 91.7,
+    "cache_close": 83.3636,
+    "cache_adj_close": 80.3755,
+    "diff_vs_close": 0.1,
+    "diff_vs_adj": 0.1409
+   },
+   {
+    "signal_date": "2026-08-10",
+    "price_date": "2026-08-10",
+    "stock_id": "3706",
+    "stock_name": "神達",
+    "card_close": 92.9,
+    "cache_close": 84.4545,
+    "cache_adj_close": 81.4274,
+    "diff_vs_close": 0.1,
+    "diff_vs_adj": 0.1409
+   },
+   {
+    "signal_date": "2026-08-12",
+    "price_date": "2026-08-12",
+    "stock_id": "3706",
+    "stock_name": "神達",
+    "card_close": 92.4,
+    "cache_close": 84.0,
+    "cache_adj_close": 80.9891,
+    "diff_vs_close": 0.1,
+    "diff_vs_adj": 0.1409
+   },
+   {
+    "signal_date": "2026-08-12",
+    "price_date": "2026-08-12",
+    "stock_id": "3706",
+    "stock_name": "神達",
+    "card_close": 92.4,
+    "cache_close": 84.0,
+    "cache_adj_close": 80.9891,
+    "diff_vs_close": 0.1,
+    "diff_vs_adj": 0.1409
+   },
+   {
+    "signal_date": "2026-08-12",
+    "price_date": "2026-08-12",
+    "stock_id": "3706",
+    "stock_name": "神達",
+    "card_close": 92.4,
+    "cache_close": 84.0,
+    "cache_adj_close": 80.9891,
+    "diff_vs_close": 0.1,
+    "diff_vs_adj": 0.1409
+   },
+   {
+    "signal_date": "2026-08-14",
+    "price_date": "2026-08-14",
+    "stock_id": "3706",
+    "stock_name": "神達",
+    "card_close": 92.7,
+    "cache_close": 84.2727,
+    "cache_adj_close": 81.2521,
+    "diff_vs_close": 0.1,
+    "diff_vs_adj": 0.1409
+   },
+   {
+    "signal_date": "2026-08-14",
+    "price_date": "2026-08-14",
+    "stock_id": "3706",
+    "stock_name": "神達",
+    "card_close": 92.7,
+    "cache_close": 84.2727,
+    "cache_adj_close": 81.2521,
+    "diff_vs_close": 0.1,
+    "diff_vs_adj": 0.1409
+   },
+   {
+    "signal_date": "2026-08-17",
+    "price_date": "2026-08-17",
+    "stock_id": "3706",
+    "stock_name": "神達",
+    "card_close": 92.1,
+    "cache_close": 83.7273,
+    "cache_adj_close": 80.7262,
+    "diff_vs_close": 0.1,
+    "diff_vs_adj": 0.1409
+   }
+  ],
+  "unexplained_rate": 0.0009,
+  "status": "pass",
+  "constant_factor_codes_also_off_tick": 45,
+  "constant_factor_codes_not_off_tick": [
+   "3034",
+   "3303"
+  ]
+ },
+ "D_corporate_actions": {
+  "threshold": 0.1,
+  "events": 108,
+  "events_by_type": {
+   "gap_gt_10pct": 14,
+   "yahoo_capital_adjust": 94
+  },
+  "yahoo_capital_adjusted_codes": 95,
+  "yahoo_capital_adjusted_list": [
+   {
+    "date": "2026-07-08",
+    "last_off_tick": "2026-07-07",
+    "off_tick_days": 49,
+    "stock_id": "1229",
+    "stock_name": "聯華"
+   },
+   {
+    "date": "2026-07-21",
+    "last_off_tick": "2026-07-20",
+    "off_tick_days": 39,
+    "stock_id": "1459",
+    "stock_name": "聯發"
+   },
+   {
+    "date": "2026-07-30",
+    "last_off_tick": "2026-07-29",
+    "off_tick_days": 64,
+    "stock_id": "1514",
+    "stock_name": "亞力"
+   },
+   {
+    "date": "2026-08-24",
+    "last_off_tick": "2026-08-21",
+    "off_tick_days": 56,
+    "stock_id": "1563",
+    "stock_name": "巧新"
+   },
+   {
+    "date": "2026-10-20",
+    "last_off_tick": "2026-10-19",
+    "off_tick_days": 6,
+    "stock_id": "1711",
+    "stock_name": "永光"
+   },
+   {
+    "date": "2026-06-29",
+    "last_off_tick": "2026-06-26",
+    "off_tick_days": 5,
+    "stock_id": "1717",
+    "stock_name": "長興"
+   },
+   {
+    "date": "2026-10-13",
+    "last_off_tick": "2026-10-12",
+    "off_tick_days": 5,
+    "stock_id": "1727",
+    "stock_name": "中華化"
+   },
+   {
+    "date": "2026-08-31",
+    "last_off_tick": "2026-08-28",
+    "off_tick_days": 86,
+    "stock_id": "1795",
+    "stock_name": "美時"
+   },
+   {
+    "date": "2026-11-11",
+    "last_off_tick": "2026-11-10",
+    "off_tick_days": 96,
+    "stock_id": "1808",
+    "stock_name": "潤隆"
+   },
+   {
+    "date": "2026-09-09",
+    "last_off_tick": "2026-09-08",
+    "off_tick_days": 93,
+    "stock_id": "1815",
+    "stock_name": "富喬"
+   },
+   {
+    "date": "2026-10-28",
+    "last_off_tick": "2026-10-27",
+    "off_tick_days": 5,
+    "stock_id": "2025",
+    "stock_name": "千興"
+   },
+   {
+    "date": "2026-06-22",
+    "last_off_tick": "2026-06-18",
+    "off_tick_days": 4,
+    "stock_id": "2313",
+    "stock_name": "華通"
+   },
+   {
+    "date": "2026-10-01",
+    "last_off_tick": "2026-09-30",
+    "off_tick_days": 93,
+    "stock_id": "2323",
+    "stock_name": "中環"
+   },
+   {
+    "date": "2026-12-04",
+    "last_off_tick": "2026-12-03",
+    "off_tick_days": 7,
+    "stock_id": "2345",
+    "stock_name": "智邦"
+   },
+   {
+    "date": "2026-09-08",
+    "last_off_tick": "2026-09-07",
+    "off_tick_days": 92,
+    "stock_id": "2442",
+    "stock_name": "新美齊"
+   },
+   {
+    "date": "2026-07-28",
+    "last_off_tick": "2026-07-27",
+    "off_tick_days": 60,
+    "stock_id": "2449",
+    "stock_name": "京元電子"
+   },
+   {
+    "date": "2026-07-16",
+    "last_off_tick": "2026-07-15",
+    "off_tick_days": 54,
+    "stock_id": "2515",
+    "stock_name": "中工"
+   },
+   {
+    "date": "2026-08-20",
+    "last_off_tick": "2026-08-19",
+    "off_tick_days": 76,
+    "stock_id": "2539",
+    "stock_name": "櫻花建"
+   },
+   {
+    "date": "2026-07-22",
+    "last_off_tick": "2026-07-21",
+    "off_tick_days": 56,
+    "stock_id": "2548",
+    "stock_name": "華固"
+   },
+   {
+    "date": "2026-09-23",
+    "last_off_tick": "2026-09-22",
+    "off_tick_days": 103,
+    "stock_id": "2601",
+    "stock_name": "益航"
+   },
+   {
+    "date": "2026-10-06",
+    "last_off_tick": "2026-10-05",
+    "off_tick_days": 109,
+    "stock_id": "2614",
+    "stock_name": "東森"
+   },
+   {
+    "date": "2026-12-07",
+    "last_off_tick": "2026-12-04",
+    "off_tick_days": 5,
+    "stock_id": "2646",
+    "stock_name": "星宇航空"
+   },
+   {
+    "date": "2026-08-05",
+    "last_off_tick": "2026-08-04",
+    "off_tick_days": 66,
+    "stock_id": "2801",
+    "stock_name": "彰銀"
+   },
+   {
+    "date": "2026-08-04",
+    "last_off_tick": "2026-08-03",
+    "off_tick_days": 67,
+    "stock_id": "2812",
+    "stock_name": "台中銀"
+   },
+   {
+    "date": "2026-08-04",
+    "last_off_tick": "2026-08-03",
+    "off_tick_days": 64,
+    "stock_id": "2834",
+    "stock_name": "臺企銀"
+   },
+   {
+    "date": "2026-07-29",
+    "last_off_tick": "2026-07-28",
+    "off_tick_days": 63,
+    "stock_id": "2836",
+    "stock_name": "高雄銀"
+   },
+   {
+    "date": "2026-07-15",
+    "last_off_tick": "2026-07-14",
+    "off_tick_days": 53,
+    "stock_id": "2838",
+    "stock_name": "聯邦銀"
+   },
+   {
+    "date": "2026-09-02",
+    "last_off_tick": "2026-09-01",
+    "off_tick_days": 88,
+    "stock_id": "2845",
+    "stock_name": "遠東銀"
+   },
+   {
+    "date": "2026-08-13",
+    "last_off_tick": "2026-08-12",
+    "off_tick_days": 73,
+    "stock_id": "2880",
+    "stock_name": "華南金"
+   },
+   {
+    "date": "2026-08-18",
+    "last_off_tick": "2026-08-17",
+    "off_tick_days": 74,
+    "stock_id": "2885",
+    "stock_name": "元大金"
+   },
+   {
+    "date": "2026-07-21",
+    "last_off_tick": "2026-07-20",
+    "off_tick_days": 57,
+    "stock_id": "2887",
+    "stock_name": "台新新光金"
+   },
+   {
+    "date": "2026-09-01",
+    "last_off_tick": "2026-08-31",
+    "off_tick_days": 87,
+    "stock_id": "2889",
+    "stock_name": "國票金"
+   },
+   {
+    "date": "2026-10-07",
+    "last_off_tick": "2026-10-06",
+    "off_tick_days": 63,
+    "stock_id": "2890",
+    "stock_name": "永豐金"
+   },
+   {
+    "date": "2026-09-02",
+    "last_off_tick": "2026-09-01",
+    "off_tick_days": 88,
+    "stock_id": "3013",
+    "stock_name": "晟銘電"
+   },
+   {
+    "date": "2026-08-27",
+    "last_off_tick": "2026-08-26",
+    "off_tick_days": 8,
+    "stock_id": "3016",
+    "stock_name": "嘉晶"
+   },
+   {
+    "date": "2026-07-17",
+    "last_off_tick": "2026-07-16",
+    "off_tick_days": 7,
+    "stock_id": "3028",
+    "stock_name": "增你強"
+   },
+   {
+    "date": "2026-07-14",
+    "last_off_tick": "2026-07-13",
+    "off_tick_days": 48,
+    "stock_id": "3081",
+    "stock_name": "聯亞"
+   },
+   {
+    "date": "2026-09-01",
+    "last_off_tick": "2026-08-31",
+    "off_tick_days": 87,
+    "stock_id": "3135",
+    "stock_name": "凌航"
+   },
+   {
+    "date": "2026-07-17",
+    "last_off_tick": "2026-07-16",
+    "off_tick_days": 7,
+    "stock_id": "3149",
+    "stock_name": "正達"
+   },
+   {
+    "date": "2026-08-26",
+    "last_off_tick": "2026-08-25",
+    "off_tick_days": 7,
+    "stock_id": "3234",
+    "stock_name": "光環"
+   },
+   {
+    "date": "2026-09-10",
+    "last_off_tick": "2026-09-09",
+    "off_tick_days": 94,
+    "stock_id": "3356",
+    "stock_name": "奇偶"
+   },
+   {
+    "date": "2026-09-10",
+    "last_off_tick": "2026-09-09",
+    "off_tick_days": 94,
+    "stock_id": "3591",
+    "stock_name": "艾笛森"
+   },
+   {
+    "date": "2026-10-23",
+    "last_off_tick": "2026-10-22",
+    "off_tick_days": 4,
+    "stock_id": "3691",
+    "stock_name": "碩禾"
+   },
+   {
+    "date": "2026-11-27",
+    "last_off_tick": "2026-11-26",
+    "off_tick_days": 87,
+    "stock_id": "3706",
+    "stock_name": "神達"
+   },
+   {
+    "date": "2026-11-05",
+    "last_off_tick": "2026-11-04",
+    "off_tick_days": 129,
+    "stock_id": "3714",
+    "stock_name": "富采"
+   },
+   {
+    "date": "2026-05-28",
+    "last_off_tick": "2026-05-27",
+    "off_tick_days": 7,
+    "stock_id": "3717",
+    "stock_name": "聯嘉投控"
+   },
+   {
+    "date": "2026-07-17",
+    "last_off_tick": "2026-07-16",
+    "off_tick_days": 55,
+    "stock_id": "4114",
+    "stock_name": "健喬"
+   },
+   {
+    "date": "2026-08-17",
+    "last_off_tick": "2026-08-14",
+    "off_tick_days": 76,
+    "stock_id": "4123",
+    "stock_name": "晟德"
+   },
+   {
+    "date": "2026-10-07",
+    "last_off_tick": "2026-10-06",
+    "off_tick_days": 111,
+    "stock_id": "4155",
+    "stock_name": "訊映"
+   },
+   {
+    "date": "2026-07-28",
+    "last_off_tick": "2026-07-27",
+    "off_tick_days": 62,
+    "stock_id": "4167",
+    "stock_name": "松瑞藥"
+   },
+   {
+    "date": "2026-10-22",
+    "last_off_tick": "2026-10-21",
+    "off_tick_days": 6,
+    "stock_id": "4174",
+    "stock_name": "浩鼎"
+   },
+   {
+    "date": "2026-08-24",
+    "last_off_tick": "2026-08-21",
+    "off_tick_days": 68,
+    "stock_id": "4303",
+    "stock_name": "信立"
+   },
+   {
+    "date": "2026-11-05",
+    "last_off_tick": "2026-11-04",
+    "off_tick_days": 129,
+    "stock_id": "4534",
+    "stock_name": "慶騰"
+   },
+   {
+    "date": "2026-09-10",
+    "last_off_tick": "2026-09-09",
+    "off_tick_days": 8,
+    "stock_id": "4541",
+    "stock_name": "晟田"
+   },
+   {
+    "date": "2026-11-20",
+    "last_off_tick": "2026-11-19",
+    "off_tick_days": 7,
+    "stock_id": "4562",
+    "stock_name": "穎漢"
+   },
+   {
+    "date": "2026-08-27",
+    "last_off_tick": "2026-08-26",
+    "off_tick_days": 82,
+    "stock_id": "4707",
+    "stock_name": "磐亞"
+   },
+   {
+    "date": "2026-06-17",
+    "last_off_tick": "2026-06-16",
+    "off_tick_days": 7,
+    "stock_id": "4714",
+    "stock_name": "永捷"
+   },
+   {
+    "date": "2026-09-01",
+    "last_off_tick": "2026-08-31",
+    "off_tick_days": 87,
+    "stock_id": "4760",
+    "stock_name": "勤凱"
+   },
+   {
+    "date": "2026-08-20",
+    "last_off_tick": "2026-08-19",
+    "off_tick_days": 14,
+    "stock_id": "4764",
+    "stock_name": "雙鍵"
+   },
+   {
+    "date": "2026-09-01",
+    "last_off_tick": "2026-08-31",
+    "off_tick_days": 6,
+    "stock_id": "4977",
+    "stock_name": "眾達-KY"
+   },
+   {
+    "date": "2026-06-29",
+    "last_off_tick": "2026-06-26",
+    "off_tick_days": 5,
+    "stock_id": "4989",
+    "stock_name": "榮科"
+   },
+   {
+    "date": "2026-06-25",
+    "last_off_tick": "2026-06-24",
+    "off_tick_days": 6,
+    "stock_id": "5227",
+    "stock_name": "立凱-KY"
+   },
+   {
+    "date": "2026-07-07",
+    "last_off_tick": "2026-07-06",
+    "off_tick_days": 42,
+    "stock_id": "5274",
+    "stock_name": "信驊"
+   },
+   {
+    "date": "2026-08-27",
+    "last_off_tick": "2026-08-26",
+    "off_tick_days": 84,
+    "stock_id": "5289",
+    "stock_name": "宜鼎"
+   },
+   {
+    "date": "2026-06-24",
+    "last_off_tick": "2026-06-23",
+    "off_tick_days": 6,
+    "stock_id": "5291",
+    "stock_name": "邑昇"
+   },
+   {
+    "date": "2026-07-09",
+    "last_off_tick": "2026-07-08",
+    "off_tick_days": 45,
+    "stock_id": "5292",
+    "stock_name": "華懋"
+   },
+   {
+    "date": "2026-08-14",
+    "last_off_tick": "2026-08-13",
+    "off_tick_days": 74,
+    "stock_id": "5314",
+    "stock_name": "世紀*"
+   },
+   {
+    "date": "2026-08-31",
+    "last_off_tick": "2026-08-28",
+    "off_tick_days": 83,
+    "stock_id": "5392",
+    "stock_name": "能率"
+   },
+   {
+    "date": "2026-11-18",
+    "last_off_tick": "2026-11-17",
+    "off_tick_days": 7,
+    "stock_id": "5434",
+    "stock_name": "崇越"
+   },
+   {
+    "date": "2026-11-16",
+    "last_off_tick": "2026-11-13",
+    "off_tick_days": 5,
+    "stock_id": "5475",
+    "stock_name": "德宏"
+   },
+   {
+    "date": "2026-07-03",
+    "last_off_tick": "2026-07-02",
+    "off_tick_days": 44,
+    "stock_id": "5864",
+    "stock_name": "致和證"
+   },
+   {
+    "date": "2026-07-29",
+    "last_off_tick": "2026-07-28",
+    "off_tick_days": 63,
+    "stock_id": "5871",
+    "stock_name": "中租-KY"
+   },
+   {
+    "date": "2026-07-28",
+    "last_off_tick": "2026-07-27",
+    "off_tick_days": 62,
+    "stock_id": "5876",
+    "stock_name": "上海商銀"
+   },
+   {
+    "date": "2026-08-11",
+    "last_off_tick": "2026-08-10",
+    "off_tick_days": 71,
+    "stock_id": "5880",
+    "stock_name": "合庫金"
+   },
+   {
+    "date": "2026-07-27",
+    "last_off_tick": "2026-07-24",
+    "off_tick_days": 53,
+    "stock_id": "6016",
+    "stock_name": "康和證"
+   },
+   {
+    "date": "2026-08-12",
+    "last_off_tick": "2026-08-11",
+    "off_tick_days": 59,
+    "stock_id": "6023",
+    "stock_name": "元大期"
+   },
+   {
+    "date": "2026-12-09",
+    "last_off_tick": "2026-12-08",
+    "off_tick_days": 134,
+    "stock_id": "6108",
+    "stock_name": "競國"
+   },
+   {
+    "date": "2026-12-10",
+    "last_off_tick": "2026-12-09",
+    "off_tick_days": 154,
+    "stock_id": "6141",
+    "stock_name": "柏承"
+   },
+   {
+    "date": "2026-10-15",
+    "last_off_tick": "2026-10-14",
+    "off_tick_days": 116,
+    "stock_id": "6142",
+    "stock_name": "友勁"
+   },
+   {
+    "date": "2026-10-07",
+    "last_off_tick": "2026-10-06",
+    "off_tick_days": 108,
+    "stock_id": "6173",
+    "stock_name": "信昌電"
+   },
+   {
+    "date": "2026-08-18",
+    "last_off_tick": "2026-08-17",
+    "off_tick_days": 77,
+    "stock_id": "6241",
+    "stock_name": "鑫永洋"
+   },
+   {
+    "date": "2026-07-09",
+    "last_off_tick": "2026-07-08",
+    "off_tick_days": 50,
+    "stock_id": "6446",
+    "stock_name": "藥華藥"
+   },
+   {
+    "date": "2026-09-07",
+    "last_off_tick": "2026-09-04",
+    "off_tick_days": 5,
+    "stock_id": "6533",
+    "stock_name": "晶心科"
+   },
+   {
+    "date": "2026-06-30",
+    "last_off_tick": "2026-06-29",
+    "off_tick_days": 43,
+    "stock_id": "6592",
+    "stock_name": "和潤企業"
+   },
+   {
+    "date": "2026-08-25",
+    "last_off_tick": "2026-08-24",
+    "off_tick_days": 6,
+    "stock_id": "6667",
+    "stock_name": "信紘科"
+   },
+   {
+    "date": "2026-09-02",
+    "last_off_tick": "2026-09-01",
+    "off_tick_days": 88,
+    "stock_id": "6669",
+    "stock_name": "緯穎"
+   },
+   {
+    "date": "2026-07-29",
+    "last_off_tick": "2026-07-28",
+    "off_tick_days": 7,
+    "stock_id": "6715",
+    "stock_name": "嘉基"
+   },
+   {
+    "date": "2026-10-02",
+    "last_off_tick": "2026-10-01",
+    "off_tick_days": 6,
+    "stock_id": "6834",
+    "stock_name": "天二科技"
+   },
+   {
+    "date": "2026-07-13",
+    "last_off_tick": "2026-07-09",
+    "off_tick_days": 51,
+    "stock_id": "7610",
+    "stock_name": "聯友金屬-創"
+   },
+   {
+    "date": "2026-08-25",
+    "last_off_tick": "2026-08-24",
+    "off_tick_days": 46,
+    "stock_id": "7777",
+    "stock_name": "能率亞洲"
+   },
+   {
+    "date": "2026-05-14",
+    "last_off_tick": "2026-05-13",
+    "off_tick_days": 7,
+    "stock_id": "8033",
+    "stock_name": "雷虎"
+   },
+   {
+    "date": "2026-07-30",
+    "last_off_tick": "2026-07-29",
+    "off_tick_days": 8,
+    "stock_id": "8054",
+    "stock_name": "安國"
+   },
+   {
+    "date": "2026-09-08",
+    "last_off_tick": "2026-09-07",
+    "off_tick_days": 92,
+    "stock_id": "9933",
+    "stock_name": "中鼎"
+   },
+   {
+    "date": "2026-09-01",
+    "last_off_tick": "2026-08-31",
+    "off_tick_days": 85,
+    "stock_id": "9941",
+    "stock_name": "裕融"
+   },
+   {
+    "date": "2026-08-24",
+    "last_off_tick": "2026-08-21",
+    "off_tick_days": 5,
+    "stock_id": "9958",
+    "stock_name": "世紀鋼"
+   }
+  ],
+  "event_list": [
+   {
+    "date": "2026-11-24",
+    "prev_date": "2026-11-23",
+    "prev_close": 44.17,
+    "open": 49.97,
+    "gap": 0.1313,
+    "type": "gap_gt_10pct",
+    "stock_id": "00910",
+    "stock_name": "第一金太空衛星",
+    "affected_signals": 8,
+    "affected_signal_dates": [
+     "2026-10-27",
+     "2026-10-28",
+     "2026-10-29",
+     "2026-10-30",
+     "2026-11-09",
+     "2026-11-10",
+     "2026-11-11",
+     "2026-11-12"
+    ]
+   },
+   {
+    "date": "2026-11-06",
+    "prev_date": "2026-11-05",
+    "prev_close": 7.61,
+    "open": 6.7,
+    "gap": -0.1196,
+    "type": "gap_gt_10pct",
+    "stock_id": "009828",
+    "stock_name": "中信台日韓PCB",
+    "affected_signals": 2,
+    "affected_signal_dates": [
+     "2026-10-06",
+     "2026-10-07"
+    ]
+   },
+   {
+    "date": "2026-11-24",
+    "prev_date": "2026-11-23",
+    "prev_close": 6.28,
+    "open": 7.55,
+    "gap": 0.2022,
+    "type": "gap_gt_10pct",
+    "stock_id": "009828",
+    "stock_name": "中信台日韓PCB",
+    "affected_signals": 3,
+    "affected_signal_dates": [
+     "2026-11-10",
+     "2026-11-12",
+     "2026-11-24"
+    ]
+   },
+   {
+    "date": "2026-11-25",
+    "prev_date": "2026-11-24",
+    "prev_close": 8.05,
+    "open": 6.47,
+    "gap": -0.1963,
+    "type": "gap_gt_10pct",
+    "stock_id": "009828",
+    "stock_name": "中信台日韓PCB",
+    "affected_signals": 3,
+    "affected_signal_dates": [
+     "2026-11-10",
+     "2026-11-12",
+     "2026-11-24"
+    ]
+   },
+   {
+    "date": "2026-07-08",
+    "prev_date": "2026-07-07",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "1229",
+    "stock_name": "聯華",
+    "affected_signals": 0,
+    "affected_signal_dates": []
+   },
+   {
+    "date": "2026-06-22",
+    "prev_date": "2026-06-18",
+    "prev_close": 99.2,
+    "open": 88.5,
+    "gap": -0.1079,
+    "type": "gap_gt_10pct",
+    "stock_id": "1319",
+    "stock_name": "東陽",
+    "affected_signals": 0,
+    "affected_signal_dates": []
+   },
+   {
+    "date": "2026-07-21",
+    "prev_date": "2026-07-20",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "1459",
+    "stock_name": "聯發",
+    "affected_signals": 0,
+    "affected_signal_dates": []
+   },
+   {
+    "date": "2026-08-03",
+    "prev_date": "2026-07-22",
+    "prev_close": 15.8,
+    "open": 12.45,
+    "gap": -0.212,
+    "type": "gap_gt_10pct",
+    "stock_id": "1459",
+    "stock_name": "聯發",
+    "affected_signals": 0,
+    "affected_signal_dates": []
+   },
+   {
+    "date": "2026-07-30",
+    "prev_date": "2026-07-29",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "1514",
+    "stock_name": "亞力",
+    "affected_signals": 0,
+    "affected_signal_dates": []
+   },
+   {
+    "date": "2026-08-24",
+    "prev_date": "2026-08-21",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "1563",
+    "stock_name": "巧新",
+    "affected_signals": 2,
+    "affected_signal_dates": [
+     "2026-08-11",
+     "2026-08-12"
+    ]
+   },
+   {
+    "date": "2026-10-20",
+    "prev_date": "2026-10-19",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "1711",
+    "stock_name": "永光",
+    "affected_signals": 6,
+    "affected_signal_dates": [
+     "2026-09-29",
+     "2026-09-30",
+     "2026-10-02",
+     "2026-10-05",
+     "2026-10-07",
+     "2026-10-20"
+    ]
+   },
+   {
+    "date": "2026-06-29",
+    "prev_date": "2026-06-26",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "1717",
+    "stock_name": "長興",
+    "affected_signals": 0,
+    "affected_signal_dates": []
+   },
+   {
+    "date": "2026-10-13",
+    "prev_date": "2026-10-12",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "1727",
+    "stock_name": "中華化",
+    "affected_signals": 6,
+    "affected_signal_dates": [
+     "2026-09-15",
+     "2026-09-16",
+     "2026-09-17",
+     "2026-09-18",
+     "2026-09-23",
+     "2026-09-24"
+    ]
+   },
+   {
+    "date": "2026-08-31",
+    "prev_date": "2026-08-28",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "1795",
+    "stock_name": "美時",
+    "affected_signals": 1,
+    "affected_signal_dates": [
+     "2026-08-20"
+    ]
+   },
+   {
+    "date": "2026-11-11",
+    "prev_date": "2026-11-10",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "1808",
+    "stock_name": "潤隆",
+    "affected_signals": 1,
+    "affected_signal_dates": [
+     "2026-10-13"
+    ]
+   },
+   {
+    "date": "2026-09-09",
+    "prev_date": "2026-09-08",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "1815",
+    "stock_name": "富喬",
+    "affected_signals": 1,
+    "affected_signal_dates": [
+     "2026-09-08"
+    ]
+   },
+   {
+    "date": "2026-10-28",
+    "prev_date": "2026-10-27",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "2025",
+    "stock_name": "千興",
+    "affected_signals": 3,
+    "affected_signal_dates": [
+     "2026-09-29",
+     "2026-10-01",
+     "2026-10-28"
+    ]
+   },
+   {
+    "date": "2026-06-22",
+    "prev_date": "2026-06-18",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "2313",
+    "stock_name": "華通",
+    "affected_signals": 0,
+    "affected_signal_dates": []
+   },
+   {
+    "date": "2026-10-01",
+    "prev_date": "2026-09-30",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "2323",
+    "stock_name": "中環",
+    "affected_signals": 4,
+    "affected_signal_dates": [
+     "2026-09-17",
+     "2026-09-22",
+     "2026-09-30",
+     "2026-10-01"
+    ]
+   },
+   {
+    "date": "2026-12-04",
+    "prev_date": "2026-12-03",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "2345",
+    "stock_name": "智邦",
+    "affected_signals": 0,
+    "affected_signal_dates": []
+   },
+   {
+    "date": "2026-08-04",
+    "prev_date": "2026-08-03",
+    "prev_close": 61.5,
+    "open": 54.4,
+    "gap": -0.1154,
+    "type": "gap_gt_10pct",
+    "stock_id": "2393",
+    "stock_name": "億光",
+    "affected_signals": 0,
+    "affected_signal_dates": []
+   },
+   {
+    "date": "2026-09-08",
+    "prev_date": "2026-09-07",
+    "prev_close": 18.1586,
+    "open": 16.0,
+    "gap": -0.1189,
+    "type": "gap_gt_10pct",
+    "stock_id": "2442",
+    "stock_name": "新美齊",
+    "affected_signals": 1,
+    "affected_signal_dates": [
+     "2026-08-21"
+    ]
+   },
+   {
+    "date": "2026-07-28",
+    "prev_date": "2026-07-27",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "2449",
+    "stock_name": "京元電子",
+    "affected_signals": 1,
+    "affected_signal_dates": [
+     "2026-07-16"
+    ]
+   },
+   {
+    "date": "2026-07-16",
+    "prev_date": "2026-07-15",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "2515",
+    "stock_name": "中工",
+    "affected_signals": 2,
+    "affected_signal_dates": [
+     "2026-07-08",
+     "2026-07-15"
+    ]
+   },
+   {
+    "date": "2026-08-20",
+    "prev_date": "2026-08-19",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "2539",
+    "stock_name": "櫻花建",
+    "affected_signals": 1,
+    "affected_signal_dates": [
+     "2026-08-20"
+    ]
+   },
+   {
+    "date": "2026-09-23",
+    "prev_date": "2026-09-22",
+    "prev_close": 45.45,
+    "open": 40.0,
+    "gap": -0.1199,
+    "type": "gap_gt_10pct",
+    "stock_id": "2542",
+    "stock_name": "興富發",
+    "affected_signals": 3,
+    "affected_signal_dates": [
+     "2026-09-01",
+     "2026-09-03",
+     "2026-09-18"
+    ]
+   },
+   {
+    "date": "2026-07-22",
+    "prev_date": "2026-07-21",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "2548",
+    "stock_name": "華固",
+    "affected_signals": 0,
+    "affected_signal_dates": []
+   },
+   {
+    "date": "2026-09-23",
+    "prev_date": "2026-09-22",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "2601",
+    "stock_name": "益航",
+    "affected_signals": 0,
+    "affected_signal_dates": []
+   },
+   {
+    "date": "2026-06-17",
+    "prev_date": "2026-06-16",
+    "prev_close": 220.5,
+    "open": 198.0,
+    "gap": -0.102,
+    "type": "gap_gt_10pct",
+    "stock_id": "2603",
+    "stock_name": "長榮",
+    "affected_signals": 0,
+    "affected_signal_dates": []
+   },
+   {
+    "date": "2026-10-06",
+    "prev_date": "2026-10-05",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "2614",
+    "stock_name": "東森",
+    "affected_signals": 3,
+    "affected_signal_dates": [
+     "2026-09-29",
+     "2026-10-01",
+     "2026-10-02"
+    ]
+   },
+   {
+    "date": "2026-12-07",
+    "prev_date": "2026-12-04",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "2646",
+    "stock_name": "星宇航空",
+    "affected_signals": 0,
+    "affected_signal_dates": []
+   },
+   {
+    "date": "2026-08-05",
+    "prev_date": "2026-08-04",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "2801",
+    "stock_name": "彰銀",
+    "affected_signals": 4,
+    "affected_signal_dates": [
+     "2026-07-09",
+     "2026-07-20",
+     "2026-07-21",
+     "2026-07-22"
+    ]
+   },
+   {
+    "date": "2026-08-04",
+    "prev_date": "2026-08-03",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "2812",
+    "stock_name": "台中銀",
+    "affected_signals": 3,
+    "affected_signal_dates": [
+     "2026-07-17",
+     "2026-07-21",
+     "2026-07-27"
+    ]
+   },
+   {
+    "date": "2026-08-04",
+    "prev_date": "2026-08-03",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "2834",
+    "stock_name": "臺企銀",
+    "affected_signals": 2,
+    "affected_signal_dates": [
+     "2026-07-08",
+     "2026-07-16"
+    ]
+   },
+   {
+    "date": "2026-07-29",
+    "prev_date": "2026-07-28",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "2836",
+    "stock_name": "高雄銀",
+    "affected_signals": 4,
+    "affected_signal_dates": [
+     "2026-07-07",
+     "2026-07-13",
+     "2026-07-14",
+     "2026-07-16"
+    ]
+   },
+   {
+    "date": "2026-07-15",
+    "prev_date": "2026-07-14",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "2838",
+    "stock_name": "聯邦銀",
+    "affected_signals": 1,
+    "affected_signal_dates": [
+     "2026-07-07"
+    ]
+   },
+   {
+    "date": "2026-09-02",
+    "prev_date": "2026-09-01",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "2845",
+    "stock_name": "遠東銀",
+    "affected_signals": 5,
+    "affected_signal_dates": [
+     "2026-08-17",
+     "2026-08-20",
+     "2026-08-31",
+     "2026-09-01",
+     "2026-09-02"
+    ]
+   },
+   {
+    "date": "2026-08-13",
+    "prev_date": "2026-08-12",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "2880",
+    "stock_name": "華南金",
+    "affected_signals": 2,
+    "affected_signal_dates": [
+     "2026-07-16",
+     "2026-07-17"
+    ]
+   },
+   {
+    "date": "2026-08-18",
+    "prev_date": "2026-08-17",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "2885",
+    "stock_name": "元大金",
+    "affected_signals": 2,
+    "affected_signal_dates": [
+     "2026-08-13",
+     "2026-08-14"
+    ]
+   },
+   {
+    "date": "2026-07-21",
+    "prev_date": "2026-07-20",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "2887",
+    "stock_name": "台新新光金",
+    "affected_signals": 0,
+    "affected_signal_dates": []
+   },
+   {
+    "date": "2026-09-01",
+    "prev_date": "2026-08-31",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "2889",
+    "stock_name": "國票金",
+    "affected_signals": 6,
+    "affected_signal_dates": [
+     "2026-08-13",
+     "2026-08-14",
+     "2026-08-21",
+     "2026-08-27",
+     "2026-08-28",
+     "2026-08-31"
+    ]
+   },
+   {
+    "date": "2026-10-07",
+    "prev_date": "2026-10-06",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "2890",
+    "stock_name": "永豐金",
+    "affected_signals": 0,
+    "affected_signal_dates": []
+   },
+   {
+    "date": "2026-09-02",
+    "prev_date": "2026-09-01",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "3013",
+    "stock_name": "晟銘電",
+    "affected_signals": 2,
+    "affected_signal_dates": [
+     "2026-08-31",
+     "2026-09-01"
+    ]
+   },
+   {
+    "date": "2026-08-27",
+    "prev_date": "2026-08-26",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "3016",
+    "stock_name": "嘉晶",
+    "affected_signals": 4,
+    "affected_signal_dates": [
+     "2026-08-03",
+     "2026-08-04",
+     "2026-08-05",
+     "2026-08-06"
+    ]
+   },
+   {
+    "date": "2026-07-17",
+    "prev_date": "2026-07-16",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "3028",
+    "stock_name": "增你強",
+    "affected_signals": 1,
+    "affected_signal_dates": [
+     "2026-07-15"
+    ]
+   },
+   {
+    "date": "2026-07-14",
+    "prev_date": "2026-07-13",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "3081",
+    "stock_name": "聯亞",
+    "affected_signals": 0,
+    "affected_signal_dates": []
+   },
+   {
+    "date": "2026-09-01",
+    "prev_date": "2026-08-31",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "3135",
+    "stock_name": "凌航",
+    "affected_signals": 3,
+    "affected_signal_dates": [
+     "2026-08-20",
+     "2026-08-21",
+     "2026-08-24"
+    ]
+   },
+   {
+    "date": "2026-07-17",
+    "prev_date": "2026-07-16",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "3149",
+    "stock_name": "正達",
+    "affected_signals": 0,
+    "affected_signal_dates": []
+   },
+   {
+    "date": "2026-08-26",
+    "prev_date": "2026-08-25",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "3234",
+    "stock_name": "光環",
+    "affected_signals": 4,
+    "affected_signal_dates": [
+     "2026-08-10",
+     "2026-08-11",
+     "2026-08-12",
+     "2026-08-13"
+    ]
+   },
+   {
+    "date": "2026-09-10",
+    "prev_date": "2026-09-09",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "3356",
+    "stock_name": "奇偶",
+    "affected_signals": 1,
+    "affected_signal_dates": [
+     "2026-08-14"
+    ]
+   },
+   {
+    "date": "2026-09-10",
+    "prev_date": "2026-09-09",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "3591",
+    "stock_name": "艾笛森",
+    "affected_signals": 1,
+    "affected_signal_dates": [
+     "2026-09-07"
+    ]
+   },
+   {
+    "date": "2026-10-23",
+    "prev_date": "2026-10-22",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "3691",
+    "stock_name": "碩禾",
+    "affected_signals": 1,
+    "affected_signal_dates": [
+     "2026-09-22"
+    ]
+   },
+   {
+    "date": "2026-10-27",
+    "prev_date": "2026-10-22",
+    "prev_close": 106.8115,
+    "open": 119.5,
+    "gap": 0.1188,
+    "type": "gap_gt_10pct",
+    "stock_id": "3691",
+    "stock_name": "碩禾",
+    "affected_signals": 2,
+    "affected_signal_dates": [
+     "2026-09-22",
+     "2026-10-27"
+    ]
+   },
+   {
+    "date": "2026-11-27",
+    "prev_date": "2026-11-26",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "3706",
+    "stock_name": "神達",
+    "affected_signals": 6,
+    "affected_signal_dates": [
+     "2026-11-09",
+     "2026-11-10",
+     "2026-11-24",
+     "2026-11-25",
+     "2026-11-26",
+     "2026-11-27"
+    ]
+   },
+   {
+    "date": "2026-11-05",
+    "prev_date": "2026-11-04",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "3714",
+    "stock_name": "富采",
+    "affected_signals": 0,
+    "affected_signal_dates": []
+   },
+   {
+    "date": "2026-05-28",
+    "prev_date": "2026-05-27",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "3717",
+    "stock_name": "聯嘉投控",
+    "affected_signals": 0,
+    "affected_signal_dates": []
+   },
+   {
+    "date": "2026-07-17",
+    "prev_date": "2026-07-16",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "4114",
+    "stock_name": "健喬",
+    "affected_signals": 3,
+    "affected_signal_dates": [
+     "2026-07-07",
+     "2026-07-08",
+     "2026-07-15"
+    ]
+   },
+   {
+    "date": "2026-08-17",
+    "prev_date": "2026-08-14",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "4123",
+    "stock_name": "晟德",
+    "affected_signals": 1,
+    "affected_signal_dates": [
+     "2026-08-05"
+    ]
+   },
+   {
+    "date": "2026-10-07",
+    "prev_date": "2026-10-06",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "4155",
+    "stock_name": "訊映",
+    "affected_signals": 0,
+    "affected_signal_dates": []
+   },
+   {
+    "date": "2026-07-28",
+    "prev_date": "2026-07-27",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "4167",
+    "stock_name": "松瑞藥",
+    "affected_signals": 1,
+    "affected_signal_dates": [
+     "2026-07-08"
+    ]
+   },
+   {
+    "date": "2026-10-22",
+    "prev_date": "2026-10-21",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "4174",
+    "stock_name": "浩鼎",
+    "affected_signals": 0,
+    "affected_signal_dates": []
+   },
+   {
+    "date": "2026-08-24",
+    "prev_date": "2026-08-21",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "4303",
+    "stock_name": "信立",
+    "affected_signals": 0,
+    "affected_signal_dates": []
+   },
+   {
+    "date": "2026-11-05",
+    "prev_date": "2026-11-04",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "4534",
+    "stock_name": "慶騰",
+    "affected_signals": 0,
+    "affected_signal_dates": []
+   },
+   {
+    "date": "2026-09-10",
+    "prev_date": "2026-09-09",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "4541",
+    "stock_name": "晟田",
+    "affected_signals": 2,
+    "affected_signal_dates": [
+     "2026-08-13",
+     "2026-08-14"
+    ]
+   },
+   {
+    "date": "2026-11-20",
+    "prev_date": "2026-11-19",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "4562",
+    "stock_name": "穎漢",
+    "affected_signals": 1,
+    "affected_signal_dates": [
+     "2026-11-12"
+    ]
+   },
+   {
+    "date": "2026-08-27",
+    "prev_date": "2026-08-26",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "4707",
+    "stock_name": "磐亞",
+    "affected_signals": 1,
+    "affected_signal_dates": [
+     "2026-08-24"
+    ]
+   },
+   {
+    "date": "2026-06-17",
+    "prev_date": "2026-06-16",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "4714",
+    "stock_name": "永捷",
+    "affected_signals": 0,
+    "affected_signal_dates": []
+   },
+   {
+    "date": "2026-09-01",
+    "prev_date": "2026-08-31",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "4760",
+    "stock_name": "勤凱",
+    "affected_signals": 0,
+    "affected_signal_dates": []
+   },
+   {
+    "date": "2026-07-22",
+    "prev_date": "2026-07-21",
+    "prev_close": 289.2387,
+    "open": 319.5,
+    "gap": 0.1046,
+    "type": "gap_gt_10pct",
+    "stock_id": "4764",
+    "stock_name": "雙鍵",
+    "affected_signals": 4,
+    "affected_signal_dates": [
+     "2026-07-08",
+     "2026-07-09",
+     "2026-07-14",
+     "2026-07-15"
+    ]
+   },
+   {
+    "date": "2026-08-20",
+    "prev_date": "2026-08-19",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "4764",
+    "stock_name": "雙鍵",
+    "affected_signals": 0,
+    "affected_signal_dates": []
+   },
+   {
+    "date": "2026-09-01",
+    "prev_date": "2026-08-31",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "4977",
+    "stock_name": "眾達-KY",
+    "affected_signals": 4,
+    "affected_signal_dates": [
+     "2026-08-05",
+     "2026-08-11",
+     "2026-08-12",
+     "2026-08-20"
+    ]
+   },
+   {
+    "date": "2026-06-29",
+    "prev_date": "2026-06-26",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "4989",
+    "stock_name": "榮科",
+    "affected_signals": 0,
+    "affected_signal_dates": []
+   },
+   {
+    "date": "2026-06-25",
+    "prev_date": "2026-06-24",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "5227",
+    "stock_name": "立凱-KY",
+    "affected_signals": 0,
+    "affected_signal_dates": []
+   },
+   {
+    "date": "2026-07-07",
+    "prev_date": "2026-07-06",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "5274",
+    "stock_name": "信驊",
+    "affected_signals": 0,
+    "affected_signal_dates": []
+   },
+   {
+    "date": "2026-08-27",
+    "prev_date": "2026-08-26",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "5289",
+    "stock_name": "宜鼎",
+    "affected_signals": 0,
+    "affected_signal_dates": []
+   },
+   {
+    "date": "2026-06-24",
+    "prev_date": "2026-06-23",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "5291",
+    "stock_name": "邑昇",
+    "affected_signals": 0,
+    "affected_signal_dates": []
+   },
+   {
+    "date": "2026-07-09",
+    "prev_date": "2026-07-08",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "5292",
+    "stock_name": "華懋",
+    "affected_signals": 1,
+    "affected_signal_dates": [
+     "2026-07-07"
+    ]
+   },
+   {
+    "date": "2026-08-14",
+    "prev_date": "2026-08-13",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "5314",
+    "stock_name": "世紀*",
+    "affected_signals": 0,
+    "affected_signal_dates": []
+   },
+   {
+    "date": "2026-08-31",
+    "prev_date": "2026-08-28",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "5392",
+    "stock_name": "能率",
+    "affected_signals": 4,
+    "affected_signal_dates": [
+     "2026-08-05",
+     "2026-08-06",
+     "2026-08-27",
+     "2026-08-28"
+    ]
+   },
+   {
+    "date": "2026-11-18",
+    "prev_date": "2026-11-17",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "5434",
+    "stock_name": "崇越",
+    "affected_signals": 0,
+    "affected_signal_dates": []
+   },
+   {
+    "date": "2026-11-16",
+    "prev_date": "2026-11-13",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "5475",
+    "stock_name": "德宏",
+    "affected_signals": 1,
+    "affected_signal_dates": [
+     "2026-11-12"
+    ]
+   },
+   {
+    "date": "2026-07-03",
+    "prev_date": "2026-07-02",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "5864",
+    "stock_name": "致和證",
+    "affected_signals": 0,
+    "affected_signal_dates": []
+   },
+   {
+    "date": "2026-07-29",
+    "prev_date": "2026-07-28",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "5871",
+    "stock_name": "中租-KY",
+    "affected_signals": 5,
+    "affected_signal_dates": [
+     "2026-07-13",
+     "2026-07-14",
+     "2026-07-15",
+     "2026-07-16",
+     "2026-07-20"
+    ]
+   },
+   {
+    "date": "2026-07-28",
+    "prev_date": "2026-07-27",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "5876",
+    "stock_name": "上海商銀",
+    "affected_signals": 3,
+    "affected_signal_dates": [
+     "2026-07-07",
+     "2026-07-13",
+     "2026-07-14"
+    ]
+   },
+   {
+    "date": "2026-08-11",
+    "prev_date": "2026-08-10",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "5880",
+    "stock_name": "合庫金",
+    "affected_signals": 2,
+    "affected_signal_dates": [
+     "2026-07-14",
+     "2026-07-15"
+    ]
+   },
+   {
+    "date": "2026-07-27",
+    "prev_date": "2026-07-24",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "6016",
+    "stock_name": "康和證",
+    "affected_signals": 0,
+    "affected_signal_dates": []
+   },
+   {
+    "date": "2026-08-12",
+    "prev_date": "2026-08-11",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "6023",
+    "stock_name": "元大期",
+    "affected_signals": 0,
+    "affected_signal_dates": []
+   },
+   {
+    "date": "2026-12-09",
+    "prev_date": "2026-12-08",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "6108",
+    "stock_name": "競國",
+    "affected_signals": 5,
+    "affected_signal_dates": [
+     "2026-11-12",
+     "2026-11-13",
+     "2026-11-16",
+     "2026-12-01",
+     "2026-12-04"
+    ]
+   },
+   {
+    "date": "2026-12-10",
+    "prev_date": "2026-12-09",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "6141",
+    "stock_name": "柏承",
+    "affected_signals": 0,
+    "affected_signal_dates": []
+   },
+   {
+    "date": "2026-10-15",
+    "prev_date": "2026-10-14",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "6142",
+    "stock_name": "友勁",
+    "affected_signals": 0,
+    "affected_signal_dates": []
+   },
+   {
+    "date": "2026-10-07",
+    "prev_date": "2026-10-06",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "6173",
+    "stock_name": "信昌電",
+    "affected_signals": 2,
+    "affected_signal_dates": [
+     "2026-10-01",
+     "2026-10-02"
+    ]
+   },
+   {
+    "date": "2026-10-19",
+    "prev_date": "2026-10-06",
+    "prev_close": 302.1277,
+    "open": 271.5,
+    "gap": -0.1014,
+    "type": "gap_gt_10pct",
+    "stock_id": "6173",
+    "stock_name": "信昌電",
+    "affected_signals": 2,
+    "affected_signal_dates": [
+     "2026-10-01",
+     "2026-10-02"
+    ]
+   },
+   {
+    "date": "2026-08-18",
+    "prev_date": "2026-08-17",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "6241",
+    "stock_name": "鑫永洋",
+    "affected_signals": 0,
+    "affected_signal_dates": []
+   },
+   {
+    "date": "2026-07-09",
+    "prev_date": "2026-07-08",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "6446",
+    "stock_name": "藥華藥",
+    "affected_signals": 0,
+    "affected_signal_dates": []
+   },
+   {
+    "date": "2026-09-07",
+    "prev_date": "2026-09-04",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "6533",
+    "stock_name": "晶心科",
+    "affected_signals": 2,
+    "affected_signal_dates": [
+     "2026-08-10",
+     "2026-08-11"
+    ]
+   },
+   {
+    "date": "2026-06-30",
+    "prev_date": "2026-06-29",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "6592",
+    "stock_name": "和潤企業",
+    "affected_signals": 0,
+    "affected_signal_dates": []
+   },
+   {
+    "date": "2026-08-25",
+    "prev_date": "2026-08-24",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "6667",
+    "stock_name": "信紘科",
+    "affected_signals": 0,
+    "affected_signal_dates": []
+   },
+   {
+    "date": "2026-09-02",
+    "prev_date": "2026-09-01",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "6669",
+    "stock_name": "緯穎",
+    "affected_signals": 1,
+    "affected_signal_dates": [
+     "2026-08-14"
+    ]
+   },
+   {
+    "date": "2026-07-29",
+    "prev_date": "2026-07-28",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "6715",
+    "stock_name": "嘉基",
+    "affected_signals": 0,
+    "affected_signal_dates": []
+   },
+   {
+    "date": "2026-08-04",
+    "prev_date": "2026-08-03",
+    "prev_close": 30.3,
+    "open": 27.1,
+    "gap": -0.1056,
+    "type": "gap_gt_10pct",
+    "stock_id": "6743",
+    "stock_name": "安普新",
+    "affected_signals": 0,
+    "affected_signal_dates": []
+   },
+   {
+    "date": "2026-10-02",
+    "prev_date": "2026-10-01",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "6834",
+    "stock_name": "天二科技",
+    "affected_signals": 4,
+    "affected_signal_dates": [
+     "2026-09-11",
+     "2026-09-21",
+     "2026-10-01",
+     "2026-10-02"
+    ]
+   },
+   {
+    "date": "2026-07-13",
+    "prev_date": "2026-07-09",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "7610",
+    "stock_name": "聯友金屬-創",
+    "affected_signals": 0,
+    "affected_signal_dates": []
+   },
+   {
+    "date": "2026-08-25",
+    "prev_date": "2026-08-24",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "7777",
+    "stock_name": "能率亞洲",
+    "affected_signals": 2,
+    "affected_signal_dates": [
+     "2026-08-05",
+     "2026-08-21"
+    ]
+   },
+   {
+    "date": "2026-05-14",
+    "prev_date": "2026-05-13",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "8033",
+    "stock_name": "雷虎",
+    "affected_signals": 0,
+    "affected_signal_dates": []
+   },
+   {
+    "date": "2026-07-30",
+    "prev_date": "2026-07-29",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "8054",
+    "stock_name": "安國",
+    "affected_signals": 0,
+    "affected_signal_dates": []
+   },
+   {
+    "date": "2026-09-08",
+    "prev_date": "2026-09-07",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "9933",
+    "stock_name": "中鼎",
+    "affected_signals": 2,
+    "affected_signal_dates": [
+     "2026-08-12",
+     "2026-09-08"
+    ]
+   },
+   {
+    "date": "2026-09-01",
+    "prev_date": "2026-08-31",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "9941",
+    "stock_name": "裕融",
+    "affected_signals": 2,
+    "affected_signal_dates": [
+     "2026-08-27",
+     "2026-08-28"
+    ]
+   },
+   {
+    "date": "2026-08-24",
+    "prev_date": "2026-08-21",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "9958",
+    "stock_name": "世紀鋼",
+    "affected_signals": 2,
+    "affected_signal_dates": [
+     "2026-08-07",
+     "2026-08-10"
+    ]
+   }
+  ],
+  "affected_signals": 156,
+  "affected_signal_rate": 0.0424,
+  "manual_review": [
+   {
+    "date": "2026-11-24",
+    "prev_date": "2026-11-23",
+    "prev_close": 44.17,
+    "open": 49.97,
+    "gap": 0.1313,
+    "type": "gap_gt_10pct",
+    "stock_id": "00910",
+    "stock_name": "第一金太空衛星",
+    "affected_signals": 8,
+    "affected_signal_dates": [
+     "2026-10-27",
+     "2026-10-28",
+     "2026-10-29",
+     "2026-10-30",
+     "2026-11-09",
+     "2026-11-10",
+     "2026-11-11",
+     "2026-11-12"
+    ],
+    "priority": "high",
+    "note": "跳空 > 10%：疑似減資／分割／資料錯誤，需人工核對公告"
+   },
+   {
+    "date": "2026-11-06",
+    "prev_date": "2026-11-05",
+    "prev_close": 7.61,
+    "open": 6.7,
+    "gap": -0.1196,
+    "type": "gap_gt_10pct",
+    "stock_id": "009828",
+    "stock_name": "中信台日韓PCB",
+    "affected_signals": 2,
+    "affected_signal_dates": [
+     "2026-10-06",
+     "2026-10-07"
+    ],
+    "priority": "high",
+    "note": "跳空 > 10%：疑似減資／分割／資料錯誤，需人工核對公告"
+   },
+   {
+    "date": "2026-11-24",
+    "prev_date": "2026-11-23",
+    "prev_close": 6.28,
+    "open": 7.55,
+    "gap": 0.2022,
+    "type": "gap_gt_10pct",
+    "stock_id": "009828",
+    "stock_name": "中信台日韓PCB",
+    "affected_signals": 3,
+    "affected_signal_dates": [
+     "2026-11-10",
+     "2026-11-12",
+     "2026-11-24"
+    ],
+    "priority": "high",
+    "note": "跳空 > 10%：疑似減資／分割／資料錯誤，需人工核對公告"
+   },
+   {
+    "date": "2026-11-25",
+    "prev_date": "2026-11-24",
+    "prev_close": 8.05,
+    "open": 6.47,
+    "gap": -0.1963,
+    "type": "gap_gt_10pct",
+    "stock_id": "009828",
+    "stock_name": "中信台日韓PCB",
+    "affected_signals": 3,
+    "affected_signal_dates": [
+     "2026-11-10",
+     "2026-11-12",
+     "2026-11-24"
+    ],
+    "priority": "high",
+    "note": "跳空 > 10%：疑似減資／分割／資料錯誤，需人工核對公告"
+   },
+   {
+    "date": "2026-09-08",
+    "prev_date": "2026-09-07",
+    "prev_close": 18.1586,
+    "open": 16.0,
+    "gap": -0.1189,
+    "type": "gap_gt_10pct",
+    "stock_id": "2442",
+    "stock_name": "新美齊",
+    "affected_signals": 1,
+    "affected_signal_dates": [
+     "2026-08-21"
+    ],
+    "priority": "high",
+    "note": "跳空 > 10%：疑似減資／分割／資料錯誤，需人工核對公告"
+   },
+   {
+    "date": "2026-09-23",
+    "prev_date": "2026-09-22",
+    "prev_close": 45.45,
+    "open": 40.0,
+    "gap": -0.1199,
+    "type": "gap_gt_10pct",
+    "stock_id": "2542",
+    "stock_name": "興富發",
+    "affected_signals": 3,
+    "affected_signal_dates": [
+     "2026-09-01",
+     "2026-09-03",
+     "2026-09-18"
+    ],
+    "priority": "high",
+    "note": "跳空 > 10%：疑似減資／分割／資料錯誤，需人工核對公告"
+   },
+   {
+    "date": "2026-10-27",
+    "prev_date": "2026-10-22",
+    "prev_close": 106.8115,
+    "open": 119.5,
+    "gap": 0.1188,
+    "type": "gap_gt_10pct",
+    "stock_id": "3691",
+    "stock_name": "碩禾",
+    "affected_signals": 2,
+    "affected_signal_dates": [
+     "2026-09-22",
+     "2026-10-27"
+    ],
+    "priority": "high",
+    "note": "跳空 > 10%：疑似減資／分割／資料錯誤，需人工核對公告"
+   },
+   {
+    "date": "2026-07-22",
+    "prev_date": "2026-07-21",
+    "prev_close": 289.2387,
+    "open": 319.5,
+    "gap": 0.1046,
+    "type": "gap_gt_10pct",
+    "stock_id": "4764",
+    "stock_name": "雙鍵",
+    "affected_signals": 4,
+    "affected_signal_dates": [
+     "2026-07-08",
+     "2026-07-09",
+     "2026-07-14",
+     "2026-07-15"
+    ],
+    "priority": "high",
+    "note": "跳空 > 10%：疑似減資／分割／資料錯誤，需人工核對公告"
+   },
+   {
+    "date": "2026-10-07",
+    "prev_date": "2026-10-06",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "6173",
+    "stock_name": "信昌電",
+    "affected_signals": 2,
+    "affected_signal_dates": [
+     "2026-10-01",
+     "2026-10-02"
+    ],
+    "priority": "high",
+    "note": "信昌電 2026-10 現金減資 6%：10/7–10/16 停牌、10/19 復牌"
+   },
+   {
+    "date": "2026-10-19",
+    "prev_date": "2026-10-06",
+    "prev_close": 302.1277,
+    "open": 271.5,
+    "gap": -0.1014,
+    "type": "gap_gt_10pct",
+    "stock_id": "6173",
+    "stock_name": "信昌電",
+    "affected_signals": 2,
+    "affected_signal_dates": [
+     "2026-10-01",
+     "2026-10-02"
+    ],
+    "priority": "high",
+    "note": "信昌電 2026-10 現金減資 6%：10/7–10/16 停牌、10/19 復牌"
+   },
+   {
+    "date": "2026-08-24",
+    "prev_date": "2026-08-21",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "1563",
+    "stock_name": "巧新",
+    "affected_signals": 2,
+    "affected_signal_dates": [
+     "2026-08-11",
+     "2026-08-12"
+    ],
+    "priority": "low",
+    "note": "Yahoo 股本調整邊界（此日前收盤為非跳動單位）：疑似減資／股票股利／分割，需人工核對公告"
+   },
+   {
+    "date": "2026-10-20",
+    "prev_date": "2026-10-19",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "1711",
+    "stock_name": "永光",
+    "affected_signals": 6,
+    "affected_signal_dates": [
+     "2026-09-29",
+     "2026-09-30",
+     "2026-10-02",
+     "2026-10-05",
+     "2026-10-07",
+     "2026-10-20"
+    ],
+    "priority": "low",
+    "note": "Yahoo 股本調整邊界（此日前收盤為非跳動單位）：疑似減資／股票股利／分割，需人工核對公告"
+   },
+   {
+    "date": "2026-10-13",
+    "prev_date": "2026-10-12",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "1727",
+    "stock_name": "中華化",
+    "affected_signals": 6,
+    "affected_signal_dates": [
+     "2026-09-15",
+     "2026-09-16",
+     "2026-09-17",
+     "2026-09-18",
+     "2026-09-23",
+     "2026-09-24"
+    ],
+    "priority": "low",
+    "note": "Yahoo 股本調整邊界（此日前收盤為非跳動單位）：疑似減資／股票股利／分割，需人工核對公告"
+   },
+   {
+    "date": "2026-08-31",
+    "prev_date": "2026-08-28",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "1795",
+    "stock_name": "美時",
+    "affected_signals": 1,
+    "affected_signal_dates": [
+     "2026-08-20"
+    ],
+    "priority": "low",
+    "note": "Yahoo 股本調整邊界（此日前收盤為非跳動單位）：疑似減資／股票股利／分割，需人工核對公告"
+   },
+   {
+    "date": "2026-11-11",
+    "prev_date": "2026-11-10",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "1808",
+    "stock_name": "潤隆",
+    "affected_signals": 1,
+    "affected_signal_dates": [
+     "2026-10-13"
+    ],
+    "priority": "low",
+    "note": "Yahoo 股本調整邊界（此日前收盤為非跳動單位）：疑似減資／股票股利／分割，需人工核對公告"
+   },
+   {
+    "date": "2026-09-09",
+    "prev_date": "2026-09-08",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "1815",
+    "stock_name": "富喬",
+    "affected_signals": 1,
+    "affected_signal_dates": [
+     "2026-09-08"
+    ],
+    "priority": "low",
+    "note": "Yahoo 股本調整邊界（此日前收盤為非跳動單位）：疑似減資／股票股利／分割，需人工核對公告"
+   },
+   {
+    "date": "2026-10-28",
+    "prev_date": "2026-10-27",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "2025",
+    "stock_name": "千興",
+    "affected_signals": 3,
+    "affected_signal_dates": [
+     "2026-09-29",
+     "2026-10-01",
+     "2026-10-28"
+    ],
+    "priority": "low",
+    "note": "Yahoo 股本調整邊界（此日前收盤為非跳動單位）：疑似減資／股票股利／分割，需人工核對公告"
+   },
+   {
+    "date": "2026-10-01",
+    "prev_date": "2026-09-30",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "2323",
+    "stock_name": "中環",
+    "affected_signals": 4,
+    "affected_signal_dates": [
+     "2026-09-17",
+     "2026-09-22",
+     "2026-09-30",
+     "2026-10-01"
+    ],
+    "priority": "low",
+    "note": "Yahoo 股本調整邊界（此日前收盤為非跳動單位）：疑似減資／股票股利／分割，需人工核對公告"
+   },
+   {
+    "date": "2026-07-28",
+    "prev_date": "2026-07-27",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "2449",
+    "stock_name": "京元電子",
+    "affected_signals": 1,
+    "affected_signal_dates": [
+     "2026-07-16"
+    ],
+    "priority": "low",
+    "note": "Yahoo 股本調整邊界（此日前收盤為非跳動單位）：疑似減資／股票股利／分割，需人工核對公告"
+   },
+   {
+    "date": "2026-07-16",
+    "prev_date": "2026-07-15",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "2515",
+    "stock_name": "中工",
+    "affected_signals": 2,
+    "affected_signal_dates": [
+     "2026-07-08",
+     "2026-07-15"
+    ],
+    "priority": "low",
+    "note": "Yahoo 股本調整邊界（此日前收盤為非跳動單位）：疑似減資／股票股利／分割，需人工核對公告"
+   },
+   {
+    "date": "2026-08-20",
+    "prev_date": "2026-08-19",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "2539",
+    "stock_name": "櫻花建",
+    "affected_signals": 1,
+    "affected_signal_dates": [
+     "2026-08-20"
+    ],
+    "priority": "low",
+    "note": "Yahoo 股本調整邊界（此日前收盤為非跳動單位）：疑似減資／股票股利／分割，需人工核對公告"
+   },
+   {
+    "date": "2026-10-06",
+    "prev_date": "2026-10-05",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "2614",
+    "stock_name": "東森",
+    "affected_signals": 3,
+    "affected_signal_dates": [
+     "2026-09-29",
+     "2026-10-01",
+     "2026-10-02"
+    ],
+    "priority": "low",
+    "note": "Yahoo 股本調整邊界（此日前收盤為非跳動單位）：疑似減資／股票股利／分割，需人工核對公告"
+   },
+   {
+    "date": "2026-08-05",
+    "prev_date": "2026-08-04",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "2801",
+    "stock_name": "彰銀",
+    "affected_signals": 4,
+    "affected_signal_dates": [
+     "2026-07-09",
+     "2026-07-20",
+     "2026-07-21",
+     "2026-07-22"
+    ],
+    "priority": "low",
+    "note": "Yahoo 股本調整邊界（此日前收盤為非跳動單位）：疑似減資／股票股利／分割，需人工核對公告"
+   },
+   {
+    "date": "2026-08-04",
+    "prev_date": "2026-08-03",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "2812",
+    "stock_name": "台中銀",
+    "affected_signals": 3,
+    "affected_signal_dates": [
+     "2026-07-17",
+     "2026-07-21",
+     "2026-07-27"
+    ],
+    "priority": "low",
+    "note": "Yahoo 股本調整邊界（此日前收盤為非跳動單位）：疑似減資／股票股利／分割，需人工核對公告"
+   },
+   {
+    "date": "2026-08-04",
+    "prev_date": "2026-08-03",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "2834",
+    "stock_name": "臺企銀",
+    "affected_signals": 2,
+    "affected_signal_dates": [
+     "2026-07-08",
+     "2026-07-16"
+    ],
+    "priority": "low",
+    "note": "Yahoo 股本調整邊界（此日前收盤為非跳動單位）：疑似減資／股票股利／分割，需人工核對公告"
+   },
+   {
+    "date": "2026-07-29",
+    "prev_date": "2026-07-28",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "2836",
+    "stock_name": "高雄銀",
+    "affected_signals": 4,
+    "affected_signal_dates": [
+     "2026-07-07",
+     "2026-07-13",
+     "2026-07-14",
+     "2026-07-16"
+    ],
+    "priority": "low",
+    "note": "Yahoo 股本調整邊界（此日前收盤為非跳動單位）：疑似減資／股票股利／分割，需人工核對公告"
+   },
+   {
+    "date": "2026-07-15",
+    "prev_date": "2026-07-14",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "2838",
+    "stock_name": "聯邦銀",
+    "affected_signals": 1,
+    "affected_signal_dates": [
+     "2026-07-07"
+    ],
+    "priority": "low",
+    "note": "Yahoo 股本調整邊界（此日前收盤為非跳動單位）：疑似減資／股票股利／分割，需人工核對公告"
+   },
+   {
+    "date": "2026-09-02",
+    "prev_date": "2026-09-01",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "2845",
+    "stock_name": "遠東銀",
+    "affected_signals": 5,
+    "affected_signal_dates": [
+     "2026-08-17",
+     "2026-08-20",
+     "2026-08-31",
+     "2026-09-01",
+     "2026-09-02"
+    ],
+    "priority": "low",
+    "note": "Yahoo 股本調整邊界（此日前收盤為非跳動單位）：疑似減資／股票股利／分割，需人工核對公告"
+   },
+   {
+    "date": "2026-08-13",
+    "prev_date": "2026-08-12",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "2880",
+    "stock_name": "華南金",
+    "affected_signals": 2,
+    "affected_signal_dates": [
+     "2026-07-16",
+     "2026-07-17"
+    ],
+    "priority": "low",
+    "note": "Yahoo 股本調整邊界（此日前收盤為非跳動單位）：疑似減資／股票股利／分割，需人工核對公告"
+   },
+   {
+    "date": "2026-08-18",
+    "prev_date": "2026-08-17",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "2885",
+    "stock_name": "元大金",
+    "affected_signals": 2,
+    "affected_signal_dates": [
+     "2026-08-13",
+     "2026-08-14"
+    ],
+    "priority": "low",
+    "note": "Yahoo 股本調整邊界（此日前收盤為非跳動單位）：疑似減資／股票股利／分割，需人工核對公告"
+   },
+   {
+    "date": "2026-09-01",
+    "prev_date": "2026-08-31",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "2889",
+    "stock_name": "國票金",
+    "affected_signals": 6,
+    "affected_signal_dates": [
+     "2026-08-13",
+     "2026-08-14",
+     "2026-08-21",
+     "2026-08-27",
+     "2026-08-28",
+     "2026-08-31"
+    ],
+    "priority": "low",
+    "note": "Yahoo 股本調整邊界（此日前收盤為非跳動單位）：疑似減資／股票股利／分割，需人工核對公告"
+   },
+   {
+    "date": "2026-09-02",
+    "prev_date": "2026-09-01",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "3013",
+    "stock_name": "晟銘電",
+    "affected_signals": 2,
+    "affected_signal_dates": [
+     "2026-08-31",
+     "2026-09-01"
+    ],
+    "priority": "low",
+    "note": "Yahoo 股本調整邊界（此日前收盤為非跳動單位）：疑似減資／股票股利／分割，需人工核對公告"
+   },
+   {
+    "date": "2026-08-27",
+    "prev_date": "2026-08-26",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "3016",
+    "stock_name": "嘉晶",
+    "affected_signals": 4,
+    "affected_signal_dates": [
+     "2026-08-03",
+     "2026-08-04",
+     "2026-08-05",
+     "2026-08-06"
+    ],
+    "priority": "low",
+    "note": "Yahoo 股本調整邊界（此日前收盤為非跳動單位）：疑似減資／股票股利／分割，需人工核對公告"
+   },
+   {
+    "date": "2026-07-17",
+    "prev_date": "2026-07-16",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "3028",
+    "stock_name": "增你強",
+    "affected_signals": 1,
+    "affected_signal_dates": [
+     "2026-07-15"
+    ],
+    "priority": "low",
+    "note": "Yahoo 股本調整邊界（此日前收盤為非跳動單位）：疑似減資／股票股利／分割，需人工核對公告"
+   },
+   {
+    "date": "2026-09-01",
+    "prev_date": "2026-08-31",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "3135",
+    "stock_name": "凌航",
+    "affected_signals": 3,
+    "affected_signal_dates": [
+     "2026-08-20",
+     "2026-08-21",
+     "2026-08-24"
+    ],
+    "priority": "low",
+    "note": "Yahoo 股本調整邊界（此日前收盤為非跳動單位）：疑似減資／股票股利／分割，需人工核對公告"
+   },
+   {
+    "date": "2026-08-26",
+    "prev_date": "2026-08-25",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "3234",
+    "stock_name": "光環",
+    "affected_signals": 4,
+    "affected_signal_dates": [
+     "2026-08-10",
+     "2026-08-11",
+     "2026-08-12",
+     "2026-08-13"
+    ],
+    "priority": "low",
+    "note": "Yahoo 股本調整邊界（此日前收盤為非跳動單位）：疑似減資／股票股利／分割，需人工核對公告"
+   },
+   {
+    "date": "2026-09-10",
+    "prev_date": "2026-09-09",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "3356",
+    "stock_name": "奇偶",
+    "affected_signals": 1,
+    "affected_signal_dates": [
+     "2026-08-14"
+    ],
+    "priority": "low",
+    "note": "Yahoo 股本調整邊界（此日前收盤為非跳動單位）：疑似減資／股票股利／分割，需人工核對公告"
+   },
+   {
+    "date": "2026-09-10",
+    "prev_date": "2026-09-09",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "3591",
+    "stock_name": "艾笛森",
+    "affected_signals": 1,
+    "affected_signal_dates": [
+     "2026-09-07"
+    ],
+    "priority": "low",
+    "note": "Yahoo 股本調整邊界（此日前收盤為非跳動單位）：疑似減資／股票股利／分割，需人工核對公告"
+   },
+   {
+    "date": "2026-10-23",
+    "prev_date": "2026-10-22",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "3691",
+    "stock_name": "碩禾",
+    "affected_signals": 1,
+    "affected_signal_dates": [
+     "2026-09-22"
+    ],
+    "priority": "low",
+    "note": "Yahoo 股本調整邊界（此日前收盤為非跳動單位）：疑似減資／股票股利／分割，需人工核對公告"
+   },
+   {
+    "date": "2026-11-27",
+    "prev_date": "2026-11-26",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "3706",
+    "stock_name": "神達",
+    "affected_signals": 6,
+    "affected_signal_dates": [
+     "2026-11-09",
+     "2026-11-10",
+     "2026-11-24",
+     "2026-11-25",
+     "2026-11-26",
+     "2026-11-27"
+    ],
+    "priority": "low",
+    "note": "Yahoo 股本調整邊界（此日前收盤為非跳動單位）：疑似減資／股票股利／分割，需人工核對公告"
+   },
+   {
+    "date": "2026-07-17",
+    "prev_date": "2026-07-16",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "4114",
+    "stock_name": "健喬",
+    "affected_signals": 3,
+    "affected_signal_dates": [
+     "2026-07-07",
+     "2026-07-08",
+     "2026-07-15"
+    ],
+    "priority": "low",
+    "note": "Yahoo 股本調整邊界（此日前收盤為非跳動單位）：疑似減資／股票股利／分割，需人工核對公告"
+   },
+   {
+    "date": "2026-08-17",
+    "prev_date": "2026-08-14",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "4123",
+    "stock_name": "晟德",
+    "affected_signals": 1,
+    "affected_signal_dates": [
+     "2026-08-05"
+    ],
+    "priority": "low",
+    "note": "Yahoo 股本調整邊界（此日前收盤為非跳動單位）：疑似減資／股票股利／分割，需人工核對公告"
+   },
+   {
+    "date": "2026-07-28",
+    "prev_date": "2026-07-27",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "4167",
+    "stock_name": "松瑞藥",
+    "affected_signals": 1,
+    "affected_signal_dates": [
+     "2026-07-08"
+    ],
+    "priority": "low",
+    "note": "Yahoo 股本調整邊界（此日前收盤為非跳動單位）：疑似減資／股票股利／分割，需人工核對公告"
+   },
+   {
+    "date": "2026-09-10",
+    "prev_date": "2026-09-09",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "4541",
+    "stock_name": "晟田",
+    "affected_signals": 2,
+    "affected_signal_dates": [
+     "2026-08-13",
+     "2026-08-14"
+    ],
+    "priority": "low",
+    "note": "Yahoo 股本調整邊界（此日前收盤為非跳動單位）：疑似減資／股票股利／分割，需人工核對公告"
+   },
+   {
+    "date": "2026-11-20",
+    "prev_date": "2026-11-19",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "4562",
+    "stock_name": "穎漢",
+    "affected_signals": 1,
+    "affected_signal_dates": [
+     "2026-11-12"
+    ],
+    "priority": "low",
+    "note": "Yahoo 股本調整邊界（此日前收盤為非跳動單位）：疑似減資／股票股利／分割，需人工核對公告"
+   },
+   {
+    "date": "2026-08-27",
+    "prev_date": "2026-08-26",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "4707",
+    "stock_name": "磐亞",
+    "affected_signals": 1,
+    "affected_signal_dates": [
+     "2026-08-24"
+    ],
+    "priority": "low",
+    "note": "Yahoo 股本調整邊界（此日前收盤為非跳動單位）：疑似減資／股票股利／分割，需人工核對公告"
+   },
+   {
+    "date": "2026-09-01",
+    "prev_date": "2026-08-31",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "4977",
+    "stock_name": "眾達-KY",
+    "affected_signals": 4,
+    "affected_signal_dates": [
+     "2026-08-05",
+     "2026-08-11",
+     "2026-08-12",
+     "2026-08-20"
+    ],
+    "priority": "low",
+    "note": "Yahoo 股本調整邊界（此日前收盤為非跳動單位）：疑似減資／股票股利／分割，需人工核對公告"
+   },
+   {
+    "date": "2026-07-09",
+    "prev_date": "2026-07-08",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "5292",
+    "stock_name": "華懋",
+    "affected_signals": 1,
+    "affected_signal_dates": [
+     "2026-07-07"
+    ],
+    "priority": "low",
+    "note": "Yahoo 股本調整邊界（此日前收盤為非跳動單位）：疑似減資／股票股利／分割，需人工核對公告"
+   },
+   {
+    "date": "2026-08-31",
+    "prev_date": "2026-08-28",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "5392",
+    "stock_name": "能率",
+    "affected_signals": 4,
+    "affected_signal_dates": [
+     "2026-08-05",
+     "2026-08-06",
+     "2026-08-27",
+     "2026-08-28"
+    ],
+    "priority": "low",
+    "note": "Yahoo 股本調整邊界（此日前收盤為非跳動單位）：疑似減資／股票股利／分割，需人工核對公告"
+   },
+   {
+    "date": "2026-11-16",
+    "prev_date": "2026-11-13",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "5475",
+    "stock_name": "德宏",
+    "affected_signals": 1,
+    "affected_signal_dates": [
+     "2026-11-12"
+    ],
+    "priority": "low",
+    "note": "Yahoo 股本調整邊界（此日前收盤為非跳動單位）：疑似減資／股票股利／分割，需人工核對公告"
+   },
+   {
+    "date": "2026-07-29",
+    "prev_date": "2026-07-28",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "5871",
+    "stock_name": "中租-KY",
+    "affected_signals": 5,
+    "affected_signal_dates": [
+     "2026-07-13",
+     "2026-07-14",
+     "2026-07-15",
+     "2026-07-16",
+     "2026-07-20"
+    ],
+    "priority": "low",
+    "note": "Yahoo 股本調整邊界（此日前收盤為非跳動單位）：疑似減資／股票股利／分割，需人工核對公告"
+   },
+   {
+    "date": "2026-07-28",
+    "prev_date": "2026-07-27",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "5876",
+    "stock_name": "上海商銀",
+    "affected_signals": 3,
+    "affected_signal_dates": [
+     "2026-07-07",
+     "2026-07-13",
+     "2026-07-14"
+    ],
+    "priority": "low",
+    "note": "Yahoo 股本調整邊界（此日前收盤為非跳動單位）：疑似減資／股票股利／分割，需人工核對公告"
+   },
+   {
+    "date": "2026-08-11",
+    "prev_date": "2026-08-10",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "5880",
+    "stock_name": "合庫金",
+    "affected_signals": 2,
+    "affected_signal_dates": [
+     "2026-07-14",
+     "2026-07-15"
+    ],
+    "priority": "low",
+    "note": "Yahoo 股本調整邊界（此日前收盤為非跳動單位）：疑似減資／股票股利／分割，需人工核對公告"
+   },
+   {
+    "date": "2026-12-09",
+    "prev_date": "2026-12-08",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "6108",
+    "stock_name": "競國",
+    "affected_signals": 5,
+    "affected_signal_dates": [
+     "2026-11-12",
+     "2026-11-13",
+     "2026-11-16",
+     "2026-12-01",
+     "2026-12-04"
+    ],
+    "priority": "low",
+    "note": "Yahoo 股本調整邊界（此日前收盤為非跳動單位）：疑似減資／股票股利／分割，需人工核對公告"
+   },
+   {
+    "date": "2026-09-07",
+    "prev_date": "2026-09-04",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "6533",
+    "stock_name": "晶心科",
+    "affected_signals": 2,
+    "affected_signal_dates": [
+     "2026-08-10",
+     "2026-08-11"
+    ],
+    "priority": "low",
+    "note": "Yahoo 股本調整邊界（此日前收盤為非跳動單位）：疑似減資／股票股利／分割，需人工核對公告"
+   },
+   {
+    "date": "2026-09-02",
+    "prev_date": "2026-09-01",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "6669",
+    "stock_name": "緯穎",
+    "affected_signals": 1,
+    "affected_signal_dates": [
+     "2026-08-14"
+    ],
+    "priority": "low",
+    "note": "Yahoo 股本調整邊界（此日前收盤為非跳動單位）：疑似減資／股票股利／分割，需人工核對公告"
+   },
+   {
+    "date": "2026-10-02",
+    "prev_date": "2026-10-01",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "6834",
+    "stock_name": "天二科技",
+    "affected_signals": 4,
+    "affected_signal_dates": [
+     "2026-09-11",
+     "2026-09-21",
+     "2026-10-01",
+     "2026-10-02"
+    ],
+    "priority": "low",
+    "note": "Yahoo 股本調整邊界（此日前收盤為非跳動單位）：疑似減資／股票股利／分割，需人工核對公告"
+   },
+   {
+    "date": "2026-08-25",
+    "prev_date": "2026-08-24",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "7777",
+    "stock_name": "能率亞洲",
+    "affected_signals": 2,
+    "affected_signal_dates": [
+     "2026-08-05",
+     "2026-08-21"
+    ],
+    "priority": "low",
+    "note": "Yahoo 股本調整邊界（此日前收盤為非跳動單位）：疑似減資／股票股利／分割，需人工核對公告"
+   },
+   {
+    "date": "2026-09-08",
+    "prev_date": "2026-09-07",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "9933",
+    "stock_name": "中鼎",
+    "affected_signals": 2,
+    "affected_signal_dates": [
+     "2026-08-12",
+     "2026-09-08"
+    ],
+    "priority": "low",
+    "note": "Yahoo 股本調整邊界（此日前收盤為非跳動單位）：疑似減資／股票股利／分割，需人工核對公告"
+   },
+   {
+    "date": "2026-09-01",
+    "prev_date": "2026-08-31",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "9941",
+    "stock_name": "裕融",
+    "affected_signals": 2,
+    "affected_signal_dates": [
+     "2026-08-27",
+     "2026-08-28"
+    ],
+    "priority": "low",
+    "note": "Yahoo 股本調整邊界（此日前收盤為非跳動單位）：疑似減資／股票股利／分割，需人工核對公告"
+   },
+   {
+    "date": "2026-08-24",
+    "prev_date": "2026-08-21",
+    "prev_close": null,
+    "open": null,
+    "gap": null,
+    "type": "yahoo_capital_adjust",
+    "stock_id": "9958",
+    "stock_name": "世紀鋼",
+    "affected_signals": 2,
+    "affected_signal_dates": [
+     "2026-08-07",
+     "2026-08-10"
+    ],
+    "priority": "low",
+    "note": "Yahoo 股本調整邊界（此日前收盤為非跳動單位）：疑似減資／股票股利／分割，需人工核對公告"
+   }
+  ],
+  "manual_review_count": 61,
+  "manual_review_by_priority": {
+   "high": 10,
+   "low": 51
+  },
+  "priority_note": "high＝跳空 > 10%（Yahoo 未調整或資料錯誤，報酬會被扭曲）或必列個股；low＝Yahoo 已回溯調整的股本事件（序列內部一致，只影響停損停利換算）",
+  "status": "warn"
+ },
+ "E_halt_contamination": {
+  "cutoff": "2026-10-18",
+  "cards_before_cutoff": 3579,
+  "contaminated_cards": 2,
+  "contaminated_signals": 2,
+  "contaminated_rate": 0.0006,
+  "by_reason": {
+   "price_date_lag": 2
+  },
+  "by_pool": {
+   "🌊 汪洋大魚": 2
+  },
+  "list": [
+   {
+    "signal_date": "2026-08-27",
+    "stock_id": "1563",
+    "stock_name": "巧新",
+    "pool": "🌊 汪洋大魚",
+    "price_date": "2026-08-26",
+    "volume": 2388,
+    "signal_paused": null,
+    "reason": "price_date_lag"
+   },
+   {
+    "signal_date": "2026-10-01",
+    "stock_id": "2323",
+    "stock_name": "中環",
+    "pool": "🌊 汪洋大魚",
+    "price_date": "2026-09-30",
+    "volume": 12606,
+    "signal_paused": null,
+    "reason": "price_date_lag"
+   }
+  ],
+  "after_cutoff_hits": 0,
+  "after_cutoff_list": [],
+  "exclude_from_main_conclusion": [
+   [
+    "2026-08-27",
+    "1563"
+   ],
+   [
+    "2026-10-01",
+    "2323"
+   ]
+  ],
+  "status": "warn",
+  "cache_zero_volume_on_signal_date": [
+   [
+    "2026-08-27",
+    "1563"
+   ],
+   [
+    "2026-10-01",
+    "2323"
+   ]
+  ]
+ },
+ "summary": {
+  "missing_rate": 0.0041,
+  "missing_rate_below_5pct": true,
+  "status": {
+   "A": "pass",
+   "B": "pass",
+   "C": "pass",
+   "D": "warn",
+   "E": "warn"
+  },
+  "dqs": 99.5,
+  "dqs_parts": {
+   "A": 99.8,
+   "B": 99.9,
+   "C": 99.9,
+   "D": 95.8,
+   "E": 99.9
+  },
+  "dqs_weights": {
+   "A": 30,
+   "B": 25,
+   "C": 20,
+   "D": 10,
+   "E": 15
+  },
+  "dqs_method": "各項分數＝100×(1−不良率)，加權平均。不良率：A＝缺價代碼受影響之買入卡占比；B＝已到 T+1 之訊號中 T+1 缺列或量 0 的占比；C＝卡片 close 與快取 close 差異 > 1% 占比；D＝T..T+20 窗口內含 > 10% 跳空或 Yahoo 股本調整邊界之訊號占比；E＝10-18 前買入卡中依 V9.5 規則應改判之占比",
+  "manual_review_count": 61,
+  "halt_contaminated_cards": 2,
+  "halt_contaminated_signals": 2
+ }
+}
