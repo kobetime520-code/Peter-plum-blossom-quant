@@ -14,6 +14,7 @@
 | `README.md` | 對外簡介與導引，規格一律連回本檔，不重複載明 |
 | `docs/00_INDEX.md` | 知識庫檔案位置索引；成員 SKILL 版本以各 SKILL 檔尾自述為準，索引不複製版本號 |
 | `docs/05_Team_stock/*_SKILL.md` | 各成員角色設定正本（含自身版本宣告） |
+| `AGENTS.md` | Codex 用協作記憶檔，由 `tools/sync_agents_md.py` 自正本**整份自動產生**（換名規則見工具檔頭），**不要手改**；正本有任何修改後執行 `python tools/sync_agents_md.py`，`tests/run_all.py` 會檢查兩檔是否同步（2026-12-13 建立） |
 
 > 規格若有異動，只改本檔；其他文件僅在「位置／連結」變動時才需同步。此規則於 2026-08-01（C1）建立，用以根除同一事實散在三處造成的漂移。
 
@@ -317,6 +318,7 @@ action = "買入加碼" if close_price >= ma5 and inst_buy_30d > 0 else "靜候�
 
 | 日期 | 版本 | 說明 |
 |---|---|---|
+| 2026-12-13 | — | **AGENTS.md 納入版控＋同步規則**（JW 指示）：AGENTS.md（Codex 用協作記憶檔）原停在 2026-10-20 的 V9.7 且未進版控，改由正本整份產生並推上 main（`d4793a2`）。新增 `tools/sync_agents_md.py`（沿用首版手工換名規則；`--check` 只比對）；`tests/run_all.py` 加入「AGENTS.md 同步」一組，正本改了沒同步即失敗；「📖 文件分工」表補列 AGENTS.md。 |
 | 2026-12-13 | — | **下架深海戰術藍圖 `stellar_blueprint.html`**（JW 指示）：頁面不讀戰報、與選股系統脫鉤；唯一動態功能「聲納掃描」靠公開 CORS 代理抓 Yahoo，12-13 本機實測兩個代理皆失效（corsproxy.io 401 需 API key、allorigins.win 520）。曾列 V9.9 候選「型態偵測移至 radar 端」，JW 改決下架、之後另想新創意。`git mv` 至 `_archive/`（README 記停用原因）；`index.html` 移除分頁入口按鈕（版本歷程舊文字保留）；tp-skin 由三頁同步改為 mengong／warroom 兩頁；Joe／Left／Zoey SKILL 移除頁面引用（雙頂／雙底型態知識保留於 Joe）；V10 藍圖候選項標記撤銷。GitHub Pages 該網址推送後成 404。 |
 | 2026-12-11 | V9.8 | **V10 藍圖 16 項拍板後的四項落地**（JW 12-11 晚拍板、指示「四件一起做」；拍板全文見 `docs/05_Team_stock/V10_藍圖/00_V10_藍圖總覽.md` §5.0）：① **C7 ^TWII 失敗預設改中性**：`_calc_market_regime` 的 default 由多頭（2000／1.2／1.00／80）改為中性（2500／1.35／0.92／75），note 改「套用中性門檻」；只在 ^TWII 抓取失敗或不足 65 筆時生效，正常日零影響。② **D6 009828 移出姊夫池**：`POOL_SETTINGS` 與 `JIEFU_ETF_PARAMS` 刪除 009828，姊夫池 5 → 4 檔（純貴金屬），每日少 1～2 次 FinMind；009828 不再出現在戰報任何魚池（「改列 CCL/PCB 參考 ETF」尚未實作，題材池目前只收個股）。index.html 池說明、`Joe_SKILL.md` 參數表、`Grace_SKILL.md`、`docs/05_Team_stock/README.md` 同步。③ **C6 RSI 文件更正**：核心指標表由「Wilder 平均法」改為實況「簡單平均 SMA」，程式未動；改 Wilder 列 V9.9 評估。④ **F5 前端主題章節補登**：改寫為 KF-V2＋TIDE POP 現況，並註記 F6「V10 頁取代首頁」決策。⑤ **驗證**：`run_all.py` 4 組全過 —— gates 197 → **195 項**（009828 移除使迴圈式斷言少 3 項：參數齊全、停損區間、主身分；新增「009828 不在任何魚池」1 項；^TWII 兩項改斷言中性）＋git_sync 22＋盤前班 33＋黃金樣本 **1509/1509 未重建**（_calc_market_regime 不在樣本內；009828 案例以凍結卡片輸入，結果不變）。⑥ **未驗**：首次實跑為 12-14（一）20:39 Moly-Daily。 |
 | 2026-12-11 | V9.8 UI | **index.html 方案 A 微互動**（JW 指示，三方案中先做 A；B 資訊下鑽、C 操作台待議）：於 TIDE POP 層之後加一段樣式與一段腳本，資料邏輯不動、零 API。① 卡片與緊湊列**捲入畫面才浮現**（IntersectionObserver，同批錯開 45ms、上限 270ms；收合的魚池展開時才觸發；進場用 `animation … backwards`，不干擾既有 hover 微浮）；② 強勢評分條由 0 長到分數、評分數字滾動（卡片加 `.tp-num[data-v]`）；③ 頂部 KPI 三數字滾動（`tpCountUp`）；④ 排序切換時卡片從舊位置**滑到新位置**（FLIP，`tpFlip`；卡片與緊湊列加 `data-flip=股票代碼`，只量 `.grid-container` 直接子層）；⑤ 卡片、膠囊按鈕、緊湊列、魚池導覽的**點擊漣漪**（另掛 `.tp-ripple-host`，不改元素 overflow，避免裁到猛虎倒數徽章）。全部效果只在 `html.tp-ia`（未要求減少動態且支援 IntersectionObserver）時生效，JS 失敗或 reduced-motion 時畫面與改版前相同。驗證：本機預覽桌機／行動版（375px，無橫向捲動）、兩主題、緊湊列表展開內卡、連續排序後卡片全數可見、漣漪自動清除、無 console 錯誤。grace.html 未同步（共用段未動，無須同步）。 |

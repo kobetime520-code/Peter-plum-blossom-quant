@@ -11,6 +11,7 @@ tests/run_all.py — 離線測試批次入口（稽核 D3）
   test_golden_sample.py  V9.8 P0 黃金樣本（factory/ 重構前凍結；既有欄位 100% 一致、只允許新增欄位）
   test_signal_backtest.py  V9.9 歷史訊號回測 replay_loader（暫存 git repo 手造戰報，零 API）
   test_data_audit.py       V9.9 回測資料品質稽核（手造價格序列：缺日／價差／跳空／停牌回溯，零 API）
+  tools/sync_agents_md.py  AGENTS.md 是否與 CLAUDE.md 同步（--check；不同步請執行該工具重新產生）
 
 不納入批次（需連網，請手動執行）：
   manual_atr_stop.py        ATR×2 動態停損實測（yfinance 抓真實股價）
@@ -33,6 +34,14 @@ import test_premarket
 import test_signal_backtest
 import test_data_audit
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools"))
+import sync_agents_md
+
+
+def _check_agents_md():
+    assert sync_agents_md.is_in_sync(), "AGENTS.md 未同步：請執行 python tools/sync_agents_md.py"
+    print("✅ AGENTS.md 與 CLAUDE.md 同步")
+
 SUITES = [
     ("V9.x 閘門回歸", test_gates.main),
     ("git_sync 推送流程", test_git_sync.main),
@@ -40,6 +49,7 @@ SUITES = [
     ("V9.8 盤前班", test_premarket.main),
     ("V9.9 訊號回測讀取器", test_signal_backtest.main),
     ("V9.9 資料品質稽核", test_data_audit.main),
+    ("AGENTS.md 同步", _check_agents_md),
 ]
 
 
