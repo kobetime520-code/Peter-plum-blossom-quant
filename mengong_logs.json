@@ -5,14 +5,18 @@
     "date": "2026.12.19",
     "source": "youtube",
     "link": "https://www.youtube.com/watch?v=okDII8G-uvo",
-    "type": "",
-    "sentiment": "",
-    "emotion": null,
-    "tags": [],
+    "type": "產業",
+    "sentiment": "多",
+    "emotion": 55,
+    "tags": [
+      "題材接力",
+      "資安",
+      "PQC"
+    ],
     "quote": "最美的不是下雨天",
-    "tldr": "本集金句「最美的不是下雨天」未命中主題規則，重點未經人工判讀，請收聽原集。",
-    "action": "待人工補註戰術行動。",
-    "auto": true
+    "tldr": "今年題材接力不斷，兩次大回檔僅屬修正、真正股災尚未到來。明年偏向用鏟子，但老AI與老設備殺過頭、估值偏低；美國實體清單新增台廠成地雷，資安一站式平台與零信任受惠，PQC屬換代與軟體更新題材。",
+    "action": "出國前降低交易強度、部位維持中性並提早結帳；少量佈局殺深的老AI與老設備，不重壓。追題材須分辨營收是否真實存在，留意實體清單查核風險與舊網通換機需求。",
+    "ref": "https://pathfindernote.substack.com/p/ep724"
   },
   {
     "id": "EP723",
@@ -20,14 +24,18 @@
     "date": "2026.12.16",
     "source": "youtube",
     "link": "https://www.youtube.com/watch?v=AsiyspX1-YI",
-    "type": "",
-    "sentiment": "",
-    "emotion": null,
-    "tags": [],
+    "type": "操作",
+    "sentiment": "盤整",
+    "emotion": 35,
+    "tags": [
+      "破底無量",
+      "用鏟子",
+      "現金水位"
+    ],
     "quote": "吋幾支",
-    "tldr": "本集金句「吋幾支」未命中主題規則，重點未經人工判讀，請收聽原集。",
-    "action": "待人工補註戰術行動。",
-    "auto": true
+    "tldr": "台股破底卻無量，賣壓接近出盡但承接稀薄，流動性乾枯使小票被少量賣單砸盤；對照2018至2019年Fed轉向前的氛圍。資金由賣鏟子轉向用鏟子，下檔判斷偏小，回新高仍待催化。",
+    "action": "維持扣部分現金、不壓滿；以指數或大型股為核心，輔以少量小型股。避風港題材（電信、資安）勿重押，資金回流時恐大逃殺；便宜也別過度自信。",
+    "ref": "https://pathfindernote.substack.com/p/ep723"
   },
   {
     "id": "EP722",
