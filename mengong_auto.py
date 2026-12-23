@@ -1,12 +1,17 @@
 """
 孟恭的道路指引 — 全自動彙整腳本
-版本：V2.2 | 2026-12-13
+版本：V2.3 | 2026-12-23
 
 排程時間（台灣時間）：
     每天 21:00（晚上 9 點）；週日另補歷史航跡典藏庫 mengong_logs.json（V2.2）
 
 V2.2：典藏庫週更 —— 週日把 RSS 中典藏庫沒有的集數補成自動條目（auto: true），
     既有條目永不覆寫；手動強制：python mengong_auto.py --logs
+
+V2.3：典藏庫週更失敗時回報「部分完成」，不再印「全部完成」；典藏庫改為原子寫檔，
+    寫到一半失敗不會毀掉原檔。
+    退出碼：0＝全部完成；20＝已產出、交付未完成；21＝每日彙整已交付、典藏庫週更失敗。
+    最後固定印一行 ENTRY_RESULT（JSON），分列彙整、典藏庫與交付的結果。
 
 流程：
     1. 抓取 YouTube RSS（股癌頻道最新影片）— 公開來源，無需 API
@@ -258,7 +263,7 @@ def merge_logs(existing: list[dict], videos: list[dict]) -> tuple[list[dict], in
 
 
 def update_logs(videos: list[dict]) -> bool:
-    """週更典藏庫；有新增才寫檔並回 True。RSS 失敗（videos 為空）時不動檔案。"""
+    """週更典藏庫；有新增才寫檔並回 True。RSS 失敗（videos 為空）時不動檔案。寫檔失敗時原檔保持完好。"""
     print(f"[週更] 📚 歷史航跡典藏庫 {LOGS_JSON}...")
     if not videos:
         print("      ⚠️ 無 RSS 資料，典藏庫不更新")
@@ -270,11 +275,29 @@ def update_logs(videos: list[dict]) -> bool:
     if n == 0:
         print("      ✅ 無新集數，典藏庫不變")
         return False
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(merged, f, ensure_ascii=False, indent=2)
-        f.write("\n")
+    tmp = path + ".tmp"
+    try:
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(merged, f, ensure_ascii=False, indent=2)
+            f.write("\n")
+        os.replace(tmp, path)
+    except BaseException:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+        raise
     print(f"      ✅ 新增 {n} 集（共 {len(merged)} 筆）")
     return True
+
+
+def run_archive(videos: list[dict]) -> str:
+    """跑一次週更，回 updated／no_new／failed。出錯不拖垮每日彙整，但要讓主程式知道失敗。"""
+    try:
+        if update_logs(videos):
+            return "updated"
+    except Exception as e:
+        print(f"      ❌ 典藏庫週更失敗（每日彙整照常交付）：{e}")
+        return "failed"
+    return "no_new" if videos else "failed"      # 沒有 RSS 資料＝該更新卻沒更新
 
 
 # ==========================================
@@ -299,7 +322,7 @@ def write_output(videos: list[dict], summary: str) -> None:
 # ==========================================
 # 4. Git commit + push（V2.1：改走共用的 git_sync）
 # ==========================================
-def git_push(extra_files: list[str] | None = None) -> None:
+def git_push(extra_files: list[str] | None = None) -> bool:
     """
     改由 git_sync.sync_to_github 統一推送（稽核 D1／F-09）。
 
@@ -316,17 +339,19 @@ def git_push(extra_files: list[str] | None = None) -> None:
         files=files,
         commit_msg=f"🤖 自動彙整：孟恭道路指引 {today}"
                    + ("（含典藏庫週更）" if extra_files else ""),
+        entry="Mengong",
     )
     if ok:
         print(f"      ✅ Push 完成")
     else:
-        print(f"      ❌ 推送未完成，請手動執行：python git_sync.py {' '.join(files)}")
+        print("      ❌ 彙整已產出，交付未完成；保存結果見上方同步輸出，待獨立核准後接手")
+    return ok
 
 
 # ==========================================
 # 主程式
 # ==========================================
-if __name__ == "__main__":
+def main(argv: list[str]) -> int:
     print("=" * 55)
     print("🧭 孟恭的道路指引 — 全自動彙整排程")
     print(f"   執行時間：{datetime.now(TW_TZ).strftime('%Y-%m-%d %H:%M:%S %Z')}")
@@ -337,15 +362,24 @@ if __name__ == "__main__":
     write_output(videos, summary)
 
     # 典藏庫每週日更新一次；--logs 可手動強制
-    extra = []
-    if "--logs" in sys.argv or datetime.now(TW_TZ).weekday() == LOGS_UPDATE_DAY:
-        try:
-            if update_logs(videos):
-                extra.append(LOGS_JSON)
-        except Exception as e:   # 典藏庫出錯不得拖垮每日彙整推送
-            print(f"      ❌ 典藏庫週更失敗（每日彙整照常推送）：{e}")
-    git_push(extra)
+    archive = "not_requested"
+    if "--logs" in argv or datetime.now(TW_TZ).weekday() == LOGS_UPDATE_DAY:
+        archive = run_archive(videos)
+    delivered = git_push([LOGS_JSON] if archive == "updated" else [])
 
+    code = 20 if not delivered else 21 if archive == "failed" else 0
+    print("ENTRY_RESULT " + json.dumps(dict(entry="Mengong", daily="produced" if videos else "empty", archive=archive,
+                                            delivery="done" if delivered else "incomplete", exit=code)))
     print("=" * 55)
-    print("✅ 全部完成")
+    if code == 20:
+        print("⚠️ 彙整已產出，交付未完成（退出碼 20）" + ("；典藏庫週更也失敗" if archive == "failed" else ""))
+    elif code == 21:
+        print("⚠️ 部分完成：每日彙整已交付，典藏庫週更失敗（退出碼 21）")
+    else:
+        print("✅ 全部完成")
     print("=" * 55)
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

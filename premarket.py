@@ -1,5 +1,5 @@
 """
-premarket.py — V9.8 盤前 08:00 選股班（Moly-PreMarket；V10 藍圖 00 第三節、04_Peter §4、B5）
+premarket.py — V9.9 盤前 08:00 選股班（Moly-PreMarket；V10 藍圖 00 第三節、04_Peter §4、B5）
 
 定位（B5，JW 2026-12-10 拍板）：盤前班**只排序、確認、警示，不產生新的「買入加碼」**。
   ‧ 正式訊號唯一來源仍是盤後 20:39 的 plum_blossom_data.json；本程式只讀、不改寫該檔，也不寫 ocean_history.json。
@@ -13,6 +13,10 @@ premarket.py — V9.8 盤前 08:00 選股班（Moly-PreMarket；V10 藍圖 00 �
 
 外部資料：yfinance 隔夜美股（^SOX、^IXIC、TSM ADR）各 1 檔，**FinMind API 0 次**（不需 token）；
           抓取失敗只降級為「隔夜資料不可用」，不中斷產出。
+
+開工前檢查（V9.9）：交易日曆讀不到、有無法解析的資料、或沒涵蓋所需年度 → 不產出（退出碼 1）；休市日 → 不產出（退出碼 0）。
+                   戰報不是本版認得的格式 → 不產出、不覆寫既有簡報（退出碼 1）。
+交易日曆：環境變數 DREAMSTOCK_HOLIDAY_FILE 指定的檔案；沒設定時用 C:\\Moly\\holidays.txt。
 
 執行：python premarket.py            （產出並以 git_sync 推送 premarket_brief.json）
       python premarket.py --no-push  （只產出，不推送）
@@ -35,12 +39,12 @@ from datetime import datetime, timedelta, timezone
 LOCAL_PATH = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, LOCAL_PATH)
 
-PREMARKET_VERSION = "PM-1.0"
+PREMARKET_VERSION = "PM-1.1"
 REPORT_FILE = os.path.join(LOCAL_PATH, "plum_blossom_data.json")
 OCEAN_FILE = os.path.join(LOCAL_PATH, "ocean_history.json")
 OUTPUT_NAME = "premarket_brief.json"
 OUTPUT_FILE = os.path.join(LOCAL_PATH, OUTPUT_NAME)
-HOLIDAY_FILE = r"C:\Moly\holidays.txt"
+HOLIDAY_FILE = os.environ.get("DREAMSTOCK_HOLIDAY_FILE") or r"C:\Moly\holidays.txt"
 TW_TZ = timezone(timedelta(hours=8))
 
 B5_RULE = "B5：盤前班只排序、確認、警示，不產生新的買入加碼；正式訊號以盤後戰報（plum_blossom_data.json）為準"
@@ -64,7 +68,8 @@ TACTICAL_LAYER = "tactical"
 # 純函式（離線可測）
 # ---------------------------------------------------------------------------
 def load_holidays(path=HOLIDAY_FILE) -> set:
-    """讀 holidays.txt（每行 yyyy-MM-dd，與 moly_start.ps1 同解析式）；檔案不存在回傳空集合。"""
+    """讀 holidays.txt（每行 yyyy-MM-dd，與 moly_start.ps1 同解析式）；檔案不存在回傳空集合。
+    寬鬆版，不能用來判斷能不能開工；開工一律用 require_calendar。"""
     out = set()
     try:
         with open(path, encoding="utf-8-sig") as f:
@@ -75,6 +80,39 @@ def load_holidays(path=HOLIDAY_FILE) -> set:
     except OSError:
         pass
     return out
+
+
+def require_calendar(path: str, today_str: str) -> set:
+    """
+    嚴格讀取交易日曆：讀不到拋 OSError；空的、有無法解析的資料列、或沒涵蓋今天與前一交易日的年度都拋 ValueError。
+    不得把「讀不到」當成「沒有假日」。只能認出整年缺漏，某年只填了一部分是看不出來的。
+    """
+    with open(path, encoding="utf-8-sig") as f:
+        rows = [ln.split()[0] for ln in f if ln.strip() and not ln.lstrip().startswith("#")]
+    holidays = {datetime.strptime(r, "%Y-%m-%d").strftime("%Y-%m-%d") for r in rows}
+    missing = {today_str[:4], prev_trading_day(today_str, holidays)[:4]} - {h[:4] for h in holidays}
+    if missing:
+        raise ValueError(f"沒有涵蓋所需年度 {'、'.join(sorted(missing))}")
+    return holidays
+
+
+def check_report(report, pool_layers: dict) -> None:
+    """只放行本版認得的戰報格式，其餘拋 ValueError。版本欄位只要出現就不是本版的格式。"""
+    if not isinstance(report, dict):
+        raise ValueError("戰報最外層不是物件")
+    for key in ("pool_scheme", "schema_version"):
+        if key in report:
+            raise ValueError(f"戰報帶有本版不認得的 {key}：{report[key]!r}")
+    pools = report.get("pools")
+    if not isinstance(pools, dict) or not pools:
+        raise ValueError(f"pools 不是有內容的物件：{type(pools).__name__}")
+    unknown = sorted(set(pools) - set(pool_layers))
+    if unknown:
+        raise ValueError(f"本版不認得的魚池：{'、'.join(unknown)}")
+    if not all(isinstance(cards, list) and all(isinstance(c, dict) for c in cards) for cards in pools.values()):
+        raise ValueError("魚池內容不是卡片清單")
+    if not isinstance(report.get("theme_watch", {}), dict):
+        raise ValueError("theme_watch 不是物件")
 
 
 def prev_trading_day(today_str: str, holidays: set) -> str:
@@ -166,7 +204,9 @@ def build_brief(report: dict, ocean: dict, moves: dict, today_str: str, holidays
     """
     組裝盤前簡報。report／ocean 只讀（內部 deepcopy），回傳新 dict。
     pool_layers／assign_primary_fn／window_hits_fn 由呼叫端傳入（正式執行時取自 radar），便於離線測試。
+    戰報格式不是本版認得的就拋 ValueError。
     """
+    check_report(report, pool_layers)
     rep = copy.deepcopy(report)
     pools = rep.get("pools") or {}
     theme_watch = rep.get("theme_watch") or {}
@@ -311,6 +351,15 @@ def main(argv=None) -> int:
     logging.info("=== 盤前班啟動（%s，%s）===", PREMARKET_VERSION, B5_RULE)
 
     try:
+        holidays = require_calendar(HOLIDAY_FILE, today)
+    except (OSError, ValueError) as e:
+        logging.error("❌ 交易日曆不可用，不產出、不交付：%s", e)
+        return 1
+    if now.weekday() >= 5 or today in holidays:
+        logging.info("📅 今日休市（%s），不產出、不交付", today)
+        return 0
+
+    try:
         with open(REPORT_FILE, encoding="utf-8") as f:
             report = json.load(f)
     except Exception as e:
@@ -324,10 +373,14 @@ def main(argv=None) -> int:
 
     import radar   # 只取分層定義與純函式；不執行 main()、不呼叫 FinMind
     moves = fetch_overnight()
-    brief = build_brief(report, ocean, moves, today, load_holidays(),
-                        pool_layers=radar.POOL_LAYERS, assign_primary_fn=radar._assign_primary_pool,
-                        window_hits_fn=radar._window_hits, display_names=radar.POOL_DISPLAY_NAMES,
-                        engine_version=radar.RADAR_VERSION, generated_at=now.strftime("%Y-%m-%d %H:%M:%S"))
+    try:
+        brief = build_brief(report, ocean, moves, today, holidays,
+                            pool_layers=radar.POOL_LAYERS, assign_primary_fn=radar._assign_primary_pool,
+                            window_hits_fn=radar._window_hits, display_names=radar.POOL_DISPLAY_NAMES,
+                            engine_version=radar.RADAR_VERSION, generated_at=now.strftime("%Y-%m-%d %H:%M:%S"))
+    except ValueError as e:
+        logging.error("❌ 戰報格式不符，不產出盤前簡報：%s", e)
+        return 1
     if not brief["source"]["price_date"]:
         logging.error("❌ 戰報無有效 price_date，不產出盤前簡報")
         return 1
@@ -348,13 +401,14 @@ def main(argv=None) -> int:
         return 0
     import git_sync
     ok = git_sync.sync_to_github(files=[OUTPUT_NAME],
-                                 commit_msg=f"🌅 盤前班：premarket_brief {now.strftime('%Y-%m-%d %H:%M')}")
+                                 commit_msg=f"🌅 盤前班：premarket_brief {now.strftime('%Y-%m-%d %H:%M')}",
+                                 entry="PreMarket")
     if ok:
         logging.info("✅ premarket_brief.json 已推送")
     else:
-        logging.error("❌ 推送失敗；git_sync V1.4 會由後續排程自動帶走滯留 commit")
+        logging.error("❌ 盤前簡報已產出，交付未完成；保存結果見同步輸出，不會自動補送，待獨立核准後接手")
     logging.info("=== 盤前班結束 ===")
-    return 0
+    return 0 if ok else 20      # 0＝完成或休市；1＝未產出；20＝已產出、交付未完成
 
 
 if __name__ == "__main__":

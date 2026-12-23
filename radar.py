@@ -110,7 +110,7 @@ logger.setLevel(logging.CRITICAL)
 # --- 1. 金鑰與設定區 ---
 # 🆕 2026-08-01 稽核 C4：版本字串集中一處，避免啟動橫幅／完成訊息各自寫死而落後
 #     （F-05：橫幅長期停在 V8.9，排錯時誤判執行版本）。升版只需改這一行。
-RADAR_VERSION = "V9.8"
+RADAR_VERSION = "V9.9"
 RADAR_VERSION_NOTE = "魚池四層＋標記分類 + 六大題材觀察 + 猛虎晉升28天窗口 + 停牌／資料落後守門 +全市場空跑保護 +姊夫池貴金屬ETF固定池 + A1/A2 雙閘門 + ATR 動態停損 + 大盤環境 + 記憶海真·僅追加"
 
 # 🔐 V7.5 安全修正：Token 從環境變數讀取（不再硬碼）
@@ -129,6 +129,9 @@ LOG_REPORT_FILE = "log_report.json"           # 🆕 V7.9：維運日誌輸出�
 #    實測 index.html 未讀此欄位，讀取者僅 moly.py／schedule_progress.ps1／
 #    tests/verify_v89.py 三個本機端，故整欄移出推送檔。
 PUSH_STATUS_FILE = "push_status.json"
+# 退出碼分列產出與交付：3＝未產出戰報；20＝戰報已產出，但交付未完成（勿重跑本程式，以免覆蓋未交付內容）
+EXIT_NOT_PRODUCED = 3
+EXIT_DELIVERY_OPEN = 20
 SYNC_TIMEOUT_SECONDS = 720                    # git_sync 子程序逾時（2026-09-29 由 360 上調）
 #    預算：推送鎖等待 180 秒 ＋ git_sync V1.4 持鎖最壞約 510 秒
 #    （pull 60 ＋ push 60×4 ＋ 退避 15/45/90 ＋ 其餘 git 指令 60）＝ 690 秒。
@@ -911,7 +914,7 @@ def main():
 
     if df_info is None or df_info.empty:
         print("❌ 無法取得股票清單，終止執行")
-        return
+        return EXIT_NOT_PRODUCED
 
     name_map = dict(zip(df_info['stock_id'].astype(str), df_info['stock_name']))
     industry_map = dict(zip(df_info['stock_id'].astype(str), df_info['industry_category']))
@@ -1050,7 +1053,7 @@ def main():
         print("   • log_report 狀態改 Failed-NoData，看板與 moly.py 將據此告警")
         print("=" * 60)
         _write_log_report(taiwan_time, stocks_processed=0, status="Failed-NoData")
-        return
+        return EXIT_NOT_PRODUCED
 
     # 🛡️ V9.5：全市場最新交易日（眾數），供停牌／資料落後守門比對
     latest_trade_date = _latest_trade_date(valid_dfs)
@@ -1369,18 +1372,19 @@ def main():
         try:
             git_sync_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "git_sync.py")
             # 逾時需涵蓋 git_sync 的推送鎖等待（最多 180 秒）＋ 實際推送時間
-            result = subprocess.run([sys.executable, git_sync_path], check=False, timeout=SYNC_TIMEOUT_SECONDS)
+            result = subprocess.run([sys.executable, git_sync_path, "--entry", "Daily"], check=False, timeout=SYNC_TIMEOUT_SECONDS)
             if result.returncode != 0:
                 push_status = "FAILED"
-                print(f"  ⚠️ git_sync.py 結束碼：{result.returncode}，請手動確認推送")
+                print(f"  ⚠️ 戰報已產出，交付未完成（git_sync.py 結束碼 {result.returncode}）；請勿重跑本程式，待獨立核准後接手")
         except subprocess.TimeoutExpired:
             push_status = "TIMEOUT"
-            print(f"  ⚠️ git_sync.py 超過 {SYNC_TIMEOUT_SECONDS} 秒未完成，可能為網路異常，請手動執行推送")
+            print(f"  ⚠️ git_sync.py 超過 {SYNC_TIMEOUT_SECONDS} 秒未完成，交付狀態不明；先做恢復檢查，勿重跑本程式")
         except Exception as e:
             push_status = "ERROR"
-            print(f"  ⚠️ git_sync.py 呼叫失敗（不影響本次結果）：{e}")
+            print(f"  ⚠️ 戰報已產出，git_sync.py 呼叫失敗：{e}")
         _write_push_status(push_status, taiwan_time)
+        return 0 if push_status == "OK" else EXIT_DELIVERY_OPEN
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

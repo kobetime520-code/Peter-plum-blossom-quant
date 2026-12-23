@@ -26,8 +26,12 @@ setup_logging('Moly 🌸')
 RADAR_SCRIPT = os.path.join(LOCAL_PATH, "radar.py")
 
 
+EXIT_NOT_PRODUCED = 3      # radar.py：未產出戰報
+EXIT_DELIVERY_OPEN = 20    # radar.py：戰報已產出，交付未完成
+
+
 def run_radar():
-    """本地直接執行 radar.py（內含 git_sync.py 自動推送，無需 moly.py 重複推送）"""
+    """本地直接執行 radar.py（內含 git_sync.py 交付），回傳 radar.py 退出碼。"""
     logging.info("🚀 啟動本地雷達引擎...")
     logging.info(f"   執行腳本：{RADAR_SCRIPT}")
 
@@ -50,17 +54,27 @@ def run_radar():
         )
 
     if result.returncode == 0:
-        logging.info("✅ 本地雷達掃描完成！戰報已產出並由 git_sync.py 推送至 GitHub。")
-        return True
+        logging.info("✅ 本地雷達掃描完成！戰報已產出並由 git_sync.py 完成交付。")
+    elif result.returncode == EXIT_DELIVERY_OPEN:
+        logging.error("=" * 60)
+        logging.error("❌ 【交付未完成】掃描成功、戰報已產出，但 git_sync.py 未完成交付。")
+        logging.error("   請勿重新執行 radar.py，以免覆蓋尚未交付的內容。")
+        logging.error(f"   交付明細見：{RADAR_RUN_LOG}（SYNC_RESULT）；待獨立核准後接手。")
+        logging.error("=" * 60)
+    elif result.returncode == EXIT_NOT_PRODUCED:
+        logging.error("=" * 60)
+        logging.error("❌ 【未產出】radar.py 資料不足而中止，沿用前一輪戰報，未嘗試交付。")
+        logging.error(f"   完整輸出見：{RADAR_RUN_LOG}")
+        logging.error("=" * 60)
     else:
         logging.error("=" * 60)
         logging.error("❌ 【嚴重錯誤】radar.py 執行失敗！")
         logging.error(f"   錯誤代碼：{result.returncode}")
         logging.error(f"   完整錯誤輸出見：{RADAR_RUN_LOG}")
-        logging.error("   或手動執行重試：")
+        logging.error("   戰報是否已產出不明：先確認沒有未交付內容，再決定是否重跑：")
         logging.error(f"   python {RADAR_SCRIPT}")
         logging.error("=" * 60)
-        return False
+    return result.returncode
 
 
 def _is_report_fresh():
@@ -71,6 +85,15 @@ def _is_report_fresh():
             report = json.load(f)
         last = report.get("last_update", "")        # "2026-06-09 21:22:10"
         return last[:10] == datetime.now().strftime("%Y-%m-%d")
+    except Exception:
+        return False
+
+
+def _skipped_holiday():
+    """例假日略過：radar.py 正常退出 0，但沒有產出也沒有交付，不應報成推送失敗。"""
+    try:
+        with open(os.path.join(LOCAL_PATH, "log_report.json"), 'r', encoding='utf-8') as f:
+            return json.load(f).get("status") == "Skipped-Holiday"
     except Exception:
         return False
 
@@ -104,7 +127,8 @@ def _check_push_status():
 def main():
     logging.info("=== Moly 本地主算核心啟動（方案 B）===")
 
-    if run_radar():
+    code = run_radar()
+    if code == 0:
         # 第二道驗證：returncode==0 不代表戰報真的更新，需確認 log_report 為今日，
         # 否則視為 radar.py 假成功早退（2026-06-09 事件防呆）。
         if not _is_report_fresh():
@@ -112,24 +136,31 @@ def main():
             logging.error("❌ 【假成功攔截】radar.py 回報退出碼 0，但戰報未更新為今日！")
             logging.error("   疑似 radar.py 捕捉例外後早退，戰報實際未產出。")
             logging.error(f"   完整輸出見：{RADAR_RUN_LOG}")
-            logging.error(f"   請手動補救：python {RADAR_SCRIPT}")
+            logging.error(f"   先確認沒有未交付內容，再手動補救：python {RADAR_SCRIPT}")
             logging.error("=" * 60)
+            code = 1
+        elif _skipped_holiday():
+            logging.info("📅 例假日，radar.py 未掃描、未交付。")
         else:
             push_status = _check_push_status()
             if push_status != "OK":
                 logging.error("=" * 60)
                 logging.error(f"❌ 【推送失敗】git_sync.py 回報狀態：{push_status}")
-                logging.error("   戰報已產出，但 GitHub 未更新。")
-                logging.error("   請手動執行：python git_sync.py")
+                logging.error("   戰報已產出，交付狀態不符；請勿重跑 radar.py，先核對交付明細。")
                 logging.error("=" * 60)
+                code = EXIT_DELIVERY_OPEN
             else:
                 logging.info("✅ 全流程完成：雷達掃描 → 戰報產出 → GitHub 同步（由 git_sync.py 執行）")
+    elif code == EXIT_DELIVERY_OPEN:
+        logging.error("⚠️  產出完成、交付未完成（退出碼 20）。不需要重新掃描。")
+    elif code == EXIT_NOT_PRODUCED:
+        logging.error("⚠️  本次未產出戰報，未推送任何資料。請確認網路與資料來源後重試。")
     else:
-        logging.error("⚠️  雷達掃描失敗，本次不推送任何資料。")
-        logging.error("    請確認 Python 環境、API Token 與網路連線後重試。")
+        logging.error("⚠️  radar.py 異常結束，產出與交付狀態待查。")
 
     logging.info("=== Moly 任務結束 ===")
+    return code
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

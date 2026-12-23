@@ -1,8 +1,8 @@
 # 彼夫有責戰情室 — Codex 協作記憶檔
 
-> 最後更新：2026-12-13
+> 最後更新：2026-12-23
 > 負責人：Jeff（kobetime520@gmail.com）
-> 版本：**V9.8 ／ 前端 V9.8 UI（魚池四層＋標記）**
+> 版本：**V9.9 ／ 前端 V9.8 UI（魚池四層＋標記）**
 
 ---
 
@@ -31,7 +31,10 @@
 | 路徑 | 說明 |
 |---|---|
 | `radar.py` | 核心雷達掃描程式（正式版，根目錄） |
-| `moly.py` / `git_sync.py` | 本地主算入口 / **全系統唯一推送實作**（預設 5 個戰報檔，可帶 files 參數；`.git_sync.lock` 互斥，2026-08-01 D1；**V1.4 起 push 退避重試 4 次、滯留 commit 由任一後續排程自動帶走**，2026-09-29） |
+| `moly.py` / `git_sync.py` | 本地主算入口 / **全系統唯一推送實作**（預設 5 個戰報檔，可帶 files 參數；`.git_sync.lock` 互斥，2026-08-01 D1；push 退避重試 4 次。**V1.7（V9.9）起每一筆交付都要有獨立核准，滯留 commit 不再自動帶走；沒有橋接設定檔就完全不送**，未交付內容另存於 `.git/dreamstock-sync/outbox`） |
+| `delivery_port.py` / `gate_rules.py` / `recovery.py` | 交付元件（V9.9）：送出與查詢介面、核准規則、中斷後的恢復檢查 |
+| `delivery_bridge.py` / `gate_mailbox.py` | 正式橋接的**產出端這一半**（V9.9）：把戰報送去核對、把提交交給交付端，都經由共用資料夾，**本身沒有推送能力也沒有金鑰**。真正推上 GitHub 的交付端、核對端與簽核工具裝在另一個 Windows 帳號，不在本倉庫。設定檔預設 `%PROGRAMDATA%\DreamStock\bridge.json`（環境變數 `DREAMSTOCK_BRIDGE_CONFIG` 可改） |
+| `aftersales/` / `signal_backtest_report.json` | V9.9 歷史訊號回測（離線；`price_cache.py` 才會連網下載股價）；判讀見 `docs/05_Team_stock/V10_藍圖/06_V9.9_回測報告.md` |
 | `log_setup.py` | 三支排程執行器共用的輪替 logger（單檔 2 MB、保留 3 份，2026-08-01 E1） |
 | `plum_blossom_data.json` | 每日選股戰報（根目錄） |
 | `ocean_history.json` | 記憶海（根目錄，**真·僅追加**，2026-08-01 A1 修正；V9.6 起每筆另存命中日 `dates`） |
@@ -41,7 +44,7 @@
 | `backtest_run.py` / `grace_run.py` / `mengong_auto.py` | 排程執行器（回測 / 題材 / 孟恭） |
 | `tests/` | 離線回歸測試（`run_all.py` 為批次入口；`manual_*.py` 需連網，不入批次，2026-08-01 D3）；`fixtures/golden_v98.json` 為 V9.8 P0 黃金樣本（重構前凍結，**不可以重構後的程式重建**） |
 | `factory/` | **V9.8 零行為重構**（2026-12-11）：18 個純函式自 `radar.py` 搬入 —— `config.py`（門檻常數正本：`MIN_VALID_*`、`TIGER_WINDOW_DAYS`／`TIGER_MIN_HITS`、`JIEFU_RISK_BUDGET`／`JIEFU_SIGNAL_VOLRATIO`）、`warehouse/`、`line/`（指標、評分、A1/A2、姊夫、題材標籤、展示池）、`qc/`（空跑保護、停牌守門）、`shipping/`（記憶海）；`radar.py` 仍是進入點並同名再匯出，`radar.xxx` 用法不變。**名單類常數仍以 `radar.py` 為正本**（F1 待 JW 決策） |
-| `premarket.py` / `premarket_brief.json` | **V9.8 盤前 08:00 選股班**（2026-12-11，B5）：唯讀戰報與記憶海，只排序戰術層主身分的「買入加碼」卡＋確認＋警示，**不產生新買入、不改寫戰報與記憶海**；輸出獨立檔 `premarket_brief.json` 並經 `git_sync` 推送；FinMind 0 次（只抓 yfinance 隔夜 ^SOX／^IXIC／TSM） |
+| `premarket.py` / `premarket_brief.json` | **V9.8 盤前 08:00 選股班**（2026-12-11，B5）：唯讀戰報與記憶海，只排序戰術層主身分的「買入加碼」卡＋確認＋警示，**不產生新買入、不改寫戰報與記憶海**；輸出獨立檔 `premarket_brief.json` 並經 `git_sync` 推送；FinMind 0 次（只抓 yfinance 隔夜 ^SOX／^IXIC／TSM）。**V9.9 起**：交易日曆讀不到、有壞資料或沒涵蓋所需年度 → 不產出（退出 1）；休市 → 不產出（退出 0）；戰報格式不是本版認得的 → 不產出、不覆寫（退出 1）。日曆位置可用環境變數 `DREAMSTOCK_HOLIDAY_FILE` 指定，預設 `C:\Moly\holidays.txt` |
 | `tools/` | 一次性維運工具（`backfill_ocean_dates.py`：記憶海 `dates` 自 git 歷史回補，V9.6；預設預演、`--apply` 才寫檔） |
 | `_archive/` | 已停用檔案歸檔（附 README 逐檔記錄停用原因，2026-08-01 E2）；**內容一律不要直接執行** |
 | `finmind_cache.json` 等 `*_cache.json` | 本地快取（不推送） |
@@ -61,7 +64,7 @@
 | `Moly-Daily` | 週一～五 20:39 | `C:\Moly\moly_start.ps1` → radar.py 掃描 + git_sync 推送 |
 | `Moly-GraceDaily` | 每日 06:00 | `C:\Moly\grace_start.ps1` → grace_theme_gen.py 題材更新 |
 | `Moly-BacktestWeekly` | 週六 06:00 | `C:\Moly\backtest_start.ps1` → backtest_generator.py 週回測 |
-| `MengongAuto_Daily` | 每日 21:00 | `mengong_auto_run.bat` → 孟恭道路指引彙整（無需 API）；**週日另補歷史航跡典藏庫 `mengong_logs.json`**（V2.2，2026-12-13） |
+| `MengongAuto_Daily` | 每日 21:00 | `mengong_auto_run.bat` → 孟恭道路指引彙整（無需 API）；**週日另補歷史航跡典藏庫 `mengong_logs.json`**（V2.2，2026-12-13；V2.3 起典藏失敗回退出碼 21「部分完成」） |
 | `Moly-PreMarket` | 週一～五 08:00 | `C:\Moly\premarket_start.ps1` → premarket.py 盤前班（B5 只排序／確認／警示，FinMind 0 次；2026-12-11 新增） |
 
 手動備援：GitHub Actions 頁面觸發 `manual_radar_update.yml`（workflow_dispatch）。
@@ -287,13 +290,13 @@ action = "買入加碼" if close_price >= ma5 and inst_buy_30d > 0 else "靜候�
 6. **維護手動備援**（`.github/workflows/manual_radar_update.yml`，僅 `workflow_dispatch`）
 7. **排查排程異常**（`排程進度看板.bat`／`moly_ps.log`／`radar_run.log`；結果碼 `3221225786`＝`0xC000013A` 代表主控台被關閉或外部終止，先查排程動作是否仍為 `run_hidden.pyw`；戰報未產出時以 `python moly.py` 補跑，不經排程器）
 8. **跑回歸測試**（改動 `radar.py`／`factory/` 閘門邏輯後執行 `python tests/run_all.py`，全離線、零 API；含 V9.8 黃金樣本與盤前班）
-9. **手動補推**（`python git_sync.py`＝5 個戰報檔；`python git_sync.py <檔名>`＝指定檔案；V1.4 起無新變更時也會推出前次失敗滯留的 commit。通常不必手動——孟恭 21:00／Grace 06:00 會自動帶走）
+9. **手動補推**（`python git_sync.py`＝5 個戰報檔；`python git_sync.py <檔名>`＝指定檔案；V1.7 起沒有核准票就不送，也不會自動帶走滯留 commit。退出碼 20＝已產出、交付未完成：**勿重跑產生程式**，等核准後再執行。例行戰報由核對端自動核對後簽核，被擋下的原因看 `python delivery_bridge.py status` 與同步輸出；上次沒送出的提交、程式與網頁改動，先 `python delivery_bridge.py draft-commits` 產生草稿，**JW 在交付帳號簽核後**再 `python delivery_bridge.py release`）
 
 ---
 
 ## 📌 協作規範
 
-- 版本號格式：`V[主版本].[次版本]`（目前為 **V9.8**，前端 **V9.8 UI**）
+- 版本號格式：`V[主版本].[次版本]`（目前為 **V9.9**，前端 **V9.8 UI**）
 - 工作流程：**Plan Mode 規劃 → JW 授權 → 直接改正式版**（沙盒資料夾 `radar test/`、`index test/` 已於 2026-05-17 廢止並移除）
 - 規格文件單一事實來源為本檔，`README.md` 與 `docs/00_INDEX.md` 只作導引（見「📖 文件分工」）
 - `ocean_history.json`（根目錄）**真·僅追加**：以既有累計為基底，當日未命中股原樣保留；筆數縮水即不覆寫
@@ -320,6 +323,7 @@ action = "買入加碼" if close_price >= ma5 and inst_buy_30d > 0 else "靜候�
 
 | 日期 | 版本 | 說明 |
 |---|---|---|
+| 2026-12-23 | V9.9 | **歷史訊號回測＋同步修正**（JW 12-23 核准範圍與凍結；**凍結不等於已發布**，發布另行核准）：① **回測**：新增 `aftersales/signal_backtest.py`，用 2026-07-07～12-11 的 108 個訊號日、3,688 筆歷史戰報訊號檢驗 H1～H9；沒有任何一題達到可改規則的門檻，JW 裁定**選股規則全部不改**（判讀見 `docs/05_Team_stock/V10_藍圖/06_V9.9_回測報告.md`）；加權指數或 0050 缺交易日時停止計算、不產出報告。② **同步 V1.7**：交付改為逐筆核准，產出與交付的退出碼分開（3＝未產出、20＝已產出未交付）；正式橋接採「同一台電腦、另開 Windows 帳號」（JW 12-23 選定）：例行戰報由程式核對後自動簽核，補送、更正、全停與啟用新版由 JW 簽；本倉庫只含產出端接頭，沒有設定檔時不會送出任何東西。③ **孟恭 V2.3**：典藏庫更新失敗回「部分完成」（21），寫檔改為原子改名。④ **盤前班 PM-1.1**：日曆不可用、休市、戰報格式不符都不產出。⑤ `tests/test_git_sync.py` 依 V1.7 改寫（不再推送），新增 `tests/test_delivery_bridge.py`；離線測試一律指向不存在的橋接設定檔，不會連到正式交付端。2027Q1 新魚池不在本版 |
 | 2026-12-13 | V9.8 UI | **戰情室 PWA 化（可安裝成手機 APP）**（JW 指示「先做戰情室」）：純外殼、資料邏輯零改動、零 API。① 新增 `pwa/`（`manifest.webmanifest`＝名稱「彼夫有責戰情室」／短名「戰情室」、standalone、黑潮藍 `#0b2a4a`、捷徑：題材鏈／晨報／孟恭；`pwa.js`＝註冊 service worker＋斷線時底部「📴 離線中」提示；圖示 192／512／maskable／apple-touch，黑潮藍底＋印章紅「彼」章）。② 根目錄 `sw.js`（必須在根目錄才管得到整站）：同源請求**網路優先**——有網路一律拿最新戰報，斷線才退回上次快取；戰報 JSON 的 `?t=` 防快取參數在存快取時去掉，離線才找得到；Google 字型與 CDN 函式庫改「先用快取、背景更新」；外部行情 API 不攔截。改 `sw.js` 時須把 `VERSION` 加一，舊快取才會清掉。③ `index.html`／`grace.html`／`warroom.html`／`mengong.html` 的 `<head>` 各加同一段 PWA 標籤（manifest、theme-color、apple-touch-icon、`pwa/pwa.js`），不在 index↔grace 共用段內。④ **自動更新**：APP 就是 GitHub Pages 網頁，排程推送後下次打開即為新戰報，不需重裝；主機關機則顯示上一輪資料（既有「資料已逾 24h」警示照常作用）。⑤ 驗證：本機預覽 service worker 啟用、10 個外殼檔與 4 個戰報 JSON 入快取；**關掉本機伺服器後重新整理仍完整渲染（55 張卡、雷達更新 12/11 20:39）**、無 console 錯誤；行動版 375px 正常。⑥ 未驗：實機（Android／iPhone）加到主畫面、GitHub Pages 線上安裝提示。主動推播未做，沿用 LINE。 |
 | 2026-12-13 | — | **孟恭歷史航跡典藏庫改週更**（JW 指示「mengong_logs.json 定期一週更新一次」）：該檔原為手動維護、停在 2026-05-23（EP664）。`mengong_auto.py` V2.1 → **V2.2**：沿用 `MengongAuto_Daily`（不新增排程），**週日 21:00** 把 RSS 最新 8 集中典藏庫沒有的集數補成自動條目（`auto: true`），與每日彙整同一次 `git_sync` 推送；`--logs` 可手動強制。規則：既有條目以 id 為鍵**永不覆寫**（人工改寫自動條目後也不會被蓋回）；主題比對只取標題＋描述第一行金句（業配常含「風險控管」等字會誤命中）；多空與情緒溫度無從判讀，留空不猜；典藏庫出錯不拖垮每日彙整推送。`mengong.html`：自動條目顯示「🤖 自動」徽章、無情緒值時隱藏溫度計、集數標題連到原影片、截止日提示改為週更說明。新增 `tests/test_mengong_logs.py`（15 項）入 `run_all.py`，8 組全過；以 12-12 RSS 離線預演新增 EP715～EP722 共 8 集，8 集金句皆未命中主題規則（摘要為「未經人工判讀」）。**限制**：RSS 只給最新 8 集，EP665～EP714 空窗補不回來；自動條目內容只是線索，需人工補註才有判讀價值。首次實跑為 12-13（日）21:00。 |
 | 2026-12-13 | — | **AGENTS.md 納入版控＋同步規則**（JW 指示）：AGENTS.md（Codex 用協作記憶檔）原停在 2026-10-20 的 V9.7 且未進版控，改由正本整份產生並推上 main（`d4793a2`）。新增 `tools/sync_agents_md.py`（沿用首版手工換名規則；`--check` 只比對）；`tests/run_all.py` 加入「AGENTS.md 同步」一組，正本改了沒同步即失敗；「📖 文件分工」表補列 AGENTS.md。 |

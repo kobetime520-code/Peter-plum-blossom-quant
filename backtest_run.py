@@ -41,23 +41,24 @@ def main():
     if gen.returncode != 0:
         logging.error("❌ backtest_generator.py 執行失敗（返回碼 %s），本次不推送。", gen.returncode)
         logging.info("=== 回測排程結束（失敗）===")
-        return
+        return 3                # 未產出
 
     logging.info("✅ backtest_report.json 產生完成。")
 
     # Step 2：推送（重用 git_sync.py，含 rebase/衝突處理）
     logging.info("🔗 呼叫 git_sync.py 推送回測報告 ...")
     push = subprocess.run(
-        [sys.executable, GIT_SYNC], cwd=LOCAL_PATH,
+        [sys.executable, GIT_SYNC, "--entry", "Weekly"], cwd=LOCAL_PATH,
         encoding="utf-8", errors="replace",
     )
     if push.returncode == 0:
         logging.info("✅ 回測報告已推送至 GitHub main。")
     else:
-        logging.error("❌ git_sync.py 推送失敗（返回碼 %s），請手動執行：python git_sync.py", push.returncode)
+        logging.error("❌ 回測報告已產出，交付未完成（返回碼 %s）；請勿重跑產生程式，待獨立核准後接手", push.returncode)
 
     logging.info("=== 回測排程結束 ===")
+    return 0 if push.returncode == 0 else 20
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

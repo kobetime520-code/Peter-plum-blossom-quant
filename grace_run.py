@@ -34,19 +34,20 @@ def main():
     if gen.returncode != 0:
         logging.error("❌ grace_theme_gen.py 執行失敗（返回碼 %s），本次不推送。", gen.returncode)
         logging.info("=== Grace 排程結束（失敗）===")
-        return
+        return 3                # 未產出
     logging.info("✅ grace_theme_data.json 產生完成。")
 
     logging.info("🔗 呼叫 git_sync.py 推送題材分析 ...")
-    push = subprocess.run([sys.executable, GIT_SYNC], cwd=LOCAL_PATH,
+    push = subprocess.run([sys.executable, GIT_SYNC, "--entry", "Grace"], cwd=LOCAL_PATH,
                           encoding="utf-8", errors="replace")
     if push.returncode == 0:
         logging.info("✅ 題材分析已推送至 GitHub main。")
     else:
-        logging.error("❌ git_sync.py 推送失敗（返回碼 %s），請手動執行：python git_sync.py", push.returncode)
+        logging.error("❌ 題材分析已產出，交付未完成（返回碼 %s）；請勿重跑產生程式，待獨立核准後接手", push.returncode)
 
     logging.info("=== Grace 排程結束 ===")
+    return 0 if push.returncode == 0 else 20
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
