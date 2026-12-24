@@ -13,6 +13,7 @@ premarket.py — V9.9 盤前 08:00 選股班（Moly-PreMarket；V10 藍圖 00 �
 
 外部資料：yfinance 隔夜美股（^SOX、^IXIC、TSM ADR）各 1 檔，**FinMind API 0 次**（不需 token）；
           抓取失敗只降級為「隔夜資料不可用」，不中斷產出。
+          漲跌只用「最近兩個美股交易日」的收盤；缺任一天就列為資料不完整，不計算漲跌、不發費半警示（PM-1.2）。
 
 開工前檢查（V9.9）：交易日曆讀不到、有無法解析的資料、或沒涵蓋所需年度 → 不產出（退出碼 1）；休市日 → 不產出（退出碼 0）。
                    戰報不是本版認得的格式 → 不產出、不覆寫既有簡報（退出碼 1）。
@@ -39,7 +40,7 @@ from datetime import datetime, timedelta, timezone
 LOCAL_PATH = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, LOCAL_PATH)
 
-PREMARKET_VERSION = "PM-1.1"
+PREMARKET_VERSION = "PM-1.2"
 REPORT_FILE = os.path.join(LOCAL_PATH, "plum_blossom_data.json")
 OCEAN_FILE = os.path.join(LOCAL_PATH, "ocean_history.json")
 OUTPUT_NAME = "premarket_brief.json"
@@ -56,6 +57,10 @@ PM_RSI_HOT = 75                # RSI ≥ 75 → 偏熱
 PM_SOX_DROP_PCT = -2.0         # 費半前夜跌幅 ≤ −2% → 電子鏈開盤承壓
 
 OVERNIGHT_TICKERS = {"^SOX": "費城半導體", "^IXIC": "那斯達克", "TSM": "台積電 ADR"}
+
+# 美股休市日（NYSE 全日休市，只列平日）。沒列到的年度照平日算：休市隔天會列為資料不完整，不會算錯。每年底補下一年
+US_HOLIDAYS = {"2026-12-25", "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2027-05-31",
+               "2027-06-18", "2027-07-05", "2027-09-06", "2027-11-25", "2027-12-24"}
 
 # 受費半連動的題材標籤（theme_tag 子字串比對）
 TECH_TAG_KEYS = ["半導體", "AI", "記憶體", "封裝", "測試", "CCL", "PCB", "玻纖布", "高頻樹脂",
@@ -142,15 +147,21 @@ def report_price_date(report: dict):
     return max(counts, key=counts.get) if counts else None
 
 
-def overnight_moves(closes: dict) -> dict:
-    """closes＝{ticker: [(date, close), ...]}（時間遞增）→ {ticker: {name, date, close, prev_close, chg_pct}}。"""
+def overnight_moves(closes: dict, today_str: str) -> dict:
+    """
+    closes＝{ticker: [(date, close), ...]} → {ticker: {name, date, close, prev_close, chg_pct}}。
+    只比最近兩個美股交易日（台北今天之前）。任一天缺收盤價就略過該標的，不拿更早的一天頂替：
+    2026-12-24 Yahoo 缺 12-22 收盤，舊寫法把兩天的漲跌當成一天，費半 +1.75% 誤報成 −2.91%。
+    """
+    d1 = prev_trading_day(today_str, US_HOLIDAYS)
+    d0 = prev_trading_day(d1, US_HOLIDAYS)
     out = {}
     for tk, rows in (closes or {}).items():
-        rows = [(d, float(c)) for d, c in rows if c is not None]
-        if len(rows) < 2 or rows[-2][1] <= 0:
+        by_day = {str(d)[:10]: float(c) for d, c in rows if c is not None and float(c) > 0}   # NaN > 0 為 False，一併濾掉
+        if d0 not in by_day or d1 not in by_day:
             continue
-        (d0, c0), (d1, c1) = rows[-2], rows[-1]
-        out[tk] = {"name": OVERNIGHT_TICKERS.get(tk, tk), "date": str(d1)[:10],
+        c0, c1 = by_day[d0], by_day[d1]
+        out[tk] = {"name": OVERNIGHT_TICKERS.get(tk, tk), "date": d1,
                    "close": round(c1, 2), "prev_close": round(c0, 2),
                    "chg_pct": round((c1 / c0 - 1) * 100, 2)}
     return out
@@ -292,9 +303,13 @@ def build_brief(report: dict, ocean: dict, moves: dict, today_str: str, holidays
         alerts.append("❌ 戰報無有效 price_date，排序結果不可信")
     elif not fresh:
         alerts.append(f"⚠️ 戰報基準日 {price_date} 落後前一交易日 {expected}：昨晚盤後班可能未完成，排序以舊資料為準")
+    lacking = [tk for tk in OVERNIGHT_TICKERS if tk not in (moves or {})]
     if not moves:
-        alerts.append("ℹ️ 隔夜美股資料不可用（yfinance 抓取失敗），本次不含費半連動警示")
+        alerts.append("ℹ️ 隔夜美股資料不可用（抓取失敗或缺收盤價），本次不含費半連動警示")
     else:
+        if lacking:
+            alerts.append(f"ℹ️ 美股資料不完整：{'、'.join(OVERNIGHT_TICKERS[tk] for tk in lacking)} 缺收盤價，不計算漲跌"
+                          + ("，本次不含費半連動警示" if "^SOX" in lacking else ""))
         sox = moves.get("^SOX")
         if sox and sox["chg_pct"] <= PM_SOX_DROP_PCT:
             alerts.append(f"🌙 費半前夜 {sox['chg_pct']}%（{sox['date']}）：電子鏈開盤留意承壓")
@@ -309,7 +324,7 @@ def build_brief(report: dict, ocean: dict, moves: dict, today_str: str, holidays
         "scope": "戰術層（題材觀察池、被動卡娃、汪洋大魚）；核心／避險層盤後訊號為準，觀察層僅盤後展示",
         "source": {"file": "plum_blossom_data.json", "last_updated": report.get("last_updated"),
                    "price_date": price_date, "expected_price_date": expected, "fresh": fresh},
-        "overnight": {"ok": bool(moves), "moves": moves or {}},
+        "overnight": {"ok": bool(moves), "complete": not lacking, "missing": lacking, "moves": moves or {}},
         "thresholds": {"stop_gap_warn_pct": PM_STOP_GAP_WARN_PCT, "chase_warn_pct": PM_CHASE_WARN_PCT,
                        "rsi_hot": PM_RSI_HOT, "sox_drop_pct": PM_SOX_DROP_PCT},
         "alerts": alerts,
@@ -326,7 +341,7 @@ def build_brief(report: dict, ocean: dict, moves: dict, today_str: str, holidays
 # ---------------------------------------------------------------------------
 # 執行（連網：yfinance 隔夜美股；推送：git_sync）
 # ---------------------------------------------------------------------------
-def fetch_overnight() -> dict:
+def fetch_overnight(today_str: str) -> dict:
     try:
         import yfinance as yf
         closes = {}
@@ -334,10 +349,10 @@ def fetch_overnight() -> dict:
             try:
                 df = yf.Ticker(tk).history(period="7d")
                 if df is not None and not df.empty:
-                    closes[tk] = [(str(i)[:10], float(c)) for i, c in df["Close"].dropna().items()]
+                    closes[tk] = [(str(i)[:10], float(c)) for i, c in df["Close"].items()]
             except Exception:
                 continue
-        return overnight_moves(closes)
+        return overnight_moves(closes, today_str)
     except Exception:
         return {}
 
@@ -372,7 +387,7 @@ def main(argv=None) -> int:
         ocean = {}
 
     import radar   # 只取分層定義與純函式；不執行 main()、不呼叫 FinMind
-    moves = fetch_overnight()
+    moves = fetch_overnight(today)
     try:
         brief = build_brief(report, ocean, moves, today, holidays,
                             pool_layers=radar.POOL_LAYERS, assign_primary_fn=radar._assign_primary_pool,

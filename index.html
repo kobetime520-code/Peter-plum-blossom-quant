@@ -192,7 +192,7 @@
 
 /* ---------- 6. 航海日誌頭（頁首色帶正下方；取代置中大標＋徽章＋公告） ----------
    <section class="kf-loghead"><div class="kf-in">
-     <p class="kf-eyebrow">Team Stock · 航次 V9.8</p><h1 class="kf-h1">彼夫有責戰情室</h1>
+     <p class="kf-eyebrow">Team Stock · 航次 V9.9</p><h1 class="kf-h1">彼夫有責戰情室</h1>
      <p class="kf-logline"><span>2026-12-06</span><span>06:00 更新</span><span class="kf-live">資料新鮮</span></p>
    </div></section> */
 .kf-loghead{padding:var(--s-6) 0 var(--s-5);border-bottom:1px solid var(--rule)}
@@ -787,6 +787,48 @@ body.kf::after{inset:0;opacity:light-dark(.5,.7);
 @keyframes tp-ripple{to{transform:scale(1);opacity:0}}
 @media (prefers-reduced-motion:reduce){.tp-ripple-host{display:none}.card.tp-enter,.compact-row.tp-enter{animation:none}}
 
+/* ---------- 今日盤前（premarket_brief.json；只展示，不影響任何訊號與統計） ---------- */
+.pm-box{margin:var(--s-2) 0 var(--s-4);border:1px solid var(--rule);border-radius:var(--tp-r);background:var(--surface);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:var(--tp-shadow),inset 0 1px 0 var(--tp-glass-hi)}
+.pm-box>summary{position:relative;list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:6px var(--s-3);padding:14px 44px 14px 18px;border-radius:var(--tp-r)}
+.pm-box>summary::-webkit-details-marker{display:none}
+.pm-box>summary:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.pm-box>summary::after{content:"▾";position:absolute;right:18px;top:22px;font:600 14px/1 var(--f-n);color:var(--ink-3)}
+.pm-box[open]>summary::after{content:"▴"}
+.pm-h{margin:0;font:900 var(--fs-5)/1.35 var(--f-d);color:var(--ink)}
+.pm-state{display:inline-flex;align-items:center;padding:3px 11px;border-radius:var(--tp-pill);border:1px solid color-mix(in srgb,currentColor 38%,transparent);
+  background:color-mix(in srgb,currentColor 9%,transparent);font:700 var(--fs-2)/1.5 var(--f-b);white-space:nowrap}
+.pm-state.is-ok{color:var(--current)} .pm-state.is-wait{color:var(--ink-2)} .pm-state.is-warn{color:var(--buoy)}
+.pm-count{margin-left:auto;font:500 var(--fs-2)/1.5 var(--f-b);color:var(--ink-2);font-variant-numeric:tabular-nums}
+.pm-count b{color:var(--ink);font-family:var(--f-n)}
+.pm-body{padding:0 18px 16px}
+.pm-body .kf-notice{margin:0 0 var(--s-2);font-size:14px}
+.pm-us{display:flex;flex-wrap:wrap;gap:4px var(--s-5);margin:0 0 var(--s-3);font-size:14px;color:var(--ink-2)}
+.pm-us b{margin-left:6px;font:700 15px/1.4 var(--f-n);font-variant-numeric:tabular-nums}
+.pm-gh{display:flex;align-items:baseline;gap:var(--s-2);margin:var(--s-4) 0 var(--s-1);font:700 14px/1.4 var(--f-b);color:var(--ink)}
+.pm-gh small{font:400 var(--fs-2)/1.4 var(--f-b);color:var(--ink-2)}
+.pm-list{list-style:none;margin:0;padding:0}
+.pm-row{display:grid;grid-template-columns:52px minmax(84px,1fr) 34px 70px minmax(150px,1fr) minmax(0,2.4fr);align-items:center;gap:4px 12px;padding:8px 0;border-top:1px solid var(--rule);font-size:14px}
+.pm-id,.pm-score,.pm-close{font:700 14px/1.3 var(--f-n);font-variant-numeric:tabular-nums;color:var(--ink)}
+.pm-score,.pm-close{text-align:right}
+.pm-name{color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pm-zone{color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pm-tags{display:flex;flex-wrap:wrap;gap:4px}
+.pm-cols{border-top:0;padding:4px 0;color:var(--ink-2);font-size:var(--fs-1)}
+.pm-cols span{font:500 var(--fs-1)/1.3 var(--f-b);color:var(--ink-2)}
+.pm-row.is-extra{display:none} .pm-list.is-all .pm-row.is-extra{display:grid}
+.pm-more{margin-top:var(--s-2);min-height:36px;font-size:13px}
+.pm-foot{margin:var(--s-4) 0 0;padding-top:var(--s-3);border-top:1px solid var(--rule);font-size:var(--fs-2);line-height:1.7;color:var(--ink-2)}
+@media (max-width:760px){
+  .pm-box>summary{padding:12px 36px 12px 14px} .pm-box>summary::after{right:14px;top:19px} .pm-body{padding:0 14px 14px}
+  .pm-count{margin-left:0;flex-basis:100%} .pm-count:empty{display:none}
+  .pm-row{grid-template-columns:44px minmax(0,1fr) 28px 62px;gap:4px 8px}
+  .pm-cols>:nth-child(n+5){display:none}
+  .pm-zone,.pm-tags{grid-column:2/-1}
+  .pm-zone::before{content:"甜蜜區 "}
+}
+.pm-stop{font-weight:700;border-color:currentColor}
+
     </style>
 </head>
 <body class="kf kf-grid">
@@ -852,14 +894,14 @@ body.kf::after{inset:0;opacity:light-dark(.5,.7);
 <div class="wr-page">
     <!-- 航海日誌頭：取代置中大標＋版本徽章＋公告（#update-time／#data-stale-alert／#market-regime-banner 三個 id 保留） -->
     <section class="kf-loghead top-nav">
-        <p class="kf-eyebrow">Team Stock · 模擬選股 · 航次 V9.8</p>
+        <p class="kf-eyebrow">Team Stock · 模擬選股 · 航次 V9.9</p>
         <h1 class="kf-h1">彼夫有責戰情室</h1>
         <p class="kf-logline"><span id="update-time">衛星同步中...</span><span id="lh-regime">大盤 —</span><span id="lh-fresh" class="kf-live">資料新鮮</span></p>
         <div id="data-stale-alert" class="kf-notice" style="display:none;"></div>
         <div id="market-regime-banner" style="display:none;"></div>
         <details class="kf-notice sys-notice system-alert">
-            <summary><svg class="kf-icon" aria-hidden="true"><use href="#kf-light"/></svg><span><b>航行公告</b>核心引擎 V9.8 上線｜魚池四層＋標記分類</span><span class="sn-more">展開</span></summary>
-            <div class="sn-body">魚池依資金層分組：核心（楓大、彼神黃金）→ 戰術（汪洋、被動卡娃）→ 避險（姊夫 ETF）→ 觀察（題材候補區，原測試員）→ 標記（猛虎）；跨池個股標示主身分，汪洋卡加持續性徽章；訊號、名單與統計不變｜六大題材觀察：CCL/PCB/玻纖布/樹脂・記憶體/HDD・封測・散熱/電源・資安/軟體・特用化學，連動題材於 Grace 頁置頂成鏈｜猛虎晉升 28 天滑動窗口｜停牌／資料落後守門：當日無成交或股價日期落後即暫停訊號｜全市場空跑保護：資料整批失敗即中止，保留前一輪戰報不覆寫｜姊夫爆發小魚池為貴金屬ETF戰術池（黃金／黃金正2／黃金反1／白銀）｜本地無菌主算 + 雲端靜態展示｜創造 × 創新 × 創意 × 全能</div>
+            <summary><svg class="kf-icon" aria-hidden="true"><use href="#kf-light"/></svg><span><b>航行公告</b>核心引擎 V9.9 上線｜歷史訊號回測＋戰報送出核對</span><span class="sn-more">展開</span></summary>
+            <div class="sn-body">V9.9：以 2026-07-07～12-11 的歷史戰報回測 3,688 筆買入訊號，沒有任何一題達到可改規則的門檻，選股規則、名單與統計全部不變；每份戰報送出前先核對內容；盤前班遇休市日、交易日曆或戰報格式不符時不產出｜魚池四層＋標記（V9.8）：魚池依資金層分組：核心（楓大、彼神黃金）→ 戰術（汪洋、被動卡娃）→ 避險（姊夫 ETF）→ 觀察（題材候補區，原測試員）→ 標記（猛虎）；跨池個股標示主身分，汪洋卡加持續性徽章；訊號、名單與統計不變｜六大題材觀察：CCL/PCB/玻纖布/樹脂・記憶體/HDD・封測・散熱/電源・資安/軟體・特用化學，連動題材於 Grace 頁置頂成鏈｜猛虎晉升 28 天滑動窗口｜停牌／資料落後守門：當日無成交或股價日期落後即暫停訊號｜全市場空跑保護：資料整批失敗即中止，保留前一輪戰報不覆寫｜姊夫爆發小魚池為貴金屬ETF戰術池（黃金／黃金正2／黃金反1／白銀）｜本地無菌主算 + 雲端靜態展示｜創造 × 創新 × 創意 × 全能</div>
         </details>
         <div class="lh-tools">
             <!-- 分頁入口（港口符號＋名稱） -->
@@ -910,6 +952,12 @@ body.kf::after{inset:0;opacity:light-dark(.5,.7);
         </details>
 
     </section>
+
+    <!-- 今日盤前（premarket_brief.json，週一～五 08:00 更新）：只展示排序與警示，不產生買進訊號 -->
+    <details class="pm-box" id="premarket-box" style="display:none;">
+        <summary><h2 class="pm-h">今日盤前</h2><span class="pm-state" id="pm-state"></span><span class="pm-count" id="pm-count"></span></summary>
+        <div class="pm-body" id="pm-body"></div>
+    </details>
 
     <!-- 測深讀數列（取代 KPI 四張浮卡）：只有今日買入訊號用梅紅 -->
     <div class="kpi-wrap" id="kpi-bar" style="display:none;">
@@ -1001,7 +1049,7 @@ body.kf::after{inset:0;opacity:light-dark(.5,.7);
         <div class="v86-formula-text">
             <span>題材優先</span><span class="fo">×</span><span>籌碼確認</span><span class="fo">×</span><span>型態突破</span><span class="fo">=</span><span class="fo-sig">彼夫有責 勝率最大化</span>
         </div>
-        <p>先選對題材，再看籌碼與型態，量比價先，量增價漲做多　彼夫有責戰情室 V9.8</p>
+        <p>先選對題材，再看籌碼與型態，量比價先，量增價漲做多　彼夫有責戰情室 V9.9</p>
     </div>
 
     <!-- 維運狀態列 -->
@@ -1033,8 +1081,9 @@ body.kf::after{inset:0;opacity:light-dark(.5,.7);
                     <li><b>5. 籌碼方向：</b>近 30 日三大法人合計淨買超 > 0，且外資或投信至少一方同向買超，剔除「假合計正」（V9.0 強化）</li>
                     <li><b>6. 追高防護：</b>RSI &lt; 上限（多頭80／中性75／空頭70），避免買在波段高點（V9.0 新增）</li>
                 </ul>
-                <b>三日成猛虎：</b>連續 3 個交易日符合汪洋大魚標準，自動晉升，代表籌碼與趨勢具高延續性。
+                <b>三日成猛虎：</b>當日符合汪洋大魚標準，且近 28 天內命中至少 3 次，自動晉升，代表籌碼與趨勢具高延續性。
                 <hr style="border: 0; border-top: 1px dashed var(--panel-border); margin: 15px 0;">
+                <b>V9.9（2026-12-24）：</b>歷史訊號回測＋戰報送出核對 — 以 2026-07-07～12-11 共 108 個訊號日、3,688 筆買入訊號檢驗現行規則，沒有任何一題達到可改規則的門檻，JW 裁定選股規則全部不改；每份戰報送出前先核對內容並留下紀錄，未核准的內容不會送出；盤前班遇休市日、交易日曆讀不到或戰報格式不符時不產出；頁面版面不變。<br>
                 <b>V9.8（2026-12-10）：</b>魚池分類「四層＋標記」— 依 V10 藍圖（JW 12-10 拍板 A1～A3）先修正分類與顯示：魚池依資金層分組為核心（楓大、彼神黃金）、戰術（汪洋大魚、被動卡娃）、避險（姊夫 ETF）、觀察（測試員觀察水域改稱「題材候補區」）、標記（三日成猛虎，預設收合）；同一檔出現在多池時，依「避險＞核心＞題材＞汪洋＞候補」標示主身分（如 2308／2344／2327 主身分為楓大、4716 為彼神黃金），非主身分處卡片標「主身分：○○」；汪洋卡新增「持續性 n 次」徽章（近 28 天汪洋命中次數，與猛虎晉升同口徑）。買賣訊號、各池名單、多空與健康度統計一律不變，猛虎池照常輸出。<br>
                 <b>KF-V2（2026-12-06）：</b>黑潮視覺語言 v2 — 依 Zoey 方案 05（JW 12-06 拍板）：極光／星空／毛玻璃／粒子背景／打字機／呼吸框全數移除；粉紅泡泡糖淺色版改為「日航」海圖版，切換鈕改日航／夜航並記住選擇；頁首改航海日誌頭、KPI 改測深讀數列、個股卡改海圖卡；「買入加碼」改梅紅實底白字＋旗號（原綠色違反紅漲綠跌）；頁面 emoji 改海圖符號與單字池章（資料與推播不動）；全頁只留頁首洋流在動。<br>
                 <b>V9.7（2026-10-19）：</b>題材觀察擴充 — 在既有被動元件之外，新增六大題材觀察池（CCL/PCB/玻纖布/樹脂、記憶體/HDD、封測、散熱/電源、資安/軟體、特用化學，共 54 檔），與被動卡娃同為純展示：不參與篩選、不影響猛虎晉升、不計入儀表板統計。Grace 題材頁改版為「題材區塊鏈」：每個題材以區塊呈現熱度（站上 MA5 比例、5 日報酬、平均評分），題材間以近 20 日日報酬相關計算連動，門檻隨大盤共同漲跌自適應（ρ ≥ max(0.6, 兩兩平均 ρ＋0.15)），雙方非降溫且至少一方升溫即串成「主題鏈」置頂；版面改為太空星空＋海浪波濤風格。<br>
@@ -1863,6 +1912,85 @@ body.kf::after{inset:0;opacity:light-dark(.5,.7);
 
             bar.style.display = 'block';
         }
+
+        // 5-A3. 今日盤前（premarket_brief.json）：只展示，不參與 KPI、多空與健康度統計
+        const PM_SHOW = matchMedia('(max-width: 760px)').matches ? 3 : 6;   // 每組先列幾檔，其餘按鈕展開
+        const pmEsc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+        // 更新狀態：用台北時間比對 trade_date。頁面沒有休市日曆，平日沒更新時一併提示可能是休市
+        function pmStatus(d, now) {
+            const tw = new Date(now.getTime() + 8 * 3600000);
+            const today = tw.toISOString().slice(0, 10), day = tw.getUTCDay(), hm = tw.getUTCHours() * 100 + tw.getUTCMinutes();
+            const at = String(d.generated_at || '').slice(11, 16), md = String(d.trade_date || '').slice(5).replace('-', '/');
+            if (d.trade_date === today && (d.source || {}).fresh === false) return { cls: 'is-warn', text: `今天 ${at} 有跑，但用的是舊戰報`, open: hm < 1330, cur: true };
+            if (d.trade_date === today) return { cls: 'is-ok', cur: true, text: `今天 ${at} 已更新`, open: hm < 1330 };
+            if (day === 0 || day === 6) return { cls: 'is-wait', text: `週末不更新，這是 ${md} 的資料` };
+            if (hm < 805) return { cls: 'is-wait', text: `今天 08:00 才更新，這是 ${md} 的資料` };
+            return { cls: 'is-warn', text: `今天沒有更新，這是 ${md} 的資料`, note: '今天如果是休市日，沒更新是正常的；如果有開盤，請檢查 08:00 的盤前排程。' };
+        }
+
+        // 「收盤高於甜蜜區上緣 4.1%：開盤勿追高…」→ 只留冒號前；接近停損要保留後面的距離
+        function pmTag(w) {
+            const t = deEmoji(w);
+            const near = t.startsWith('接近停損');
+            return `<span class="tag t-buoy${near ? ' pm-stop' : ''}" title="${pmEsc(t)}">${pmEsc(near ? t : t.split('：')[0])}</span>`;
+        }
+
+        function pmGroup(title, hint, rows) {
+            if (!rows.length) return '';
+            const li = rows.map((r, i) => `<li class="pm-row${i >= PM_SHOW ? ' is-extra' : ''}">
+                <span class="pm-id">${pmEsc(r.stock_id)}</span><span class="pm-name">${pmEsc(r.stock_name)}</span>
+                <span class="pm-score">${pmEsc(r.strength_score ?? '--')}</span><span class="pm-close">${pmEsc(r.close ?? '--')}</span>
+                <span class="pm-zone">${r.sweet_buy_low && r.sweet_buy_high ? pmEsc(r.sweet_buy_low) + '～' + pmEsc(r.sweet_buy_high) : '--'}</span>
+                <span class="pm-tags">${(r.warnings || []).map(pmTag).join('')}</span></li>`).join('');
+            return `<h3 class="pm-gh">${title} ${rows.length} 檔<small>${hint}</small></h3>
+                <div class="pm-row pm-cols" aria-hidden="true"><span>代號</span><span>股名</span><span class="pm-score">評分</span><span class="pm-close">收盤</span><span>甜蜜買進區</span><span></span></div>
+                <ul class="pm-list">${li}</ul>
+                ${rows.length > PM_SHOW ? `<button type="button" class="kf-btn pm-more" aria-expanded="false" data-n="${rows.length}">顯示全部 ${rows.length} 檔</button>` : ''}`;
+        }
+
+        function renderPremarket(d, now) {
+            const box = document.getElementById('premarket-box');
+            if (!box) return;
+            const state = document.getElementById('pm-state'), count = document.getElementById('pm-count'), body = document.getElementById('pm-body');
+            box.style.display = 'block';
+            if (!d || !Array.isArray(d.watchlist)) {
+                state.className = 'pm-state is-warn'; state.textContent = '讀不到盤前資料';
+                count.textContent = ''; box.open = false;
+                body.innerHTML = '<p class="pm-foot">premarket_brief.json 讀取失敗，請稍後重新整理。</p>';
+                return;
+            }
+            const st = pmStatus(d, now), list = d.watchlist;
+            const calm = list.filter(r => !(r.warnings || []).length), warn = list.filter(r => (r.warnings || []).length);
+            state.className = 'pm-state ' + st.cls; state.textContent = st.text;
+            // 不是今天的資料就不在標題列放檔數，免得被當成今天的
+            count.innerHTML = st.cur ? `開盤留意 <b>${warn.length}</b> 檔・沒有警示 <b>${calm.length}</b> 檔` : (st.note ? '休市日沒更新是正常的' : '');
+            const notices = [...(st.note ? [st.note] : []), ...(d.alerts || []).map(deEmoji)]
+                .map(t => `<div class="kf-notice">${ICON('kf-light', 'kf-icon')}<span>${pmEsc(t)}</span></div>`).join('');
+            const us = Object.values((d.overnight && d.overnight.moves) || {}).map(m => {
+                const up = m.chg_pct > 0, flat = m.chg_pct === 0;
+                return `<span>${pmEsc(m.name)}<b style="color:var(${flat ? '--ink-2' : up ? '--up' : '--down'})">${up ? '+' : ''}${Number(m.chg_pct).toFixed(2)}%</b></span>`;
+            }).join('');
+            const usDate = (Object.values((d.overnight && d.overnight.moves) || {})[0] || {}).date;
+            const ex = (d.excluded || []).length;
+            body.innerHTML = notices
+                + (us ? `<div class="pm-us"><span>美股 ${pmEsc(String(usDate).slice(5).replace('-', '/'))} 收盤</span>${us}</div>` : '')
+                + pmGroup('開盤留意', '有警示，別急著追', warn)
+                + pmGroup('沒有警示', '盤後訊號維持不變', calm)
+                + `<p class="pm-foot">盤前只排序和提醒，不會產生新的買進訊號；正式訊號以 20:39 盤後戰報為準。${ex ? `另有 ${ex} 檔不在盤前排序範圍。` : ''}股價基準日 ${pmEsc((d.source || {}).price_date || '--')}。</p>`;
+            box.open = !!st.open;   // 開盤日 13:30 前展開，其餘時間收合
+        }
+        document.getElementById('premarket-box').addEventListener('click', e => {
+            const btn = e.target.closest('.pm-more');
+            if (!btn) return;
+            const all = btn.previousElementSibling.classList.toggle('is-all');
+            btn.setAttribute('aria-expanded', String(all));
+            btn.textContent = all ? '收合' : `顯示全部 ${btn.dataset.n} 檔`;
+        });
+        fetch('premarket_brief.json?t=' + new Date().getTime())
+            .then(res => res.json())
+            .then(d => renderPremarket(d, new Date()))
+            .catch(() => renderPremarket(null, new Date()));
 
         // 5-B. 回測績效報告讀取（任務1：backtest_report.json）
         fetch('backtest_report.json?t=' + new Date().getTime())
