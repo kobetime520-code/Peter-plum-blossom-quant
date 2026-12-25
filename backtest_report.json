@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026/12/19 06:00",
+  "generated_at": "2026/12/26 06:00",
   "method": "持股回顧版（當前成員，存活者偏誤；非歷史選股回測）",
   "benchmark": "^TWII",
   "windows": [
@@ -13,159 +13,159 @@
     "126": "126日"
   },
   "benchmark_returns": {
-    "5": -1.58,
-    "30": -7.96,
-    "126": -15.71
+    "5": -0.59,
+    "30": -11.72,
+    "126": -19.24
   },
   "pools": {
     "🌟 彼神黃金魚池": {
       "5": {
-        "win_rate": 100.0,
-        "avg_return": 2.99,
-        "excess_return": 4.57,
+        "win_rate": 14.3,
+        "avg_return": -3.51,
+        "excess_return": -2.92,
         "n": 7,
         "details": [
           {
             "stock_id": "3221",
             "stock_name": "台嘉碩",
-            "return": 7.23,
-            "excess": 8.81
-          },
-          {
-            "stock_id": "3042",
-            "stock_name": "晶技",
-            "return": 6.55,
-            "excess": 8.13
-          },
-          {
-            "stock_id": "2484",
-            "stock_name": "希華",
-            "return": 3.29,
-            "excess": 4.87
-          },
-          {
-            "stock_id": "8289",
-            "stock_name": "泰藝",
-            "return": 1.73,
-            "excess": 3.31
+            "return": 1.53,
+            "excess": 2.12
           },
           {
             "stock_id": "3675",
             "stock_name": "德微",
-            "return": 1.33,
-            "excess": 2.91
+            "return": -0.27,
+            "excess": 0.32
           },
           {
             "stock_id": "4716",
             "stock_name": "大立",
-            "return": 0.4,
-            "excess": 1.98
+            "return": -2.79,
+            "excess": -2.2
+          },
+          {
+            "stock_id": "3042",
+            "stock_name": "晶技",
+            "return": -3.59,
+            "excess": -3.0
           },
           {
             "stock_id": "8182",
             "stock_name": "加高",
-            "return": 0.38,
-            "excess": 1.96
+            "return": -4.63,
+            "excess": -4.04
+          },
+          {
+            "stock_id": "8289",
+            "stock_name": "泰藝",
+            "return": -6.91,
+            "excess": -6.32
+          },
+          {
+            "stock_id": "2484",
+            "stock_name": "希華",
+            "return": -7.9,
+            "excess": -7.31
           }
         ]
       },
       "30": {
-        "win_rate": 28.6,
-        "avg_return": -5.25,
-        "excess_return": 2.71,
+        "win_rate": 14.3,
+        "avg_return": -16.06,
+        "excess_return": -4.34,
         "n": 7,
         "details": [
           {
-            "stock_id": "8289",
-            "stock_name": "泰藝",
-            "return": 7.58,
-            "excess": 15.54
-          },
-          {
             "stock_id": "3221",
             "stock_name": "台嘉碩",
-            "return": 4.76,
-            "excess": 12.72
+            "return": 0.25,
+            "excess": 11.97
           },
           {
-            "stock_id": "3042",
-            "stock_name": "晶技",
-            "return": -0.81,
-            "excess": 7.15
-          },
-          {
-            "stock_id": "2484",
-            "stock_name": "希華",
-            "return": -5.82,
-            "excess": 2.14
+            "stock_id": "8289",
+            "stock_name": "泰藝",
+            "return": -5.04,
+            "excess": 6.68
           },
           {
             "stock_id": "8182",
             "stock_name": "加高",
-            "return": -6.69,
-            "excess": 1.27
+            "return": -13.45,
+            "excess": -1.73
+          },
+          {
+            "stock_id": "3042",
+            "stock_name": "晶技",
+            "return": -14.18,
+            "excess": -2.46
           },
           {
             "stock_id": "3675",
             "stock_name": "德微",
-            "return": -7.73,
-            "excess": 0.23
+            "return": -19.49,
+            "excess": -7.77
+          },
+          {
+            "stock_id": "2484",
+            "stock_name": "希華",
+            "return": -21.51,
+            "excess": -9.79
           },
           {
             "stock_id": "4716",
             "stock_name": "大立",
-            "return": -28.03,
-            "excess": -20.07
+            "return": -39.0,
+            "excess": -27.28
           }
         ]
       },
       "126": {
         "win_rate": 0.0,
-        "avg_return": -38.5,
-        "excess_return": -22.79,
+        "avg_return": -39.77,
+        "excess_return": -20.53,
         "n": 7,
         "details": [
           {
-            "stock_id": "2484",
-            "stock_name": "希華",
-            "return": -27.1,
-            "excess": -11.39
-          },
-          {
-            "stock_id": "4716",
-            "stock_name": "大立",
-            "return": -27.62,
-            "excess": -11.91
-          },
-          {
             "stock_id": "3221",
             "stock_name": "台嘉碩",
-            "return": -34.67,
-            "excess": -18.96
+            "return": -29.25,
+            "excess": -10.01
           },
           {
-            "stock_id": "3675",
-            "stock_name": "德微",
-            "return": -42.17,
-            "excess": -26.46
-          },
-          {
-            "stock_id": "8289",
-            "stock_name": "泰藝",
-            "return": -44.25,
-            "excess": -28.54
+            "stock_id": "2484",
+            "stock_name": "希華",
+            "return": -29.59,
+            "excess": -10.35
           },
           {
             "stock_id": "3042",
             "stock_name": "晶技",
-            "return": -45.54,
-            "excess": -29.83
+            "return": -36.48,
+            "excess": -17.24
+          },
+          {
+            "stock_id": "8289",
+            "stock_name": "泰藝",
+            "return": -37.89,
+            "excess": -18.65
+          },
+          {
+            "stock_id": "4716",
+            "stock_name": "大立",
+            "return": -44.55,
+            "excess": -25.31
           },
           {
             "stock_id": "8182",
             "stock_name": "加高",
-            "return": -48.16,
-            "excess": -32.45
+            "return": -46.83,
+            "excess": -27.59
+          },
+          {
+            "stock_id": "3675",
+            "stock_name": "德微",
+            "return": -53.83,
+            "excess": -34.59
           }
         ]
       }
@@ -173,805 +173,805 @@
     "🔥 姊夫爆發小魚池": {
       "5": {
         "win_rate": 25.0,
-        "avg_return": -3.15,
-        "excess_return": -1.57,
+        "avg_return": -0.93,
+        "excess_return": -0.34,
         "n": 4,
         "details": [
           {
             "stock_id": "00674R",
             "stock_name": "期元大S&P黃金反1",
-            "return": 3.07,
-            "excess": 4.65
-          },
-          {
-            "stock_id": "00635U",
-            "stock_name": "期元大S&P黃金",
-            "return": -3.14,
-            "excess": -1.56
-          },
-          {
-            "stock_id": "00708L",
-            "stock_name": "期元大S&P黃金正2",
-            "return": -6.1,
-            "excess": -4.52
+            "return": 0.99,
+            "excess": 1.58
           },
           {
             "stock_id": "00738U",
             "stock_name": "期元大道瓊白銀",
-            "return": -6.43,
-            "excess": -4.85
+            "return": -0.6,
+            "excess": -0.01
+          },
+          {
+            "stock_id": "00635U",
+            "stock_name": "期元大S&P黃金",
+            "return": -1.38,
+            "excess": -0.79
+          },
+          {
+            "stock_id": "00708L",
+            "stock_name": "期元大S&P黃金正2",
+            "return": -2.73,
+            "excess": -2.14
           }
         ]
       },
       "30": {
         "win_rate": 25.0,
-        "avg_return": -10.08,
-        "excess_return": -2.12,
+        "avg_return": -10.2,
+        "excess_return": 1.52,
         "n": 4,
         "details": [
           {
             "stock_id": "00674R",
             "stock_name": "期元大S&P黃金反1",
-            "return": 11.78,
-            "excess": 19.74
+            "return": 10.87,
+            "excess": 22.59
           },
           {
             "stock_id": "00635U",
             "stock_name": "期元大S&P黃金",
-            "return": -11.14,
-            "excess": -3.18
+            "return": -10.59,
+            "excess": 1.13
           },
           {
             "stock_id": "00738U",
             "stock_name": "期元大道瓊白銀",
-            "return": -19.25,
-            "excess": -11.29
+            "return": -20.14,
+            "excess": -8.42
           },
           {
             "stock_id": "00708L",
             "stock_name": "期元大S&P黃金正2",
-            "return": -21.7,
-            "excess": -13.74
+            "return": -20.93,
+            "excess": -9.21
           }
         ]
       },
       "126": {
         "win_rate": 25.0,
-        "avg_return": -18.19,
-        "excess_return": -2.48,
+        "avg_return": -15.62,
+        "excess_return": 3.62,
         "n": 4,
         "details": [
           {
             "stock_id": "00674R",
             "stock_name": "期元大S&P黃金反1",
-            "return": 16.77,
-            "excess": 32.48
+            "return": 12.58,
+            "excess": 31.82
           },
           {
             "stock_id": "00635U",
             "stock_name": "期元大S&P黃金",
-            "return": -16.63,
-            "excess": -0.92
+            "return": -13.53,
+            "excess": 5.71
           },
           {
             "stock_id": "00708L",
             "stock_name": "期元大S&P黃金正2",
-            "return": -32.74,
-            "excess": -17.03
+            "return": -27.43,
+            "excess": -8.19
           },
           {
             "stock_id": "00738U",
             "stock_name": "期元大道瓊白銀",
-            "return": -40.14,
-            "excess": -24.43
+            "return": -34.12,
+            "excess": -14.88
           }
         ]
       }
     },
     "🍁 楓大永動魚池": {
       "5": {
-        "win_rate": 62.5,
-        "avg_return": 2.05,
-        "excess_return": 3.63,
+        "win_rate": 25.0,
+        "avg_return": -2.8,
+        "excess_return": -2.21,
         "n": 8,
         "details": [
           {
-            "stock_id": "2308",
-            "stock_name": "台達電",
-            "return": 9.95,
-            "excess": 11.53
-          },
-          {
-            "stock_id": "6155",
-            "stock_name": "鈞寶",
-            "return": 5.0,
-            "excess": 6.58
-          },
-          {
-            "stock_id": "2327",
-            "stock_name": "國巨*",
-            "return": 4.68,
-            "excess": 6.26
-          },
-          {
-            "stock_id": "1785",
-            "stock_name": "光洋科",
-            "return": 1.25,
-            "excess": 2.83
-          },
-          {
-            "stock_id": "2344",
-            "stock_name": "華邦電",
-            "return": 0.5,
-            "excess": 2.08
-          },
-          {
-            "stock_id": "4532",
-            "stock_name": "瑞智",
-            "return": -0.76,
-            "excess": 0.82
+            "stock_id": "00910",
+            "stock_name": "第一金太空衛星",
+            "return": 7.81,
+            "excess": 8.4
           },
           {
             "stock_id": "00923",
             "stock_name": "群益台ESG低碳50",
-            "return": -1.34,
-            "excess": 0.24
+            "return": 2.66,
+            "excess": 3.25
           },
           {
-            "stock_id": "00910",
-            "stock_name": "第一金太空衛星",
-            "return": -2.89,
-            "excess": -1.31
+            "stock_id": "2308",
+            "stock_name": "台達電",
+            "return": 0.0,
+            "excess": 0.59
+          },
+          {
+            "stock_id": "4532",
+            "stock_name": "瑞智",
+            "return": -2.04,
+            "excess": -1.45
+          },
+          {
+            "stock_id": "1785",
+            "stock_name": "光洋科",
+            "return": -2.22,
+            "excess": -1.63
+          },
+          {
+            "stock_id": "6155",
+            "stock_name": "鈞寶",
+            "return": -7.84,
+            "excess": -7.25
+          },
+          {
+            "stock_id": "2327",
+            "stock_name": "國巨*",
+            "return": -7.98,
+            "excess": -7.39
+          },
+          {
+            "stock_id": "2344",
+            "stock_name": "華邦電",
+            "return": -12.8,
+            "excess": -12.21
           }
         ]
       },
       "30": {
-        "win_rate": 12.5,
-        "avg_return": -7.01,
-        "excess_return": 0.95,
+        "win_rate": 0.0,
+        "avg_return": -16.76,
+        "excess_return": -5.04,
         "n": 8,
         "details": [
           {
-            "stock_id": "1785",
-            "stock_name": "光洋科",
-            "return": 12.24,
-            "excess": 20.2
-          },
-          {
-            "stock_id": "2308",
-            "stock_name": "台達電",
-            "return": -0.47,
-            "excess": 7.49
-          },
-          {
             "stock_id": "00910",
             "stock_name": "第一金太空衛星",
-            "return": -1.89,
-            "excess": 6.07
+            "return": -4.98,
+            "excess": 6.74
           },
           {
-            "stock_id": "00923",
-            "stock_name": "群益台ESG低碳50",
-            "return": -6.72,
-            "excess": 1.24
-          },
-          {
-            "stock_id": "2327",
-            "stock_name": "國巨*",
-            "return": -7.35,
-            "excess": 0.61
+            "stock_id": "1785",
+            "stock_name": "光洋科",
+            "return": -10.71,
+            "excess": 1.01
           },
           {
             "stock_id": "4532",
             "stock_name": "瑞智",
-            "return": -12.95,
-            "excess": -4.99
+            "return": -13.68,
+            "excess": -1.96
+          },
+          {
+            "stock_id": "00923",
+            "stock_name": "群益台ESG低碳50",
+            "return": -13.77,
+            "excess": -2.05
+          },
+          {
+            "stock_id": "2308",
+            "stock_name": "台達電",
+            "return": -16.53,
+            "excess": -4.81
+          },
+          {
+            "stock_id": "2327",
+            "stock_name": "國巨*",
+            "return": -20.64,
+            "excess": -8.92
           },
           {
             "stock_id": "2344",
             "stock_name": "華邦電",
-            "return": -14.21,
-            "excess": -6.25
+            "return": -21.64,
+            "excess": -9.92
           },
           {
             "stock_id": "6155",
             "stock_name": "鈞寶",
-            "return": -24.72,
-            "excess": -16.76
+            "return": -32.13,
+            "excess": -20.41
           }
         ]
       },
       "126": {
         "win_rate": 0.0,
-        "avg_return": -41.03,
-        "excess_return": -25.32,
+        "avg_return": -41.13,
+        "excess_return": -21.89,
         "n": 8,
         "details": [
           {
-            "stock_id": "00923",
-            "stock_name": "群益台ESG低碳50",
-            "return": -18.03,
-            "excess": -2.32
+            "stock_id": "00910",
+            "stock_name": "第一金太空衛星",
+            "return": -17.86,
+            "excess": 1.38
           },
           {
             "stock_id": "4532",
             "stock_name": "瑞智",
-            "return": -19.25,
-            "excess": -3.54
+            "return": -19.96,
+            "excess": -0.72
           },
           {
-            "stock_id": "00910",
-            "stock_name": "第一金太空衛星",
-            "return": -30.16,
-            "excess": -14.45
+            "stock_id": "00923",
+            "stock_name": "群益台ESG低碳50",
+            "return": -22.0,
+            "excess": -2.76
           },
           {
             "stock_id": "1785",
             "stock_name": "光洋科",
-            "return": -42.82,
-            "excess": -27.11
-          },
-          {
-            "stock_id": "2344",
-            "stock_name": "華邦電",
-            "return": -48.05,
-            "excess": -32.34
+            "return": -44.08,
+            "excess": -24.84
           },
           {
             "stock_id": "2308",
             "stock_name": "台達電",
-            "return": -51.28,
-            "excess": -35.57
+            "return": -48.25,
+            "excess": -29.01
+          },
+          {
+            "stock_id": "2344",
+            "stock_name": "華邦電",
+            "return": -51.26,
+            "excess": -32.02
           },
           {
             "stock_id": "6155",
             "stock_name": "鈞寶",
-            "return": -53.87,
-            "excess": -38.16
+            "return": -56.38,
+            "excess": -37.14
           },
           {
             "stock_id": "2327",
             "stock_name": "國巨*",
-            "return": -64.79,
-            "excess": -49.08
+            "return": -69.24,
+            "excess": -50.0
           }
         ]
       }
     },
     "🔭 測試員觀察水域": {
       "5": {
-        "win_rate": 85.7,
-        "avg_return": 3.46,
-        "excess_return": 5.04,
+        "win_rate": 57.1,
+        "avg_return": 0.56,
+        "excess_return": 1.15,
         "n": 14,
         "details": [
           {
-            "stock_id": "5274",
-            "stock_name": "信驊",
-            "return": 15.99,
-            "excess": 17.57
-          },
-          {
             "stock_id": "3706",
             "stock_name": "神達",
-            "return": 9.75,
-            "excess": 11.33
+            "return": 17.34,
+            "excess": 17.93
           },
           {
             "stock_id": "6270",
             "stock_name": "倍微",
-            "return": 8.82,
-            "excess": 10.4
-          },
-          {
-            "stock_id": "5425",
-            "stock_name": "台半",
-            "return": 6.92,
-            "excess": 8.5
+            "return": 13.28,
+            "excess": 13.87
           },
           {
             "stock_id": "5289",
             "stock_name": "宜鼎",
-            "return": 3.43,
-            "excess": 5.01
+            "return": 5.58,
+            "excess": 6.17
           },
           {
             "stock_id": "3673",
             "stock_name": "TPK-KY",
-            "return": 3.03,
-            "excess": 4.61
+            "return": 4.98,
+            "excess": 5.57
           },
           {
             "stock_id": "4749",
             "stock_name": "新應材",
-            "return": 2.23,
-            "excess": 3.81
-          },
-          {
-            "stock_id": "3707",
-            "stock_name": "漢磊",
-            "return": 2.16,
-            "excess": 3.74
-          },
-          {
-            "stock_id": "5292",
-            "stock_name": "華懋",
-            "return": 1.96,
-            "excess": 3.54
-          },
-          {
-            "stock_id": "8299",
-            "stock_name": "群聯",
-            "return": 1.85,
-            "excess": 3.43
-          },
-          {
-            "stock_id": "6770",
-            "stock_name": "力積電",
-            "return": 0.32,
-            "excess": 1.9
+            "return": 4.95,
+            "excess": 5.54
           },
           {
             "stock_id": "6224",
             "stock_name": "聚鼎",
-            "return": 0.2,
-            "excess": 1.78
+            "return": 4.28,
+            "excess": 4.87
           },
           {
-            "stock_id": "3016",
-            "stock_name": "嘉晶",
-            "return": -3.42,
-            "excess": -1.84
+            "stock_id": "8299",
+            "stock_name": "群聯",
+            "return": 3.21,
+            "excess": 3.8
+          },
+          {
+            "stock_id": "5425",
+            "stock_name": "台半",
+            "return": 1.53,
+            "excess": 2.12
+          },
+          {
+            "stock_id": "5292",
+            "stock_name": "華懋",
+            "return": -2.64,
+            "excess": -2.05
           },
           {
             "stock_id": "6667",
             "stock_name": "信紘科",
-            "return": -4.84,
-            "excess": -3.26
+            "return": -3.51,
+            "excess": -2.92
+          },
+          {
+            "stock_id": "3707",
+            "stock_name": "漢磊",
+            "return": -4.4,
+            "excess": -3.81
+          },
+          {
+            "stock_id": "6770",
+            "stock_name": "力積電",
+            "return": -4.8,
+            "excess": -4.21
+          },
+          {
+            "stock_id": "3016",
+            "stock_name": "嘉晶",
+            "return": -7.16,
+            "excess": -6.57
+          },
+          {
+            "stock_id": "5274",
+            "stock_name": "信驊",
+            "return": -24.76,
+            "excess": -24.17
           }
         ]
       },
       "30": {
         "win_rate": 28.6,
-        "avg_return": -5.16,
-        "excess_return": 2.8,
+        "avg_return": -9.82,
+        "excess_return": 1.9,
         "n": 14,
         "details": [
           {
-            "stock_id": "6667",
-            "stock_name": "信紘科",
-            "return": 14.72,
-            "excess": 22.68
-          },
-          {
-            "stock_id": "5274",
-            "stock_name": "信驊",
-            "return": 9.36,
-            "excess": 17.32
-          },
-          {
-            "stock_id": "8299",
-            "stock_name": "群聯",
-            "return": 4.56,
-            "excess": 12.52
-          },
-          {
-            "stock_id": "4749",
-            "stock_name": "新應材",
-            "return": 0.14,
-            "excess": 8.1
+            "stock_id": "3706",
+            "stock_name": "神達",
+            "return": 15.01,
+            "excess": 26.73
           },
           {
             "stock_id": "6270",
             "stock_name": "倍微",
-            "return": -1.68,
-            "excess": 6.28
+            "return": 9.07,
+            "excess": 20.79
           },
           {
-            "stock_id": "3706",
-            "stock_name": "神達",
-            "return": -3.97,
-            "excess": 3.99
+            "stock_id": "8299",
+            "stock_name": "群聯",
+            "return": 2.62,
+            "excess": 14.34
           },
           {
-            "stock_id": "5425",
-            "stock_name": "台半",
-            "return": -4.05,
-            "excess": 3.91
+            "stock_id": "6667",
+            "stock_name": "信紘科",
+            "return": 1.43,
+            "excess": 13.15
           },
           {
             "stock_id": "5292",
             "stock_name": "華懋",
-            "return": -4.81,
-            "excess": 3.15
+            "return": -6.02,
+            "excess": 5.7
           },
           {
-            "stock_id": "6770",
-            "stock_name": "力積電",
-            "return": -10.4,
-            "excess": -2.44
+            "stock_id": "4749",
+            "stock_name": "新應材",
+            "return": -6.28,
+            "excess": 5.44
           },
           {
             "stock_id": "3673",
             "stock_name": "TPK-KY",
-            "return": -10.53,
-            "excess": -2.57
-          },
-          {
-            "stock_id": "3707",
-            "stock_name": "漢磊",
-            "return": -11.89,
-            "excess": -3.93
-          },
-          {
-            "stock_id": "6224",
-            "stock_name": "聚鼎",
-            "return": -13.06,
-            "excess": -5.1
+            "return": -9.42,
+            "excess": 2.3
           },
           {
             "stock_id": "5289",
             "stock_name": "宜鼎",
-            "return": -18.86,
-            "excess": -10.9
+            "return": -14.6,
+            "excess": -2.88
+          },
+          {
+            "stock_id": "6224",
+            "stock_name": "聚鼎",
+            "return": -14.67,
+            "excess": -2.95
+          },
+          {
+            "stock_id": "5425",
+            "stock_name": "台半",
+            "return": -15.39,
+            "excess": -3.67
+          },
+          {
+            "stock_id": "6770",
+            "stock_name": "力積電",
+            "return": -16.84,
+            "excess": -5.12
+          },
+          {
+            "stock_id": "5274",
+            "stock_name": "信驊",
+            "return": -19.28,
+            "excess": -7.56
+          },
+          {
+            "stock_id": "3707",
+            "stock_name": "漢磊",
+            "return": -24.96,
+            "excess": -13.24
           },
           {
             "stock_id": "3016",
             "stock_name": "嘉晶",
-            "return": -21.74,
-            "excess": -13.78
+            "return": -38.21,
+            "excess": -26.49
           }
         ]
       },
       "126": {
         "win_rate": 7.1,
-        "avg_return": -30.65,
-        "excess_return": -14.94,
+        "avg_return": -32.55,
+        "excess_return": -13.31,
         "n": 14,
         "details": [
           {
             "stock_id": "5292",
             "stock_name": "華懋",
-            "return": 4.06,
-            "excess": 19.77
-          },
-          {
-            "stock_id": "6667",
-            "stock_name": "信紘科",
-            "return": -7.73,
-            "excess": 7.98
+            "return": 5.52,
+            "excess": 24.76
           },
           {
             "stock_id": "3706",
             "stock_name": "神達",
-            "return": -13.67,
-            "excess": 2.04
+            "return": -1.18,
+            "excess": 18.06
           },
           {
-            "stock_id": "5274",
-            "stock_name": "信驊",
-            "return": -25.63,
-            "excess": -9.92
+            "stock_id": "6667",
+            "stock_name": "信紘科",
+            "return": -9.51,
+            "excess": 9.73
           },
           {
             "stock_id": "6270",
             "stock_name": "倍微",
-            "return": -31.25,
-            "excess": -15.54
-          },
-          {
-            "stock_id": "8299",
-            "stock_name": "群聯",
-            "return": -32.19,
-            "excess": -16.48
-          },
-          {
-            "stock_id": "6770",
-            "stock_name": "力積電",
-            "return": -32.26,
-            "excess": -16.55
+            "return": -29.78,
+            "excess": -10.54
           },
           {
             "stock_id": "4749",
             "stock_name": "新應材",
-            "return": -36.19,
-            "excess": -20.48
+            "return": -31.47,
+            "excess": -12.23
           },
           {
-            "stock_id": "5425",
-            "stock_name": "台半",
-            "return": -37.02,
-            "excess": -21.31
-          },
-          {
-            "stock_id": "3016",
-            "stock_name": "嘉晶",
-            "return": -37.47,
-            "excess": -21.76
-          },
-          {
-            "stock_id": "6224",
-            "stock_name": "聚鼎",
-            "return": -37.72,
-            "excess": -22.01
+            "stock_id": "8299",
+            "stock_name": "群聯",
+            "return": -32.4,
+            "excess": -13.16
           },
           {
             "stock_id": "3673",
             "stock_name": "TPK-KY",
-            "return": -39.64,
-            "excess": -23.93
+            "return": -32.82,
+            "excess": -13.58
+          },
+          {
+            "stock_id": "6224",
+            "stock_name": "聚鼎",
+            "return": -36.08,
+            "excess": -16.84
+          },
+          {
+            "stock_id": "5274",
+            "stock_name": "信驊",
+            "return": -41.81,
+            "excess": -22.57
+          },
+          {
+            "stock_id": "6770",
+            "stock_name": "力積電",
+            "return": -45.39,
+            "excess": -26.15
+          },
+          {
+            "stock_id": "3016",
+            "stock_name": "嘉晶",
+            "return": -46.99,
+            "excess": -27.75
+          },
+          {
+            "stock_id": "5425",
+            "stock_name": "台半",
+            "return": -48.59,
+            "excess": -29.35
           },
           {
             "stock_id": "3707",
             "stock_name": "漢磊",
-            "return": -44.29,
-            "excess": -28.58
+            "return": -51.99,
+            "excess": -32.75
           },
           {
             "stock_id": "5289",
             "stock_name": "宜鼎",
-            "return": -58.12,
-            "excess": -42.41
+            "return": -53.27,
+            "excess": -34.03
           }
         ]
       }
     },
     "🃏 被動卡娃魚池": {
       "5": {
-        "win_rate": 92.3,
-        "avg_return": 3.69,
-        "excess_return": 5.27,
+        "win_rate": 15.4,
+        "avg_return": -6.55,
+        "excess_return": -5.96,
         "n": 13,
         "details": [
           {
-            "stock_id": "2472",
-            "stock_name": "立隆電",
-            "return": 6.98,
-            "excess": 8.56
-          },
-          {
-            "stock_id": "2492",
-            "stock_name": "華新科",
-            "return": 5.87,
-            "excess": 7.45
-          },
-          {
-            "stock_id": "6173",
-            "stock_name": "信昌電",
-            "return": 5.21,
-            "excess": 6.79
-          },
-          {
-            "stock_id": "8163",
-            "stock_name": "達方",
-            "return": 5.08,
-            "excess": 6.66
-          },
-          {
-            "stock_id": "2327",
-            "stock_name": "國巨*",
-            "return": 4.68,
-            "excess": 6.26
+            "stock_id": "3537",
+            "stock_name": "堡達",
+            "return": 1.56,
+            "excess": 2.15
           },
           {
             "stock_id": "3090",
             "stock_name": "日電貿",
-            "return": 4.55,
-            "excess": 6.13
+            "return": 0.85,
+            "excess": 1.44
           },
           {
-            "stock_id": "8042",
-            "stock_name": "金山電",
-            "return": 4.45,
-            "excess": 6.03
-          },
-          {
-            "stock_id": "6175",
-            "stock_name": "立敦",
-            "return": 3.24,
-            "excess": 4.82
-          },
-          {
-            "stock_id": "2375",
-            "stock_name": "凱美",
-            "return": 3.18,
-            "excess": 4.76
-          },
-          {
-            "stock_id": "6449",
-            "stock_name": "鈺邦",
-            "return": 2.26,
-            "excess": 3.84
-          },
-          {
-            "stock_id": "3537",
-            "stock_name": "堡達",
-            "return": 2.15,
-            "excess": 3.73
+            "stock_id": "8163",
+            "stock_name": "達方",
+            "return": -0.22,
+            "excess": 0.37
           },
           {
             "stock_id": "6432",
             "stock_name": "今展科",
-            "return": 1.4,
-            "excess": 2.98
+            "return": -0.75,
+            "excess": -0.16
+          },
+          {
+            "stock_id": "6449",
+            "stock_name": "鈺邦",
+            "return": -4.35,
+            "excess": -3.76
+          },
+          {
+            "stock_id": "6175",
+            "stock_name": "立敦",
+            "return": -4.76,
+            "excess": -4.17
+          },
+          {
+            "stock_id": "2472",
+            "stock_name": "立隆電",
+            "return": -5.69,
+            "excess": -5.1
+          },
+          {
+            "stock_id": "2375",
+            "stock_name": "凱美",
+            "return": -7.15,
+            "excess": -6.56
+          },
+          {
+            "stock_id": "2327",
+            "stock_name": "國巨*",
+            "return": -7.98,
+            "excess": -7.39
+          },
+          {
+            "stock_id": "8042",
+            "stock_name": "金山電",
+            "return": -11.48,
+            "excess": -10.89
+          },
+          {
+            "stock_id": "2492",
+            "stock_name": "華新科",
+            "return": -12.27,
+            "excess": -11.68
           },
           {
             "stock_id": "3026",
             "stock_name": "禾伸堂",
-            "return": -1.13,
-            "excess": 0.45
+            "return": -15.06,
+            "excess": -14.47
+          },
+          {
+            "stock_id": "6173",
+            "stock_name": "信昌電",
+            "return": -17.83,
+            "excess": -17.24
           }
         ]
       },
       "30": {
         "win_rate": 0.0,
-        "avg_return": -14.49,
-        "excess_return": -6.53,
+        "avg_return": -22.78,
+        "excess_return": -11.06,
         "n": 13,
         "details": [
           {
             "stock_id": "3537",
             "stock_name": "堡達",
-            "return": -3.73,
-            "excess": 4.23
-          },
-          {
-            "stock_id": "2375",
-            "stock_name": "凱美",
-            "return": -6.46,
-            "excess": 1.5
+            "return": -6.18,
+            "excess": 5.54
           },
           {
             "stock_id": "6432",
             "stock_name": "今展科",
-            "return": -6.56,
-            "excess": 1.4
+            "return": -10.84,
+            "excess": 0.88
           },
           {
             "stock_id": "8163",
             "stock_name": "達方",
-            "return": -6.57,
-            "excess": 1.39
-          },
-          {
-            "stock_id": "2327",
-            "stock_name": "國巨*",
-            "return": -7.35,
-            "excess": 0.61
-          },
-          {
-            "stock_id": "2472",
-            "stock_name": "立隆電",
-            "return": -8.31,
-            "excess": -0.35
+            "return": -10.93,
+            "excess": 0.79
           },
           {
             "stock_id": "3090",
             "stock_name": "日電貿",
-            "return": -8.37,
-            "excess": -0.41
+            "return": -10.94,
+            "excess": 0.78
+          },
+          {
+            "stock_id": "2472",
+            "stock_name": "立隆電",
+            "return": -19.7,
+            "excess": -7.98
+          },
+          {
+            "stock_id": "2375",
+            "stock_name": "凱美",
+            "return": -20.37,
+            "excess": -8.65
+          },
+          {
+            "stock_id": "2327",
+            "stock_name": "國巨*",
+            "return": -20.64,
+            "excess": -8.92
           },
           {
             "stock_id": "2492",
             "stock_name": "華新科",
-            "return": -12.77,
-            "excess": -4.81
+            "return": -22.43,
+            "excess": -10.71
           },
           {
             "stock_id": "6175",
             "stock_name": "立敦",
-            "return": -16.64,
-            "excess": -8.68
-          },
-          {
-            "stock_id": "6173",
-            "stock_name": "信昌電",
-            "return": -20.89,
-            "excess": -12.93
+            "return": -25.73,
+            "excess": -14.01
           },
           {
             "stock_id": "6449",
             "stock_name": "鈺邦",
-            "return": -24.16,
-            "excess": -16.2
+            "return": -27.63,
+            "excess": -15.91
+          },
+          {
+            "stock_id": "6173",
+            "stock_name": "信昌電",
+            "return": -37.98,
+            "excess": -26.26
           },
           {
             "stock_id": "3026",
             "stock_name": "禾伸堂",
-            "return": -26.6,
-            "excess": -18.64
+            "return": -38.02,
+            "excess": -26.3
           },
           {
             "stock_id": "8042",
             "stock_name": "金山電",
-            "return": -40.0,
-            "excess": -32.04
+            "return": -44.7,
+            "excess": -32.98
           }
         ]
       },
       "126": {
         "win_rate": 0.0,
-        "avg_return": -57.73,
-        "excess_return": -42.02,
+        "avg_return": -59.43,
+        "excess_return": -40.19,
         "n": 13,
         "details": [
           {
             "stock_id": "3537",
             "stock_name": "堡達",
-            "return": -42.35,
-            "excess": -26.64
+            "return": -41.04,
+            "excess": -21.8
           },
           {
             "stock_id": "6432",
             "stock_name": "今展科",
-            "return": -48.78,
-            "excess": -33.07
+            "return": -46.52,
+            "excess": -27.28
           },
           {
             "stock_id": "8163",
             "stock_name": "達方",
-            "return": -48.82,
-            "excess": -33.11
+            "return": -47.91,
+            "excess": -28.67
           },
           {
             "stock_id": "6173",
             "stock_name": "信昌電",
-            "return": -52.2,
-            "excess": -36.49
-          },
-          {
-            "stock_id": "6175",
-            "stock_name": "立敦",
-            "return": -57.74,
-            "excess": -42.03
-          },
-          {
-            "stock_id": "2492",
-            "stock_name": "華新科",
-            "return": -58.17,
-            "excess": -42.46
-          },
-          {
-            "stock_id": "2375",
-            "stock_name": "凱美",
-            "return": -58.95,
-            "excess": -43.24
-          },
-          {
-            "stock_id": "8042",
-            "stock_name": "金山電",
-            "return": -60.41,
-            "excess": -44.7
-          },
-          {
-            "stock_id": "3026",
-            "stock_name": "禾伸堂",
-            "return": -60.8,
-            "excess": -45.09
+            "return": -59.9,
+            "excess": -40.66
           },
           {
             "stock_id": "3090",
             "stock_name": "日電貿",
-            "return": -61.4,
-            "excess": -45.69
+            "return": -60.46,
+            "excess": -41.22
+          },
+          {
+            "stock_id": "3026",
+            "stock_name": "禾伸堂",
+            "return": -60.68,
+            "excess": -41.44
+          },
+          {
+            "stock_id": "6175",
+            "stock_name": "立敦",
+            "return": -62.07,
+            "excess": -42.83
           },
           {
             "stock_id": "2472",
             "stock_name": "立隆電",
-            "return": -61.67,
-            "excess": -45.96
+            "return": -62.74,
+            "excess": -43.5
+          },
+          {
+            "stock_id": "2375",
+            "stock_name": "凱美",
+            "return": -63.43,
+            "excess": -44.19
+          },
+          {
+            "stock_id": "8042",
+            "stock_name": "金山電",
+            "return": -63.85,
+            "excess": -44.61
+          },
+          {
+            "stock_id": "2492",
+            "stock_name": "華新科",
+            "return": -64.05,
+            "excess": -44.81
           },
           {
             "stock_id": "2327",
             "stock_name": "國巨*",
-            "return": -64.79,
-            "excess": -49.08
+            "return": -69.24,
+            "excess": -50.0
           },
           {
             "stock_id": "6449",
             "stock_name": "鈺邦",
-            "return": -74.36,
-            "excess": -58.65
+            "return": -70.74,
+            "excess": -51.5
           }
         ]
       }
