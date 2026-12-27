@@ -5,14 +5,18 @@
     "date": "2026.12.26",
     "source": "youtube",
     "link": "https://www.youtube.com/watch?v=WmJdcyST3Kg",
-    "type": "",
-    "sentiment": "",
-    "emotion": null,
-    "tags": [],
+    "type": "產業",
+    "sentiment": "盤整",
+    "emotion": 40,
+    "tags": [
+      "出口管制",
+      "DUV",
+      "貿易戰"
+    ],
     "quote": "were so back",
-    "tldr": "本集金句「were so back」未命中主題規則，重點未經人工判讀，請收聽原集。",
-    "action": "待人工補註戰術行動。",
-    "auto": true
+    "tldr": "美國 S.6088 法案改打中國既有浸潤式 DUV 的維修與耗材，中國稀土、磷化銦等反制風險升溫，情境類似 2018 年貿易戰；成熟製程轉單有限，Optimus 量產預期須防過熱。",
+    "action": "不上槓桿、部位不打太滿；美國稀土股不追價，DUV 維護題材觀望，機器人勿隨誇大出貨量起舞，等反制力道明朗。",
+    "ref": "https://pathfindernote.substack.com/p/ep726-duv"
   },
   {
     "id": "EP725",
@@ -20,14 +24,18 @@
     "date": "2026.12.23",
     "source": "youtube",
     "link": "https://www.youtube.com/watch?v=7eP65rtRN_8",
-    "type": "",
-    "sentiment": "",
-    "emotion": null,
-    "tags": [],
+    "type": "操作",
+    "sentiment": "盤整",
+    "emotion": 40,
+    "tags": [
+      "鳥盤妖股",
+      "PQC資安",
+      "AI護城河"
+    ],
     "quote": "我的 grok bot 總機是小梅",
-    "tldr": "本集金句「我的 grok bot 總機是小梅」未命中主題規則，重點未經人工判讀，請收聽原集。",
-    "action": "待人工補註戰術行動。",
-    "auto": true
+    "tldr": "盤面缺乏多頭選項、量能不大，資金擠進少數題材，籌碼不穩。PQC 帶動 CPE 與網通晶片，方向合理但漲得太快；AI 模型轉換容易，護城河轉向垂直整合與領域知識。",
+    "action": "連拉數根的題材股不追，中大型股部位勿過重；持股壓力大就降到五成甚至兩成，方向不明時等破底翻或站上季線。",
+    "ref": "https://pathfindernote.substack.com/p/ep725-anthropic-beta"
   },
   {
     "id": "EP724",
