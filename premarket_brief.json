@@ -1,41 +1,43 @@
 {
   "schema": "premarket.v1",
-  "premarket_version": "PM-1.1",
+  "premarket_version": "PM-1.2",
   "engine_version": "V9.9",
-  "generated_at": "2026-12-24 08:00:00",
-  "trade_date": "2026-12-24",
+  "generated_at": "2026-12-28 08:00:03",
+  "trade_date": "2026-12-28",
   "rule": "B5：盤前班只排序、確認、警示，不產生新的買入加碼；正式訊號以盤後戰報（plum_blossom_data.json）為準",
   "scope": "戰術層（題材觀察池、被動卡娃、汪洋大魚）；核心／避險層盤後訊號為準，觀察層僅盤後展示",
   "source": {
     "file": "plum_blossom_data.json",
-    "last_updated": "2026/12/23 20:39",
-    "price_date": "2026-12-23",
-    "expected_price_date": "2026-12-23",
+    "last_updated": "2026/12/24 20:39",
+    "price_date": "2026-12-24",
+    "expected_price_date": "2026-12-24",
     "fresh": true
   },
   "overnight": {
     "ok": true,
+    "complete": true,
+    "missing": [],
     "moves": {
       "^SOX": {
         "name": "費城半導體",
-        "date": "2026-12-23",
-        "close": 9831.26,
-        "prev_close": 10125.62,
-        "chg_pct": -2.91
+        "date": "2026-12-24",
+        "close": 9743.25,
+        "prev_close": 9831.27,
+        "chg_pct": -0.9
       },
       "^IXIC": {
         "name": "那斯達克",
-        "date": "2026-12-23",
-        "close": 25028.96,
-        "prev_close": 25017.28,
-        "chg_pct": 0.05
+        "date": "2026-12-24",
+        "close": 25187.15,
+        "prev_close": 25028.96,
+        "chg_pct": 0.63
       },
       "TSM": {
         "name": "台積電 ADR",
-        "date": "2026-12-23",
-        "close": 349.85,
-        "prev_close": 358.04,
-        "chg_pct": -2.29
+        "date": "2026-12-24",
+        "close": 348.11,
+        "prev_close": 349.85,
+        "chg_pct": -0.5
       }
     }
   },
@@ -45,127 +47,15 @@
     "rsi_hot": 75,
     "sox_drop_pct": -2.0
   },
-  "alerts": [
-    "🌙 費半前夜 -2.91%（2026-12-23）：電子鏈開盤留意承壓"
-  ],
+  "alerts": [],
   "summary": {
-    "watchlist": 18,
-    "confirmed": 1,
-    "warned": 17,
-    "excluded": 4,
+    "watchlist": 10,
+    "confirmed": 6,
+    "warned": 4,
+    "excluded": 7,
     "finmind_api_calls": 0
   },
   "watchlist": [
-    {
-      "stock_id": "4919",
-      "stock_name": "新唐",
-      "primary_pool": "🌊 汪洋大魚",
-      "primary_display": "🌊 汪洋大魚",
-      "source_pools": [
-        "🐅 三日成猛虎水池",
-        "🌊 汪洋大魚"
-      ],
-      "action": "買入加碼",
-      "strength_score": 85,
-      "persistence_hits": 3,
-      "close": 117.5,
-      "stop_loss": 99.88,
-      "stop_gap_pct": 15.0,
-      "sweet_buy_low": 111.1,
-      "sweet_buy_high": 112.9,
-      "rsi14": 62.9,
-      "vol_ratio": 2.33,
-      "chip_signal": "雙買",
-      "theme_tag": "📌 其他",
-      "price_date": "2026-12-23",
-      "status": "警示",
-      "warnings": [
-        "🏃 收盤高於甜蜜區上緣 4.1%：開盤勿追高，等回甜蜜區 111.1～112.9"
-      ],
-      "rank": 1
-    },
-    {
-      "stock_id": "2645",
-      "stock_name": "長榮航太",
-      "primary_pool": "🌊 汪洋大魚",
-      "primary_display": "🌊 汪洋大魚",
-      "source_pools": [
-        "🐅 三日成猛虎水池",
-        "🌊 汪洋大魚"
-      ],
-      "action": "買入加碼",
-      "strength_score": 85,
-      "persistence_hits": 3,
-      "close": 178.0,
-      "stop_loss": 161.92,
-      "stop_gap_pct": 9.03,
-      "sweet_buy_low": 169.14,
-      "sweet_buy_high": 171.86,
-      "rsi14": 63.5,
-      "vol_ratio": 1.63,
-      "chip_signal": "雙買",
-      "theme_tag": "🚢 航運",
-      "price_date": "2026-12-23",
-      "status": "警示",
-      "warnings": [
-        "🏃 收盤高於甜蜜區上緣 3.6%：開盤勿追高，等回甜蜜區 169.14～171.86"
-      ],
-      "rank": 2
-    },
-    {
-      "stock_id": "2316",
-      "stock_name": "楠梓電",
-      "primary_pool": "🌊 汪洋大魚",
-      "primary_display": "🌊 汪洋大魚",
-      "source_pools": [
-        "🌊 汪洋大魚"
-      ],
-      "action": "買入加碼",
-      "strength_score": 85,
-      "persistence_hits": 2,
-      "close": 143.0,
-      "stop_loss": 121.55,
-      "stop_gap_pct": 15.0,
-      "sweet_buy_low": 132.93,
-      "sweet_buy_high": 135.07,
-      "rsi14": 54.5,
-      "vol_ratio": 2.2,
-      "chip_signal": "投信單買",
-      "theme_tag": "📌 其他",
-      "price_date": "2026-12-23",
-      "status": "警示",
-      "warnings": [
-        "🏃 收盤高於甜蜜區上緣 5.9%：開盤勿追高，等回甜蜜區 132.93～135.07"
-      ],
-      "rank": 3
-    },
-    {
-      "stock_id": "6446",
-      "stock_name": "藥華藥",
-      "primary_pool": "🌊 汪洋大魚",
-      "primary_display": "🌊 汪洋大魚",
-      "source_pools": [
-        "🌊 汪洋大魚"
-      ],
-      "action": "買入加碼",
-      "strength_score": 85,
-      "persistence_hits": 1,
-      "close": 1445.0,
-      "stop_loss": 1286.42,
-      "stop_gap_pct": 10.97,
-      "sweet_buy_low": 1298.53,
-      "sweet_buy_high": 1319.47,
-      "rsi14": 62.4,
-      "vol_ratio": 2.96,
-      "chip_signal": "雙買",
-      "theme_tag": "💊 生技醫療",
-      "price_date": "2026-12-23",
-      "status": "警示",
-      "warnings": [
-        "🏃 收盤高於甜蜜區上緣 9.5%：開盤勿追高，等回甜蜜區 1298.53～1319.47"
-      ],
-      "rank": 4
-    },
     {
       "stock_id": "3023",
       "stock_name": "信邦",
@@ -176,22 +66,20 @@
       ],
       "action": "買入加碼",
       "strength_score": 85,
-      "persistence_hits": 1,
-      "close": 315.0,
-      "stop_loss": 282.08,
-      "stop_gap_pct": 10.45,
-      "sweet_buy_low": 293.7,
-      "sweet_buy_high": 297.22,
-      "rsi14": 65.6,
-      "vol_ratio": 2.27,
+      "persistence_hits": 2,
+      "close": 309.5,
+      "stop_loss": 273.22,
+      "stop_gap_pct": 11.72,
+      "sweet_buy_low": 296.31,
+      "sweet_buy_high": 301.09,
+      "rsi14": 62.6,
+      "vol_ratio": 1.76,
       "chip_signal": "雙買",
       "theme_tag": "📌 其他",
-      "price_date": "2026-12-23",
-      "status": "警示",
-      "warnings": [
-        "🏃 收盤高於甜蜜區上緣 6.0%：開盤勿追高，等回甜蜜區 293.7～297.22"
-      ],
-      "rank": 5
+      "price_date": "2026-12-24",
+      "status": "維持",
+      "warnings": [],
+      "rank": 1
     },
     {
       "stock_id": "6214",
@@ -202,106 +90,24 @@
         "theme_watch"
       ],
       "action": "買入加碼",
-      "strength_score": 85,
-      "persistence_hits": 0,
-      "close": 235.0,
-      "stop_loss": 213.36,
-      "stop_gap_pct": 9.21,
-      "sweet_buy_low": 206.93,
-      "sweet_buy_high": 210.27,
-      "rsi14": 78.0,
-      "vol_ratio": 1.89,
-      "chip_signal": "雙買",
-      "theme_tag": "🛡️ 資安",
-      "price_date": "2026-12-23",
-      "status": "警示",
-      "warnings": [
-        "🏃 收盤高於甜蜜區上緣 11.8%：開盤勿追高，等回甜蜜區 206.93～210.27",
-        "🔥 RSI 78.0 偏熱"
-      ],
-      "rank": 6
-    },
-    {
-      "stock_id": "3260",
-      "stock_name": "威剛",
-      "primary_pool": "theme_watch",
-      "primary_display": "🔗 題材觀察池",
-      "source_pools": [
-        "theme_watch"
-      ],
-      "action": "買入加碼",
       "strength_score": 81,
-      "persistence_hits": 2,
-      "close": 338.0,
-      "stop_loss": 301.5,
-      "stop_gap_pct": 10.8,
-      "sweet_buy_low": 325.48,
-      "sweet_buy_high": 330.72,
-      "rsi14": 69.0,
-      "vol_ratio": 0.84,
+      "persistence_hits": 0,
+      "close": 235.5,
+      "stop_loss": 213.72,
+      "stop_gap_pct": 9.25,
+      "sweet_buy_low": 215.76,
+      "sweet_buy_high": 219.24,
+      "rsi14": 76.7,
+      "vol_ratio": 1.75,
       "chip_signal": "投信單買",
-      "theme_tag": "💾 記憶體",
-      "price_date": "2026-12-23",
+      "theme_tag": "🛡️ 資安",
+      "price_date": "2026-12-24",
       "status": "警示",
       "warnings": [
-        "🌙 費半前夜 -2.91%：電子鏈開盤恐承壓"
+        "🏃 收盤高於甜蜜區上緣 7.4%：開盤勿追高，等回甜蜜區 215.76～219.24",
+        "🔥 RSI 76.7 偏熱"
       ],
-      "rank": 7
-    },
-    {
-      "stock_id": "9958",
-      "stock_name": "世紀鋼",
-      "primary_pool": "🌊 汪洋大魚",
-      "primary_display": "🌊 汪洋大魚",
-      "source_pools": [
-        "🌊 汪洋大魚"
-      ],
-      "action": "買入加碼",
-      "strength_score": 76,
-      "persistence_hits": 1,
-      "close": 64.4,
-      "stop_loss": 57.7,
-      "stop_gap_pct": 10.4,
-      "sweet_buy_low": 60.87,
-      "sweet_buy_high": 61.85,
-      "rsi14": 60.4,
-      "vol_ratio": 2.34,
-      "chip_signal": "雙買",
-      "theme_tag": "🏗️ 原物料",
-      "price_date": "2026-12-23",
-      "status": "警示",
-      "warnings": [
-        "🏃 收盤高於甜蜜區上緣 4.1%：開盤勿追高，等回甜蜜區 60.87～61.85"
-      ],
-      "rank": 8
-    },
-    {
-      "stock_id": "5203",
-      "stock_name": "訊連",
-      "primary_pool": "theme_watch",
-      "primary_display": "🔗 題材觀察池",
-      "source_pools": [
-        "🌊 汪洋大魚",
-        "theme_watch"
-      ],
-      "action": "買入加碼",
-      "strength_score": 75,
-      "persistence_hits": 1,
-      "close": 71.9,
-      "stop_loss": 61.12,
-      "stop_gap_pct": 14.99,
-      "sweet_buy_low": 67.12,
-      "sweet_buy_high": 68.2,
-      "rsi14": 69.6,
-      "vol_ratio": 1.56,
-      "chip_signal": "外資單買",
-      "theme_tag": "💻 軟體服務",
-      "price_date": "2026-12-23",
-      "status": "警示",
-      "warnings": [
-        "🏃 收盤高於甜蜜區上緣 5.4%：開盤勿追高，等回甜蜜區 67.12～68.2"
-      ],
-      "rank": 9
+      "rank": 2
     },
     {
       "stock_id": "7765",
@@ -314,134 +120,97 @@
       "action": "買入加碼",
       "strength_score": 75,
       "persistence_hits": 1,
-      "close": 675.0,
-      "stop_loss": 573.75,
+      "close": 688.0,
+      "stop_loss": 584.8,
       "stop_gap_pct": 15.0,
-      "sweet_buy_low": 571.19,
-      "sweet_buy_high": 580.41,
-      "rsi14": 86.3,
-      "vol_ratio": 1.2,
+      "sweet_buy_low": 607.1,
+      "sweet_buy_high": 616.9,
+      "rsi14": 85.4,
+      "vol_ratio": 1.13,
       "chip_signal": "雙買",
       "theme_tag": "🛡️ 資安",
-      "price_date": "2026-12-23",
+      "price_date": "2026-12-24",
       "status": "警示",
       "warnings": [
-        "🏃 收盤高於甜蜜區上緣 16.3%：開盤勿追高，等回甜蜜區 571.19～580.41",
-        "🔥 RSI 86.3 偏熱"
+        "🏃 收盤高於甜蜜區上緣 11.5%：開盤勿追高，等回甜蜜區 607.1～616.9",
+        "🔥 RSI 85.4 偏熱"
       ],
-      "rank": 10
+      "rank": 3
     },
     {
-      "stock_id": "6697",
-      "stock_name": "東捷資訊",
-      "primary_pool": "🌊 汪洋大魚",
-      "primary_display": "🌊 汪洋大魚",
-      "source_pools": [
-        "🐅 三日成猛虎水池",
-        "🌊 汪洋大魚"
-      ],
-      "action": "買入加碼",
-      "strength_score": 65,
-      "persistence_hits": 4,
-      "close": 79.0,
-      "stop_loss": 67.15,
-      "stop_gap_pct": 15.0,
-      "sweet_buy_low": 73.94,
-      "sweet_buy_high": 75.14,
-      "rsi14": 61.5,
-      "vol_ratio": 1.63,
-      "chip_signal": "外資單買",
-      "theme_tag": "💻 軟體/遊戲",
-      "price_date": "2026-12-23",
-      "status": "警示",
-      "warnings": [
-        "🏃 收盤高於甜蜜區上緣 5.1%：開盤勿追高，等回甜蜜區 73.94～75.14"
-      ],
-      "rank": 11
-    },
-    {
-      "stock_id": "2419",
-      "stock_name": "仲琦",
-      "primary_pool": "🌊 汪洋大魚",
-      "primary_display": "🌊 汪洋大魚",
-      "source_pools": [
-        "🐅 三日成猛虎水池",
-        "🌊 汪洋大魚"
-      ],
-      "action": "買入加碼",
-      "strength_score": 65,
-      "persistence_hits": 3,
-      "close": 25.05,
-      "stop_loss": 22.49,
-      "stop_gap_pct": 10.22,
-      "sweet_buy_low": 23.71,
-      "sweet_buy_high": 24.09,
-      "rsi14": 57.5,
-      "vol_ratio": 1.79,
-      "chip_signal": "外資單買",
-      "theme_tag": "📌 其他",
-      "price_date": "2026-12-23",
-      "status": "警示",
-      "warnings": [
-        "🏃 收盤高於甜蜜區上緣 4.0%：開盤勿追高，等回甜蜜區 23.71～24.09"
-      ],
-      "rank": 12
-    },
-    {
-      "stock_id": "5289",
-      "stock_name": "宜鼎",
-      "primary_pool": "🌊 汪洋大魚",
-      "primary_display": "🌊 汪洋大魚",
-      "source_pools": [
-        "🔭 測試員觀察水域",
-        "🌊 汪洋大魚"
-      ],
-      "action": "買入加碼",
-      "strength_score": 61,
-      "persistence_hits": 1,
-      "close": 833.0,
-      "stop_loss": 725.86,
-      "stop_gap_pct": 12.86,
-      "sweet_buy_low": 786.06,
-      "sweet_buy_high": 798.74,
-      "rsi14": 43.7,
-      "vol_ratio": 1.55,
-      "chip_signal": "投信單買",
-      "theme_tag": "📌 其他",
-      "price_date": "2026-12-23",
-      "status": "警示",
-      "warnings": [
-        "🏃 收盤高於甜蜜區上緣 4.3%：開盤勿追高，等回甜蜜區 786.06～798.74"
-      ],
-      "rank": 13
-    },
-    {
-      "stock_id": "6409",
-      "stock_name": "旭隼",
+      "stock_id": "3260",
+      "stock_name": "威剛",
       "primary_pool": "theme_watch",
       "primary_display": "🔗 題材觀察池",
       "source_pools": [
         "theme_watch"
       ],
       "action": "買入加碼",
-      "strength_score": 53,
-      "persistence_hits": 0,
-      "close": 808.0,
-      "stop_loss": 724.28,
-      "stop_gap_pct": 10.36,
-      "sweet_buy_low": 760.47,
-      "sweet_buy_high": 772.73,
-      "rsi14": 57.5,
-      "vol_ratio": 1.02,
-      "chip_signal": "外資單買",
-      "theme_tag": "🔌 電源",
-      "price_date": "2026-12-23",
-      "status": "警示",
-      "warnings": [
-        "🏃 收盤高於甜蜜區上緣 4.6%：開盤勿追高，等回甜蜜區 760.47～772.73",
-        "🌙 費半前夜 -2.91%：電子鏈開盤恐承壓"
+      "strength_score": 65,
+      "persistence_hits": 2,
+      "close": 338.0,
+      "stop_loss": 300.22,
+      "stop_gap_pct": 11.18,
+      "sweet_buy_low": 330.44,
+      "sweet_buy_high": 335.76,
+      "rsi14": 71.7,
+      "vol_ratio": 0.81,
+      "chip_signal": "投信單買",
+      "theme_tag": "💾 記憶體",
+      "price_date": "2026-12-24",
+      "status": "維持",
+      "warnings": [],
+      "rank": 4
+    },
+    {
+      "stock_id": "2301",
+      "stock_name": "光寶科",
+      "primary_pool": "theme_watch",
+      "primary_display": "🔗 題材觀察池",
+      "source_pools": [
+        "theme_watch"
       ],
-      "rank": 14
+      "action": "買入加碼",
+      "strength_score": 63,
+      "persistence_hits": 0,
+      "close": 215.0,
+      "stop_loss": 188.22,
+      "stop_gap_pct": 12.46,
+      "sweet_buy_low": 209.01,
+      "sweet_buy_high": 212.39,
+      "rsi14": 48.6,
+      "vol_ratio": 1.1,
+      "chip_signal": "投信單買",
+      "theme_tag": "🔌 電源",
+      "price_date": "2026-12-24",
+      "status": "維持",
+      "warnings": [],
+      "rank": 5
+    },
+    {
+      "stock_id": "6690",
+      "stock_name": "安碁資訊",
+      "primary_pool": "theme_watch",
+      "primary_display": "🔗 題材觀察池",
+      "source_pools": [
+        "theme_watch"
+      ],
+      "action": "買入加碼",
+      "strength_score": 59,
+      "persistence_hits": 1,
+      "close": 376.0,
+      "stop_loss": 319.6,
+      "stop_gap_pct": 15.0,
+      "sweet_buy_low": 366.25,
+      "sweet_buy_high": 372.15,
+      "rsi14": 66.4,
+      "vol_ratio": 1.1,
+      "chip_signal": "無買",
+      "theme_tag": "🛡️ 資安",
+      "price_date": "2026-12-24",
+      "status": "維持",
+      "warnings": [],
+      "rank": 6
     },
     {
       "stock_id": "8299",
@@ -453,23 +222,23 @@
         "theme_watch"
       ],
       "action": "買入加碼",
-      "strength_score": 48,
+      "strength_score": 57,
       "persistence_hits": 1,
-      "close": 1560.0,
-      "stop_loss": 1330.22,
-      "stop_gap_pct": 14.73,
-      "sweet_buy_low": 1523.08,
-      "sweet_buy_high": 1551.0,
-      "rsi14": 35.8,
-      "vol_ratio": 0.65,
+      "close": 1610.0,
+      "stop_loss": 1388.76,
+      "stop_gap_pct": 13.74,
+      "sweet_buy_low": 1532.9,
+      "sweet_buy_high": 1561.0,
+      "rsi14": 44.3,
+      "vol_ratio": 0.7,
       "chip_signal": "投信單買",
       "theme_tag": "💾 記憶體",
-      "price_date": "2026-12-23",
+      "price_date": "2026-12-24",
       "status": "警示",
       "warnings": [
-        "🌙 費半前夜 -2.91%：電子鏈開盤恐承壓"
+        "🏃 收盤高於甜蜜區上緣 3.1%：開盤勿追高，等回甜蜜區 1532.9～1561.0"
       ],
-      "rank": 15
+      "rank": 7
     },
     {
       "stock_id": "4749",
@@ -481,54 +250,52 @@
         "theme_watch"
       ],
       "action": "買入加碼",
-      "strength_score": 47,
+      "strength_score": 54,
       "persistence_hits": 0,
-      "close": 623.0,
-      "stop_loss": 545.72,
-      "stop_gap_pct": 12.4,
-      "sweet_buy_low": 603.53,
-      "sweet_buy_high": 613.27,
-      "rsi14": 36.8,
-      "vol_ratio": 1.11,
+      "close": 636.0,
+      "stop_loss": 562.28,
+      "stop_gap_pct": 11.59,
+      "sweet_buy_low": 603.34,
+      "sweet_buy_high": 614.4,
+      "rsi14": 42.4,
+      "vol_ratio": 0.94,
       "chip_signal": "雙買",
       "theme_tag": "⚗️ 半導體特化",
-      "price_date": "2026-12-23",
+      "price_date": "2026-12-24",
       "status": "警示",
       "warnings": [
-        "🌙 費半前夜 -2.91%：電子鏈開盤恐承壓"
+        "🏃 收盤高於甜蜜區上緣 3.5%：開盤勿追高，等回甜蜜區 603.34～614.4"
       ],
-      "rank": 16
+      "rank": 8
     },
     {
-      "stock_id": "4755",
-      "stock_name": "三福化",
-      "primary_pool": "theme_watch",
-      "primary_display": "🔗 題材觀察池",
+      "stock_id": "6751",
+      "stock_name": "智聯服務",
+      "primary_pool": "🌊 汪洋大魚",
+      "primary_display": "🌊 汪洋大魚",
       "source_pools": [
-        "theme_watch"
+        "🌊 汪洋大魚"
       ],
       "action": "買入加碼",
-      "strength_score": 44,
-      "persistence_hits": 0,
-      "close": 108.0,
-      "stop_loss": 96.58,
-      "stop_gap_pct": 10.57,
-      "sweet_buy_low": 106.64,
-      "sweet_buy_high": 108.36,
-      "rsi14": 38.4,
-      "vol_ratio": 1.31,
-      "chip_signal": "雙買",
-      "theme_tag": "⚗️ 半導體特化",
-      "price_date": "2026-12-23",
-      "status": "警示",
-      "warnings": [
-        "🌙 費半前夜 -2.91%：電子鏈開盤恐承壓"
-      ],
-      "rank": 17
+      "strength_score": 43,
+      "persistence_hits": 1,
+      "close": 82.6,
+      "stop_loss": 70.21,
+      "stop_gap_pct": 15.0,
+      "sweet_buy_low": 79.28,
+      "sweet_buy_high": 80.56,
+      "rsi14": 41.9,
+      "vol_ratio": 1.84,
+      "chip_signal": "外資單買",
+      "theme_tag": "💻 軟體/遊戲",
+      "price_date": "2026-12-24",
+      "status": "維持",
+      "warnings": [],
+      "rank": 9
     },
     {
-      "stock_id": "3537",
-      "stock_name": "堡達",
+      "stock_id": "3090",
+      "stock_name": "日電貿",
       "primary_pool": "🃏 被動卡娃魚池",
       "primary_display": "🃏 被動卡娃魚池",
       "source_pools": [
@@ -537,27 +304,41 @@
       "action": "買入加碼",
       "strength_score": 42,
       "persistence_hits": 0,
-      "close": 45.95,
-      "stop_loss": 42.23,
-      "stop_gap_pct": 8.1,
-      "sweet_buy_low": 45.07,
-      "sweet_buy_high": 45.9,
-      "rsi14": 49.0,
-      "vol_ratio": 0.8,
+      "close": 118.0,
+      "stop_loss": 101.72,
+      "stop_gap_pct": 13.8,
+      "sweet_buy_low": 114.89,
+      "sweet_buy_high": 117.0,
+      "rsi14": 49.6,
+      "vol_ratio": 0.94,
       "chip_signal": "外資單買",
       "theme_tag": "📌 其他",
-      "price_date": "2026-12-23",
+      "price_date": "2026-12-24",
       "status": "維持",
       "warnings": [],
-      "rank": 18
+      "rank": 10
     }
   ],
   "excluded": [
+    {
+      "stock_id": "00738U",
+      "stock_name": "期元大道瓊白銀",
+      "primary_pool": "🔥 姊夫爆發小魚池",
+      "layer": "hedge",
+      "reason": "主身分非戰術層：依三班參與表，盤前不排序（盤後訊號為準）"
+    },
     {
       "stock_id": "00910",
       "stock_name": "第一金太空衛星",
       "primary_pool": "🍁 楓大永動魚池",
       "layer": "core",
+      "reason": "主身分非戰術層：依三班參與表，盤前不排序（盤後訊號為準）"
+    },
+    {
+      "stock_id": "5289",
+      "stock_name": "宜鼎",
+      "primary_pool": "🔭 測試員觀察水域",
+      "layer": "watch",
       "reason": "主身分非戰術層：依三班參與表，盤前不排序（盤後訊號為準）"
     },
     {
@@ -570,6 +351,13 @@
     {
       "stock_id": "6224",
       "stock_name": "聚鼎",
+      "primary_pool": "🔭 測試員觀察水域",
+      "layer": "watch",
+      "reason": "主身分非戰術層：依三班參與表，盤前不排序（盤後訊號為準）"
+    },
+    {
+      "stock_id": "6270",
+      "stock_name": "倍微",
       "primary_pool": "🔭 測試員觀察水域",
       "layer": "watch",
       "reason": "主身分非戰術層：依三班參與表，盤前不排序（盤後訊號為準）"
