@@ -829,6 +829,104 @@ body.kf::after{inset:0;opacity:light-dark(.5,.7);
 }
 .pm-stop{font-weight:700;border-color:currentColor}
 
+/* =====================================================================
+   2027Q1 新魚池（只在戰報帶 pool_scheme 時使用；舊戰報不會套到）
+   影子訊號＝虛線框＋斜紋＋「影子」字，三者缺一不可
+   ===================================================================== */
+:root{
+  --q:light-dark(#2f4fd1,#9db2ff); --closed:light-dark(#6a4c93,#c3a8f0); --shadow-ink:light-dark(#55606e,#a3b1c2); --note:light-dark(#5a6878,#93a5b8);
+  --shadow-hatch:repeating-linear-gradient(45deg,transparent 0 5px,var(--rule) 5px 6px)}
+/* 季度航段條 */
+.vy{margin:var(--s-3) 0 var(--s-4);border:1px solid var(--rule);border-radius:var(--tp-r);background:var(--surface);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:var(--tp-shadow),inset 0 1px 0 var(--tp-glass-hi)}
+.vy>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;padding:14px 44px 14px 18px;position:relative;font-size:var(--fs-2);color:var(--ink-2);border-radius:var(--tp-r)}
+.vy>summary::-webkit-details-marker{display:none}
+.vy>summary:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.vy>summary::after{content:"▾";position:absolute;right:18px;top:16px;font:600 14px/1 var(--f-n);color:var(--note)}
+.vy[open]>summary::after{content:"▴"}
+.vy-h{font:900 var(--fs-4)/1.4 var(--f-d);color:var(--ink)}
+.vy>summary b{color:var(--ink);font-family:var(--f-n);font-variant-numeric:tabular-nums}
+.vy-body{padding:0 18px 14px}
+.vy-review{margin:0 0 10px;color:var(--closed);font:700 var(--fs-2)/1.6 var(--f-b)}
+.vy-bar{position:relative;height:16px;border-radius:var(--tp-pill);border:1px solid var(--rule-2);background:var(--surface-2);overflow:hidden}
+.vy-bar>*{position:absolute;top:0;bottom:0}
+.vy-done{left:0;background:linear-gradient(90deg,color-mix(in srgb,var(--q) 35%,transparent),var(--q))}
+.vy-shut{background:var(--closed);z-index:1}
+.vy-rev{background-image:repeating-linear-gradient(45deg,transparent 0 5px,var(--closed) 5px 6px)}
+.vy-tick{width:2px;margin-left:-1px;background:var(--ink-2)}
+.vy-ends{display:flex;justify-content:space-between;margin-top:4px;font:600 var(--fs-1)/1.4 var(--f-n);color:var(--ink-2)}
+.vy-nodes{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:var(--fs-1);line-height:1.6;color:var(--ink-2)}
+.vy-nodes b{font-family:var(--f-n);color:var(--ink);margin-right:4px}
+.vy-nodes .is-past{color:var(--note);text-decoration:line-through} .vy-nodes .is-past b{color:inherit}
+.vy-nodes .is-shut,.vy-nodes .is-shut b{color:var(--closed)}
+.vy-foot,.q-tail p{margin:10px 0 0;font-size:var(--fs-1);line-height:1.6;color:var(--ink-2)}
+/* 池頭與篩選 */
+.ph-b{display:inline-flex;align-items:center;padding:1px 9px;border:1px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:var(--tp-pill);font:600 var(--fs-1)/1.6 var(--f-b);color:var(--ink-2);white-space:nowrap}
+.ph-b.is-shadow,.sig-shadow{border:1.5px dashed var(--shadow-ink);color:var(--shadow-ink);background-image:var(--shadow-hatch)}
+.pool27 .pool-desc a{color:var(--link)}
+.ph-r{display:flex;flex-wrap:wrap;gap:4px;margin-right:auto}
+.pool-title .ps27{order:3;background:var(--surface-2);border:1px solid var(--rule);color:var(--ink-2);padding:4px 8px;border-radius:var(--tp-r-sm);font-size:12px;cursor:pointer}
+.layer-note{margin:4px 0 8px;font-size:var(--fs-2);color:var(--ink-2)}
+.nav-f[aria-pressed="true"]{background:var(--ink);color:var(--bg)} .nav-f[aria-pressed="true"] .pool-nav-count{color:inherit}
+.nav-f:disabled{opacity:.55;cursor:default}
+.pool27{scroll-margin-top:64px}
+.bdg27 .tag.t-mute{color:var(--note)}
+.pool27 .kf-notice{margin:var(--s-2) 0}
+/* 影子卡、無訊號卡 */
+.card.is-shadow{border-left:3px dashed var(--shadow-ink)}
+.compact-row.is-shadow{border-left:3px dashed var(--shadow-ink)}
+.action-box.sig-shadow{display:flex;align-items:center;justify-content:center;border-radius:var(--tp-pill);font:700 14px/1.2 var(--f-b)}
+.sig-shadow.sig-watch{background-image:none}
+.action-box.sig-none{display:flex;align-items:center;justify-content:center;font-size:var(--fs-2);color:var(--note)}
+.sig-note{margin:6px 0 0;font-size:var(--fs-1);line-height:1.5;color:var(--shadow-ink)}
+.cr-action.sig-shadow{padding:3px 0}
+.cr-action.none{color:var(--note);font-weight:500}
+.tag.t-evt{color:var(--buoy);font-weight:700} .tag.t-q{color:var(--q);font-weight:700}
+.bdg-more{display:none;font:700 var(--fs-1)/1.45 var(--f-n);padding:1px 9px;border:1px solid var(--rule-2);border-radius:var(--tp-pill);background:transparent;color:var(--ink-2);cursor:pointer}
+@media (max-width:600px){.bdg27:not(.is-all)>:nth-child(n+4):not(.bdg-more){display:none} .bdg27:not(.is-all) .bdg-more{display:inline-flex}}
+/* 季度精選表格 */
+.q-tab{padding-top:var(--s-2)}
+.q-line{display:grid;grid-template-columns:28px minmax(104px,1.1fr) minmax(84px,.9fr) 118px minmax(120px,2fr) 68px 72px 78px 88px;align-items:center;gap:10px;padding:9px 12px;font-size:14px}
+.q-head{color:var(--ink-2);font:500 var(--fs-1)/1.4 var(--f-b)}
+.q-row{border:1px solid var(--rule);border-radius:var(--tp-r-sm);margin-top:6px;background:var(--surface)}
+.q-row>summary{list-style:none;cursor:pointer} .q-row>summary::-webkit-details-marker{display:none}
+.q-row>summary:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.q-row>summary:focus-visible{outline:2px solid var(--link);outline-offset:1px;border-radius:var(--tp-r-sm)}
+.q-row.is-buy{box-shadow:inset 3px 0 0 var(--sub)} .q-row.is-shadow{border-left:3px dashed var(--shadow-ink)}
+.q-n{font-family:var(--f-n);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.q-rk{font:700 13px/1 var(--f-n);color:var(--q)}
+.q-nm{color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .q-nm b{font-family:var(--f-n);margin-right:6px}
+.q-sub,.q-why{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-1);color:var(--ink-2)}
+.q-sc{display:grid;grid-template-columns:40px 1fr;align-items:center;gap:6px} .q-sc b{font:800 15px/1 var(--f-n);text-align:right}
+.q-bars{display:flex;gap:2px;height:8px}
+.q-bars i{display:block;background:var(--rule);border-radius:2px;overflow:hidden} .q-bars i>i{height:100%;background:var(--q)}
+.q-more{padding:10px 12px 14px;border-top:1px solid var(--rule)} .q-more .card{max-width:560px;margin:0 auto}
+.q-detail{margin:0 auto 10px;max-width:560px;font-size:var(--fs-2);line-height:1.7;color:var(--ink-2)}
+.q-line .cr-action{font-size:var(--fs-1)}
+@media (max-width:1100px){.q-line{grid-template-columns:28px minmax(104px,1.2fr) minmax(76px,.9fr) 112px 64px 68px 74px 84px}.q-line .q-why{display:none}}
+@media (max-width:768px){
+  .vy-body{padding:0 14px 14px}
+  .q-line{grid-template-columns:22px minmax(0,1fr) 40px 64px 72px;gap:6px;padding:9px 6px}
+  .q-line .q-sub,.q-line .q-why,.q-line .q-frz,.q-line .q-ret,.q-bars{display:none}
+  .q-sc{display:block}
+}
+/* 候補、遷移觀察 */
+.w-line{display:grid;grid-template-columns:44px minmax(0,1.1fr) minmax(0,1.3fr) 68px 72px 92px;align-items:center;gap:10px;padding:8px 12px;font-size:14px;list-style:none;cursor:pointer}
+.w-line::-webkit-details-marker{display:none}
+.w-line .w-k{font:600 var(--fs-1)/1.3 var(--f-b);color:var(--ink-2);white-space:nowrap}
+.w-line .w-i{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-1);color:var(--ink-2)}
+.w-line .w-e{font-size:var(--fs-1);color:var(--note);text-align:right}
+@media (max-width:768px){.w-line{grid-template-columns:34px minmax(0,1fr) 58px 76px;gap:6px;padding:8px 6px}.w-line .w-i,.w-line .w-m{display:none}}
+/* 空池 */
+.empty27{margin-top:var(--s-2);padding:18px 20px;border:1px dashed var(--rule-2);border-radius:var(--tp-r);background:var(--surface)}
+.empty27 h4{display:flex;align-items:center;gap:8px;margin:0 0 6px;font:800 var(--fs-4)/1.4 var(--f-d);color:var(--ink)}
+.empty27 p{margin:4px 0;font-size:var(--fs-2);line-height:1.7;color:var(--ink-2)} .empty27 a{color:var(--link)}
+.fn{list-style:none;margin:12px 0;padding:0;display:grid;gap:5px}
+.fn li{display:grid;grid-template-columns:148px 1fr 92px;align-items:center;gap:10px;font-size:var(--fs-2);color:var(--ink-2)}
+.fn-t{height:10px;border-radius:var(--tp-pill);background:var(--surface-2);overflow:hidden} .fn-t i{display:block;height:100%;border-radius:inherit;background:var(--q)}
+.fn b{font-family:var(--f-n);color:var(--ink);text-align:right;font-variant-numeric:tabular-nums} .fn small{color:var(--ink-2);font-weight:500}
+.fn .is-zero{color:var(--buoy);font-weight:700} .fn .is-zero b,.fn .is-zero small{color:var(--buoy)}
+@media (max-width:600px){.fn li{grid-template-columns:104px 1fr 76px;gap:6px}}
+
     </style>
 </head>
 <body class="kf kf-grid">
@@ -848,6 +946,8 @@ body.kf::after{inset:0;opacity:light-dark(.5,.7);
   <symbol id="kf-log" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5.4C8 4 5 3.8 2.5 4.5V16C5 15.3 8 15.5 10 16.9 12 15.5 15 15.3 17.5 16V4.5C15 3.8 12 4 10 5.4Z"/><path d="M10 5.4V16.9M4.6 8H8M4.6 10.6H8M12 8H15.4"/></g></symbol>
   <symbol id="kf-sun" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="10" r="3.4"/><path d="M10 2V3.8M10 16.2V18M2 10H3.8M16.2 10H18M4.3 4.3 5.6 5.6M14.4 14.4 15.7 15.7M4.3 15.7 5.6 14.4M14.4 5.6 15.7 4.3"/></g></symbol>
   <symbol id="kf-moon" viewBox="0 0 20 20"><path d="M15.8 12.6A6.6 6.6 0 0 1 7.4 4.2 6.6 6.6 0 1 0 15.8 12.6Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+  <symbol id="kf-glass" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.4 12.6 14.6 4.4 17 8 4.8 14.6Z"/><path d="M9 12.4 6.4 18M10.6 11.6 13.4 18"/></g></symbol>
+  <symbol id="kf-ghost" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="2.6 2.6"><path d="M5 18V2.5M5 3H15.5L12.8 6.6 15.5 10.2H5"/></g></symbol>
   <!-- 品牌洋流章（規範 v1.1 原樣，供頁首使用） -->
   <symbol id="seal" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="11" fill="#d93a1f"/><text x="24" y="22" text-anchor="middle" font-family="Red Hat Display,Segoe UI,sans-serif" font-weight="800" font-size="15" fill="#fff">JW</text><path d="M9 30c5-4 10 4 15 0s10-4 15 0M9 37c5-4 10 4 15 0s10-4 15 0" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></symbol>
 </svg>
@@ -896,7 +996,7 @@ body.kf::after{inset:0;opacity:light-dark(.5,.7);
     <section class="kf-loghead top-nav">
         <p class="kf-eyebrow">Team Stock · 模擬選股 · 航次 V9.9</p>
         <h1 class="kf-h1">彼夫有責戰情室</h1>
-        <p class="kf-logline"><span id="update-time">衛星同步中...</span><span id="lh-regime">大盤 —</span><span id="lh-fresh" class="kf-live">資料新鮮</span></p>
+        <p class="kf-logline"><span id="update-time">衛星同步中...</span><span id="lh-regime">大盤 —</span><span id="lh-fresh" class="kf-live">資料新鮮</span><span id="lh-scheme"></span></p>
         <div id="data-stale-alert" class="kf-notice" style="display:none;"></div>
         <div id="market-regime-banner" style="display:none;"></div>
         <details class="kf-notice sys-notice system-alert">
@@ -986,6 +1086,9 @@ body.kf::after{inset:0;opacity:light-dark(.5,.7);
         </div>
     </div>
 
+    <!-- 季度航段條（2027Q1 新魚池；舊戰報不顯示） -->
+    <details class="vy" id="voyage" style="display:none;"></details>
+
     <!-- 魚池導覽列（池章＋簡稱＋檔數，按鈕由 initPoolNav() 依 POOL_ORDER 動態生成） -->
     <nav class="pool-quick-nav" id="pool-quick-nav" aria-label="跳至魚池">
         <span class="pool-nav-label">魚池</span>
@@ -1020,7 +1123,7 @@ body.kf::after{inset:0;opacity:light-dark(.5,.7);
                 </div>
             </div>
             <div class="dash-card">
-                <div class="dash-title">汪洋大魚產業分佈 TOP 10</div>
+                <div class="dash-title" id="dash-industry-title">汪洋大魚產業分佈 TOP 10</div>
                 <div style="position:relative;height:220px;"><canvas id="chart-industry"></canvas></div>
             </div>
         </div>
@@ -1175,6 +1278,343 @@ body.kf::after{inset:0;opacity:light-dark(.5,.7);
         function poolShortName(k) { return (POOL_META && POOL_SHORT_V98[k]) || POOL_SHORT[k] || poolDisplayName(k); }
         const POOL_SHORT = { "🐅 三日成猛虎水池": "🐅 猛虎", "🌊 汪洋大魚": "🌊 汪洋", "🌟 彼神黃金魚池": "🌟 黃金", "🔥 姊夫爆發小魚池": "🔥 爆發", "🍁 楓大永動魚池": "🍁 永動", "🔭 測試員觀察水域": "🔭 觀察", "🃏 被動卡娃魚池": "🃏 卡娃" };
 
+        // ===== 2027Q1 新魚池（戰報帶 pool_scheme 才走這裡；舊戰報完全走原路徑）=====
+        // 分層、名稱、上限、訊號模式一律讀 pool_meta；這裡只放章字、簡稱、說明。鍵名須與 factory/pool_keys.py 一致（tests/test_index_page.py 會比對）
+        const P27 = {
+            '🌟 彼神黃金魚池': { chop: '金', short: '自選', desc: 'JW 自選名單，訊號採全域規則。' },
+            '🧭 季度精選': { chop: '季', short: '精選', desc: '季初依規則評分凍結，整季不換。凍結名單依規則產生，非買賣建議。' },
+            '🔗 題材輪動': { chop: '輪', short: '題材輪動', desc: '從 <a href="grace.html">68 檔題材宇宙</a>每天挑出，單一題材與子類都有上限。', empty: '今日題材面無符合條件個股' },
+            '🌊 動能': { chop: '動', short: '動能', desc: '全市場每日掃描，通過動能四關與 A1／A2 兩道閘門。', empty: '今日全市場無個股通過動能四關＋A1／A2' },
+            '🛡️ 避險': { chop: '避', short: '避險', desc: '固定貴金屬期貨 ETF，訊號採技術雙確認，不計入多空比。' },
+            '🔭 候補': { chop: '候', short: '候補', desc: '下季候選，只看價量，不產生訊號。技術分沒有籌碼項，不能和其他池比較。' },
+            '🗂️ 遷移觀察': { chop: '遷', short: '遷移', desc: '舊魚池中沒有新去處的個股，只看價量，2027-04-01 移除。' },
+        };
+        const [K_SELF, K_Q, K_LINE, K_MOM, K_HEDGE, K_RES, K_MIG] = Object.keys(P27);
+        const BUY = '買入加碼';
+        let IS27 = false, FILTER27 = '';
+        const draw27 = [];   // 各池重畫函式，篩選與檢視切換時呼叫
+        const DIM27 = [['fundamental', '基本面', 30], ['theme', '題材', 25], ['technical', '技術', 25], ['chip', '籌碼', 20]];
+        const md27 = d => String(d || '').slice(5).replace('-', '/');
+        const num27 = (v, d = 2) => typeof v === 'number' && isFinite(v) ? v.toFixed(d) : '--';
+        function chg27(v, unit) {
+            if (typeof v !== 'number' || !isFinite(v)) return '<span style="color:var(--note)">--</span>';
+            return `<span style="color:var(${v > 0 ? '--up' : v < 0 ? '--down' : '--ink-2'});font-weight:700">${v > 0 ? '+' : ''}${v.toFixed(1)}${unit}</span>`;
+        }
+        // 訊號模式：池與卡片取較保守的一個；認不得的值當成不產生訊號
+        function mode27(s, pool) {
+            const rank = { none: 0, shadow: 1, live: 2 }, meta = (POOL_META || {})[pool] || {};
+            const a = rank[s.signal_mode] ?? 0, b = rank[meta.signal_mode] ?? 0;
+            return ['none', 'shadow', 'live'][Math.min(a, b)];
+        }
+        const isBuy27 = (s, pool) => mode27(s, pool) === 'live' && s.action === BUY;
+        const shadowBuy27 = s => (s.line_action || s.raw_action) === BUY;
+        const label27 = (key, name, cls = '') => {
+            const p = P27[key];
+            return p ? `<span class="kf-chop ${cls}" aria-hidden="true">${p.chop}</span><span>${pmEsc(deEmoji(name || poolDisplayName(key)))}</span>` : poolLabelHTML(key, cls, name);
+        };
+        const heat27 = s => ((fullData.theme_heat || {})[s.theme] || {}).state || '';
+
+        function pill27(s, pool, small) {
+            const m = mode27(s, pool), cls = small ? 'cr-action' : 'kf-btn action-box';
+            if (m === 'none') return `<span class="${small ? 'cr-action none' : 'action-box sig-none'}">不產生訊號</span>`;
+            if (m === 'shadow') {
+                const b = shadowBuy27(s);
+                return `<span class="${cls} sig-shadow${b ? '' : ' sig-watch'}">${small ? '' : ICON('kf-ghost')}影子・${b ? '買入' : '觀察'}</span>`;
+            }
+            const b = s.action === BUY;
+            if (small) return `<span class="cr-action ${b ? 'buy' : 'watch'}">${b ? ICON('kf-flag', 'kf-icon') + '買入' : '觀察'}</span>`;
+            return `<div class="${cls} ${b ? 'kf-btn--sig buy' : 'kf-btn--quiet watch'}">${ICON(b ? 'kf-flag' : 'kf-buoy')}${b ? BUY : '靜候觀察'}</div>`;
+        }
+
+        // 徽章由重要到次要排；手機只露前 3 個，其餘收進「+n」
+        function badges27(s, pool, rest, first = '') {
+            const t = (cls, text, tip = '') => `<span class="tag ${cls}"${tip ? ` title="${pmEsc(tip)}"` : ''}>${pmEsc(text)}</span>`;
+            const pb = s.persistence_badge, phase = { pre: '事件前', day: '當日', post: '事件後' };
+            const q = pool !== K_Q && (fullData.pools[K_Q] || []).find(x => x.stock_id === s.stock_id);
+            const risk = f => { const c = /^concentration_subcat>(\d+)/.exec(f); return c ? `同子類逾 ${c[1]} 檔` : `風險旗標 ${f}`; };
+            const list = [
+                s.signal_paused ? t('t-evt', '訊號暫停') : '',
+                first,   // ETF 類型（反向／槓桿）不能被收進「+n」
+                ...(s.event_flags || []).map(e => t('t-evt', `⏳ ${e.title || e.id}・${phase[e.phase] || ''}${e.confirmed ? '' : '（日期未確認）'}`)),
+                pb ? t(pb.qualified ? 't-buoy' : 't-ink', pb.label, `近 ${pb.window_days} 天動能命中次數`) : '',
+                pool === K_SELF ? t('t-ink', '自選') : '',
+                pool === K_LINE && heat27(s) ? t(heat27(s) === '升溫' ? 't-up' : 't-buoy', `題材${heat27(s)}`) : '',
+                s.primary_pool && s.primary_pool !== pool ? t('t-link', '主身分：' + deEmoji(poolDisplayName(s.primary_pool))) : '',
+                q ? t('t-q', `${deEmoji(q.q_badge)} 精選 #${q.q_rank ?? '--'}`) : '',
+                s.legacy_source_label ? t('t-mute', s.legacy_source_label) : '',
+                ...(s.risk_flags || []).map(f => t('t-buoy', risk(f))),
+                s.theme ? t('t-ink', deEmoji(s.theme + (s.subcat ? '・' + deEmoji(s.subcat) : ''))) : '',
+                ...rest,
+            ].filter(Boolean);
+            return list.join('') + (list.length > 3 ? `<button type="button" class="bdg-more" aria-label="顯示其餘 ${list.length - 3} 個標籤">+${list.length - 3}</button>` : '');
+        }
+        document.addEventListener('click', e => {
+            const b = e.target.closest('.bdg-more');
+            if (b) b.parentElement.classList.add('is-all');
+        });
+
+        // 候補／遷移：只有價量，沒有籌碼區與操作區
+        function priceCard27(s, pool) {
+            const above = typeof s.close === 'number' && s.ma30 ? (s.close >= s.ma30 ? '站上' : '跌破') : '--';
+            return `<div class="card" data-flip="${s.stock_id}">
+                <div class="stock-header"><div><span class="stock-id">${s.stock_id}</span><span class="stock-name">${pmEsc(s.stock_name)}</span>
+                    <div class="stock-badges bdg27">${badges27(s, pool, [`<span class="industry-badge">${pmEsc(s.industry || '未分類')}</span>`])}</div></div></div>
+                <div class="card-zone"><div class="zone-label">價量</div>
+                    <div class="data-row"><span>現價</span><b class="highlight">${pmEsc(s.close)}</b></div>
+                    <div class="data-row"><span>成交量</span><b>${(s.volume ?? 0).toLocaleString()}</b></div>
+                    <div class="data-row"><span>5MA/10MA/30MA</span><b>${s.ma5} / ${s.ma10 ?? '--'} / ${s.ma30}</b></div>
+                    <div class="data-row"><span>MA30 位置</span><b>${above}</b></div>
+                    <div class="data-row"><span>RSI14 / 量比</span><b>${num27(s.rsi14, 1)} / ${num27(s.vol_ratio)}x</b></div>
+                    <div class="data-row"><span>技術分（不含籌碼）</span><b>${s.strength_score ?? '--'}</b></div>
+                    ${s.reason ? `<p class="q-detail">${pmEsc(s.reason)}</p>` : ''}
+                    ${s.data_note ? `<div class="data-row dr-note">${ICON('kf-reef')}<span>${pmEsc(deEmoji(s.data_note))}</span></div>` : ''}
+                    <p class="sig-note">不產生訊號</p>
+                </div></div>`;
+        }
+        function watchRow27(s, pool) {
+            const mig = pool === K_MIG;
+            const key = mig ? (s.legacy_source_label || '').replace('原：', '') : s.nominated_by ? '提名' : s.q_rank ? '#' + s.q_rank : '--';
+            const info = mig ? s.industry : [s.nominated_by ? `提名：${s.nominated_by}` : '', s.q_score ? `Q ${num27(s.q_score.total, 1)}` : '', deEmoji(s.subcat || s.theme_tag), s.reason].filter(Boolean).join('｜');
+            const ma = typeof s.close === 'number' && s.ma30 ? (s.close >= s.ma30 ? 'MA30 上' : 'MA30 下') : '--';
+            return `<details class="compact-row" data-flip="${s.stock_id}"><summary class="w-line">
+                <span class="w-k">${pmEsc(key)}</span><span class="q-nm"><b>${s.stock_id}</b>${pmEsc(s.stock_name)}</span><span class="w-i" title="${pmEsc(info)}">${pmEsc(info)}</span>
+                <span class="q-n">${pmEsc(s.close)}</span><span class="w-i w-m">${ma}</span><span class="w-e">${mig ? '04-01 移除' : '不產生訊號'}</span></summary>
+                <div class="compact-card-wrap">${priceCard27(s, pool)}</div></details>`;
+        }
+
+        // 季度精選：桌機表格、手機緊湊列；點列展開完整戰情卡
+        const Q_HEAD = '<div class="q-line q-head" aria-hidden="true"><span>#</span><span>個股</span><span class="q-sub">子類</span><span>Q 分數</span><span class="q-why">入選理由</span><span class="q-n q-frz">凍結價</span><span class="q-n q-ret">季迄今</span><span class="q-n">比大盤</span><span style="text-align:center">今日訊號</span></div>';
+        function quarterRow27(s) {
+            const q = s.q_score || {}, m = mode27(s, K_Q);
+            const parts = DIM27.map(([k, n, w]) => `${n} ${num27(q[k], 1)}/${w}`).join('・');
+            const bars = DIM27.map(([k, , w]) => `<i style="flex:${w}"><i style="width:${Math.max(0, Math.min(100, (q[k] || 0) / w * 100))}%"></i></i>`).join('');
+            return `<details class="q-row${isBuy27(s, K_Q) ? ' is-buy' : m === 'shadow' ? ' is-shadow' : ''}" data-flip="${s.stock_id}"><summary class="q-line">
+                <span class="q-rk">${s.q_rank ?? '--'}</span><span class="q-nm"><b>${s.stock_id}</b>${pmEsc(s.stock_name)}</span><span class="q-sub">${pmEsc(deEmoji(s.subcat))}</span>
+                <span class="q-sc" title="${parts}"><b>${num27(q.total, 1)}</b><span class="q-bars" aria-hidden="true">${bars}</span></span>
+                <span class="q-why" title="${pmEsc(s.reason)}">${pmEsc(s.reason)}</span><span class="q-n q-frz">${num27(s.freeze_price)}</span>
+                <span class="q-n q-ret">${chg27(s.q_return_since_freeze, '%')}</span><span class="q-n">${chg27(s.q_excess_vs_twii, 'pt')}</span>${pill27(s, K_Q, true)}</summary>
+                <div class="q-more"><p class="q-detail">Q 分數 ${num27(q.total, 1)}：${parts}<br>${pmEsc(s.reason)}<br>凍結價 ${num27(s.freeze_price)}，季迄今 ${chg27(s.q_return_since_freeze, '%')}，比大盤 ${chg27(s.q_excess_vs_twii, 'pt')}</p>${createCard(s, false, 'main-', K_Q)}</div></details>`;
+        }
+        function quarterTail27() {
+            const w = fullData.watchlist_meta || {}, out = [];
+            const names = {};
+            Object.values(fullData.pools).flat().forEach(c => { names[c.stock_id] = c.stock_name; });
+            const kind = { remove: '剔除', transfer_to_self: '轉入自選', add: '遞補', veto: '否決', note: '備註' };
+            (w.changes || []).forEach(c => out.push(`<p>${pmEsc(c.date)} ${kind[c.type] || pmEsc(c.type)} ${pmEsc(c.stock_id)} ${pmEsc(names[c.stock_id] || '')}${c.trigger ? `（${pmEsc(c.trigger)}）` : ''}${c.replaced_by ? `，由 ${pmEsc(c.replaced_by)} 遞補` : ''}</p>`));
+            const next = (fullData.pools[K_RES] || []).filter(c => c.q_rank && !c.nominated_by).sort((a, b) => a.q_rank - b.q_rank).slice(0, 3);
+            if (next.length) out.push(`<p>候補前 3：${next.map(c => `#${c.q_rank} ${c.stock_id} ${pmEsc(c.stock_name)}`).join('、')}</p>`);
+            out.push(`<p>凍結名單依規則產生，非買賣建議；季迄今從凍結價（${md27(w.base_date) || '--'} 收盤）算起，不含股利與交易成本。</p>`);
+            return `<div class="q-tail">${out.join('')}</div>`;
+        }
+
+        // 空池也要留在頁面上，並說清楚卡在哪一關
+        function funnel27(rows) {
+            const max = Math.max(1, ...rows.map(r => r[1]));
+            let hit = false;
+            return `<ol class="fn">${rows.map(([name, n, cut]) => {
+                const zero = !hit && n === 0; hit = hit || n === 0;
+                return `<li class="${zero ? 'is-zero' : ''}"><span>${name}</span><span class="fn-t"><i style="width:${Math.sqrt(n / max) * 100}%"></i></span><b>${n}${cut ? ` <small>−${cut}</small>` : ''}</b></li>`;
+            }).join('')}</ol>`;
+        }
+        function steps27(total, first, gates) {
+            const rows = [[first, total, 0]];
+            let left = total;
+            gates.forEach(([n, cut]) => { left = Math.max(0, left - (cut || 0)); rows.push([n, left, cut || 0]); });
+            return rows;
+        }
+        function empty27(pool) {
+            const st = fullData.run_stats || {}, w = fullData.watchlist_meta || {};
+            const box = (title, ...body) => `<div class="empty27"><h4>${ICON('kf-glass', 'kf-icon')}${title}</h4>${body.join('')}</div>`;
+            if (pool === K_LINE || pool === K_MOM) {
+                let fn = '';
+                if (pool === K_LINE && st.theme_line) {
+                    const t = st.theme_line;
+                    fn = funnel27([...steps27(t.universe, '題材宇宙', [['未停牌', t.x1], ['流動性足夠', t.liquidity], ['站上 MA30', t.ma30], ['站上 MA5', t.ma5], ['題材未降溫', t.heat], ['A1 籌碼方向', t.a1], ['A2 未追高', t.a2]]), ['入池', t.picked, 0]]);
+                } else if (pool === K_MOM && st.momentum) {
+                    const g = st.momentum, c = g.coarse || {}, x = g.gates || {};
+                    fn = (typeof g.entered === 'number' ? funnel27([...steps27(g.entered, '通過四關粗篩', [['未停牌', x.stale], ['A1 籌碼方向', x.chip], ['A2 未追高', x.rsi]]), ['命中', g.before_cap, 0]]) : '')
+                        + `<p>粗篩剔除：成交量不足 ${c.vol ?? '--'}、跌破 MA30 ${c.ma30 ?? '--'}、跌破 MA5 ${c.ma5 ?? '--'}、量比不足 ${c.volratio ?? '--'} 檔。</p>`;
+                }
+                return box(P27[pool].empty, '<p>空池本身是訊號：戰術池在空頭時空倉，不放寬門檻湊數。</p>', fn, pool === K_LINE ? '<p><a href="grace.html">看 68 檔題材鏈</a></p>' : '');
+            }
+            if (pool === K_Q) return box('季度精選名單讀取失敗', '<p>今天不列精選，也不以舊名單代替。其他魚池照常。</p>', (w.blocking || []).length ? `<p>原因：${pmEsc(w.blocking.join('；'))}</p>` : '');
+            return box('目前沒有個股');
+        }
+
+        // 排序：正式買入置頂；影子不置頂
+        const SORT27 = {
+            q: ['Q 分數', (a, b) => ((b.q_score || {}).total ?? -1) - ((a.q_score || {}).total ?? -1) || (a.q_rank ?? 99) - (b.q_rank ?? 99)],
+            ret: ['季迄今', (a, b) => (b.q_return_since_freeze ?? -1e9) - (a.q_return_since_freeze ?? -1e9)],
+            heat: ['題材熱度', (a, b) => { const r = s => ({ '升溫': 0, '盤整': 1 })[heat27(s)] ?? 2; return r(a) - r(b) || (b.strength_score ?? 0) - (a.strength_score ?? 0); }],
+            keep: ['預設順序', () => 0],
+            old: ['原屬舊池', (a, b) => { const r = s => Object.keys(fullData.legacy_pool_map || {}).indexOf(s.legacy_pool); return r(a) - r(b) || a.stock_id.localeCompare(b.stock_id); }],
+            score: ['強勢評分', (a, b) => (b.strength_score ?? 0) - (a.strength_score ?? 0) || (b.inst_buy ?? 0) - (a.inst_buy ?? 0)],
+            inst_buy: ['法人買超', (a, b) => (b.inst_buy ?? 0) - (a.inst_buy ?? 0)],
+            close: ['現價高低', (a, b) => (Number(b.close) || 0) - (Number(a.close) || 0)],
+            volume: ['成交量', (a, b) => (b.volume ?? 0) - (a.volume ?? 0)],
+        };
+        const sorts27 = pool => pool === K_Q ? ['q', 'ret', 'score', 'inst_buy'] : pool === K_LINE ? ['heat', 'score', 'inst_buy', 'close', 'volume']
+            : pool === K_HEDGE ? ['keep', 'score', 'close', 'volume'] : pool === K_RES ? ['keep', 'close', 'volume'] : pool === K_MIG ? ['old', 'close', 'volume']
+            : ['score', 'inst_buy', 'close', 'volume'];
+        function sort27(pool, stocks, by) {
+            const top = s => by !== 'keep' && isBuy27(s, pool) ? 0 : 1;
+            return [...stocks].sort((a, b) => top(a) - top(b) || SORT27[by][1](a, b));
+        }
+        const pass27 = s => !FILTER27 || (FILTER27 === 'tiger' ? !!(s.persistence_badge || {}).qualified : !!(s.event_flags || []).length);
+
+        function body27(pool, stocks, by) {
+            if (!stocks.length) return empty27(pool);
+            const list = sort27(pool, stocks.filter(pass27), by);
+            if (!list.length) return '<div class="empty27"><p>此篩選條件下無個股</p></div>';
+            if (pool === K_Q) return `<div class="grid-container compact-mode q-tab">${Q_HEAD}${list.map(quarterRow27).join('')}</div>${quarterTail27()}`;
+            const compact = getViewMode() === 'compact', priceOnly = list.some(s => s.signal_basis === 'price_only');
+            if (priceOnly) return `<div class="grid-container compact-mode">${list.map(s => watchRow27(s, pool)).join('')}</div>`;
+            return `<div class="grid-container${compact ? ' compact-mode' : ''}">${list.map(s => compact ? createCompactRow(s, false, pool) : createCard(s, false, 'main-', pool)).join('')}</div>`;
+        }
+
+        function head27(pool, stocks) {
+            const meta = POOL_META[pool] || {}, w = fullData.watchlist_meta || {}, st = fullData.run_stats || {}, out = [];
+            const b = (t, cls = '') => out.push(`<span class="ph-b ${cls}">${pmEsc(t)}</span>`);
+            b(meta.cap && pool !== K_RES ? `${stocks.length}／${meta.cap} 檔` : `${stocks.length} 檔`);
+            if (meta.signal_mode === 'shadow') b('影子訊號池', 'is-shadow');
+            if (pool === K_Q) { if (w.base_date) b(`凍結日 ${w.base_date}`); if (w.rule_version) b(`規則 ${w.rule_version}`); if (w.fallback && stocks.length) b(`沿用 ${w.quarter} 名單`); }
+            if (pool === K_MOM && st.momentum && st.momentum.before_cap > stocks.length) b(`今日命中 ${st.momentum.before_cap} 檔，取前 ${stocks.length}`);
+            return out.join('');
+        }
+        function notice27(pool, stocks) {
+            const w = fullData.watchlist_meta || {}, t = [];
+            if ((POOL_META[pool] || {}).signal_mode === 'shadow') t.push('影子訊號：回測通過前只記錄，不作操作依據，也不計入買入統計。');
+            if (pool === K_Q && w.fallback && stocks.length) t.push(`當季名單無法使用，沿用 ${w.quarter} 名單，今天不產生訊號。${(w.blocking || []).join('；')}`);
+            if (pool === K_LINE && ((fullData.run_stats || {}).theme_line || {}).heat_error) t.push('題材熱度計算失敗，今天全部視為盤整。');
+            return t.map(x => `<div class="kf-notice">${ICON('kf-light', 'kf-icon')}<span>${pmEsc(x)}</span></div>`).join('');
+        }
+
+        function section27(container, pool, stocks, open) {
+            const sec = document.createElement('details');
+            sec.className = 'pool-section pool27';
+            sec.setAttribute('data-pool-name', pool);
+            if (open) sec.setAttribute('open', '');
+            const opts = sorts27(pool), known = !!P27[pool];
+            let by = localStorage.getItem('poolSort:' + pool);
+            if (!opts.includes(by)) by = opts[0];
+            sec.innerHTML = `<summary><div class="pool-title"><span class="pt-name">${label27(pool, '', 'kf-chop--lg')}</span><span class="ph-r">${head27(pool, stocks)}</span>`
+                + (stocks.length > 1 ? `<select class="ps27" aria-label="排序方式">${opts.map(o => `<option value="${o}"${o === by ? ' selected' : ''}>排序：${SORT27[o][0]}</option>`).join('')}</select>` : '')
+                + `<div class="pool-desc">${known ? P27[pool].desc : '本頁尚未認得的魚池，只列出內容。'}</div></div></summary>${notice27(pool, stocks)}<div class="pool-grid-container"></div>`;
+            const grid = sec.querySelector('.pool-grid-container');
+            const draw = () => { grid.innerHTML = body27(pool, stocks, by); };
+            const sel = sec.querySelector('.ps27');
+            if (sel) {
+                sel.addEventListener('click', e => e.stopPropagation());
+                sel.addEventListener('change', () => { by = sel.value; localStorage.setItem('poolSort:' + pool, by); tpFlip(grid, draw); });
+            }
+            draw();
+            draw27.push(draw);
+            container.appendChild(sec);
+        }
+
+        function kpi27(d) {
+            const bar = document.getElementById('kpi-bar'), qm = d.quarter_meta || {}, mom = ((d.run_stats || {}).momentum) || {}, mr = d.market_regime || {};
+            let buy = 0, hedge = 0, shadow = 0;
+            const ids = new Set();
+            for (const [k, cards] of Object.entries(d.pools)) for (const s of cards) {
+                if (isBuy27(s, k)) { buy++; ids.add(s.stock_id); if (k === K_HEDGE) hedge++; }
+                else if (mode27(s, k) === 'shadow' && shadowBuy27(s)) shadow++;
+            }
+            const exact = typeof qm.trading_days_left === 'number', left = exact ? qm.trading_days_left : qm.calendar_days_left;
+            const n = (d.pools[K_MOM] || []).length, cap = (POOL_META[K_MOM] || {}).cap;
+            const cell = (cls, icon, name, id, value, sub, color = '') => `<div class="kf-reading ${cls}"><span class="kf-eyebrow-zh">${icon}${name}</span><b id="${id}"${color ? ` style="color:${color}"` : ''}>${value}</b><small>${sub}</small></div>`;
+            const chop = c => `<span class="kf-chop" aria-hidden="true">${c}</span>`;
+            bar.querySelector('.kf-readings').innerHTML =
+                cell('kf-reading--sig', ICON('kf-flag'), '今日買入訊號', 'kpi-buy', buy, [ids.size < buy ? `不重複 ${ids.size} 檔` : '', hedge ? `含避險 ${hedge}` : '', `影子 ${shadow}（不計入）`].filter(Boolean).join('｜'))
+                + cell('', chop('季'), '季末倒數', 'kpi-left', left ?? '--', left == null ? '沒有季度資料' : `${exact ? '交易日' : '日曆天'}｜${md27(qm.end)} 結束`)
+                + cell('', chop('動'), '動能', 'kpi-mom', cap ? `${n}／${cap}` : n, `今日命中 ${mom.before_cap ?? n} 檔`)
+                + cell('', ICON('kf-rose'), '大盤環境', 'kpi-regime', pmEsc(mr.regime || '—'), mr.twii_close ? `加權 ${mr.twii_close}（乖離 ${mr.gap_pct ?? '--'}%）` : pmEsc(mr.note || '^TWII vs MA60'),
+                    { '多頭': 'var(--up)', '中性': 'var(--buoy)', '空頭': 'var(--down)' }[mr.regime] || '');
+            tpCountUp(document.getElementById('kpi-buy'), buy, 900);
+            bar.style.display = 'block';
+        }
+
+        function voyage27(d) {
+            const q = d.quarter_meta, w = d.watchlist_meta || {}, el = document.getElementById('voyage');
+            if (!q || !q.start || !q.end) return;
+            const t = x => Date.parse(x + 'T00:00:00Z'), a = t(q.start), span = t(q.end) + 864e5 - a;
+            const at = x => Math.max(0, Math.min(100, (t(x) - a) / span * 100)), day = 864e5;
+            const after = x => Math.max(0, Math.min(100, (t(x) + day - a) / span * 100));
+            const before = q.as_of < q.start, over = q.as_of >= q.end;
+            const prog = typeof q.trading_days_left === 'number' ? `第 <b>${q.trading_days_elapsed}</b>／${q.trading_days_total} 交易日，剩 <b>${q.trading_days_left}</b> 日` : `剩 <b>${q.calendar_days_left ?? '--'}</b> 日（日曆天）`;
+            const rev = q.review_start && q.as_of >= q.review_start && q.as_of <= q.end
+                ? `<p class="vy-review">下季選股設計檢討期 第 ${Math.round((t(q.as_of) - t(q.review_start)) / day) + 1}／${Math.round((t(q.end) - t(q.review_start)) / day) + 1} 天</p>` : '';
+            const nodes = [...(q.milestones || []).map(m => ({ d: m.date, h: `<b>${md27(m.date)}</b>${pmEsc(m.label)}` })),
+                ...(q.closures || []).map(c => ({ d: c.from, end: c.to, cls: 'is-shut', h: `<b>${md27(c.from)}～${md27(c.to)}</b>休市` })),
+                { d: q.end, h: `<b>${md27(q.end)}</b>季末` }].sort((x, y) => x.d < y.d ? -1 : 1);
+            el.innerHTML = `<summary><span class="vy-h">${pmEsc(q.quarter)} 航段</span><span>${before ? `${md27(q.start)} 開始，共 <b>${q.trading_days_total ?? '--'}</b> 交易日` : over ? '本季已結束' : prog}</span><span>截至 ${md27(q.as_of)} 戰報</span>${w.rule_version ? `<span>名單規則 ${pmEsc(w.rule_version)}${w.base_date ? `，凍結日 ${md27(w.base_date)}` : ''}</span>` : ''}</summary>
+                <div class="vy-body">${rev}<div class="vy-bar" role="img" aria-label="本季進度">${(q.closures || []).map(c => `<i class="vy-shut" style="left:${at(c.from)}%;width:${after(c.to) - at(c.from)}%"></i>`).join('')}
+                ${q.review_start ? `<i class="vy-rev" style="left:${at(q.review_start)}%;right:0"></i>` : ''}<i class="vy-done" style="width:${before ? 0 : after(q.as_of)}%"></i>${(q.milestones || []).map(m => `<i class="vy-tick" style="left:${at(m.date)}%"></i>`).join('')}</div>
+                <div class="vy-ends"><span>${md27(q.start)}</span><span>${md27(q.end)}</span></div>
+                <ul class="vy-nodes">${nodes.map(n => `<li class="${n.cls || ''}${(n.end || n.d) < q.as_of ? ' is-past' : ''}">${n.h}</li>`).join('')}</ul>
+                <p class="vy-foot">單季 20 檔只作描述，累積 4 季才判定。名單依規則產生，非買賣建議。</p></div>`;
+            el.open = !matchMedia('(max-width: 768px)').matches;
+            el.style.display = '';
+        }
+
+        function nav27(pools) {
+            const nav = document.getElementById('pool-quick-nav');
+            document.querySelectorAll('.pool27').forEach((sec, i) => {
+                const k = sec.getAttribute('data-pool-name'), p = P27[k] || {};
+                sec.id = 'pool-nav-' + i;
+                const btn = document.createElement('button');
+                btn.className = 'pool-nav-btn'; btn.type = 'button';
+                btn.setAttribute('data-target', 'pool-' + i);
+                btn.title = deEmoji(poolDisplayName(k));
+                btn.innerHTML = `${p.chop ? `<span class="kf-chop" aria-hidden="true">${p.chop}</span>` : ''}<span>${pmEsc(p.short || deEmoji(k))}</span> <span class="pool-nav-count">${pools[k].length}</span>`;
+                btn.addEventListener('click', () => {
+                    sec.setAttribute('open', '');
+                    setTimeout(() => sec.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+                });
+                nav.appendChild(btn);
+            });
+            const all = Object.values(pools).flat();
+            [['tiger', '🐅 持續度', s => (s.persistence_badge || {}).qualified], ['event', '⏳ 事件', s => (s.event_flags || []).length]].forEach(([id, name, f]) => {
+                const n = new Set(all.filter(f).map(s => s.stock_id)).size, btn = document.createElement('button');
+                btn.className = 'pool-nav-btn nav-f'; btn.type = 'button'; btn.disabled = !n;
+                btn.setAttribute('aria-pressed', 'false'); btn.dataset.target = 'filter';
+                btn.innerHTML = `<span>${name}</span> <span class="pool-nav-count">${n}</span>`;
+                btn.addEventListener('click', () => {
+                    FILTER27 = FILTER27 === id ? '' : id;
+                    document.querySelectorAll('.nav-f').forEach(x => x.setAttribute('aria-pressed', String(x === btn && !!FILTER27)));
+                    draw27.forEach(fn => fn());
+                });
+                nav.appendChild(btn);
+            });
+        }
+
+        function render27(d, container) {
+            POOL_META = d.pool_meta || {};
+            const safe = (name, fn) => { try { fn(); } catch (e) { console.warn(name + ' render error:', e); } };
+            safe('KPI', () => kpi27(d));
+            safe('Voyage', () => voyage27(d));
+            safe('Dashboard', () => renderDashboard(d.dashboard_stats));
+            const known = Object.keys(P27), extra = Object.keys(d.pools).filter(k => !known.includes(k));
+            if (extra.length) console.warn('未分類魚池：', extra.join('、'));
+            let last = null;
+            [...known.filter(k => k in d.pools), ...extra].forEach(k => {
+                const layer = P27[k] ? poolLayer(k) : 'other';
+                if (layer !== last) {
+                    const h = document.createElement('h3');
+                    h.className = 'pool-layer-head';
+                    h.textContent = LAYER_LABEL[layer] || '未分類';
+                    container.appendChild(h);
+                    if (layer === 'tactical' && ![K_LINE, K_MOM].some(x => (d.pools[x] || []).length)) {
+                        const p = document.createElement('p');
+                        p.className = 'layer-note'; p.textContent = '今天兩個戰術池都沒有個股。';
+                        container.appendChild(p);
+                    }
+                    last = layer;
+                }
+                section27(container, k, d.pools[k], layer === 'core' || layer === 'tactical');
+            });
+        }
+
         // V8.6 全展開/全收合
         const expandAllBtn = document.getElementById('expand-all-pools');
         const collapseAllBtn = document.getElementById('collapse-all-pools');
@@ -1194,6 +1634,7 @@ body.kf::after{inset:0;opacity:light-dark(.5,.7);
             localStorage.setItem('viewMode', getViewMode() === 'compact' ? 'card' : 'compact');
             syncViewModeBtn();
             document.querySelectorAll('.pool-sort-select').forEach(sel => sel.dispatchEvent(new Event('change')));
+            draw27.forEach(fn => fn());
         });
         syncViewModeBtn();
 
@@ -1249,7 +1690,9 @@ body.kf::after{inset:0;opacity:light-dark(.5,.7);
 
         // 3. 卡片生成模板
         function createCard(s, isWangYang = false, prefix = "main-", poolName = "") {
-            const isBuy = s.action === '買入加碼';
+            const m27 = IS27 ? mode27(s, poolName) : '';
+            if (m27 && s.signal_basis === 'price_only') return priceCard27(s, poolName);
+            const isBuy = m27 ? isBuy27(s, poolName) : s.action === '買入加碼';
             const instText = s.inst_buy > 0 ? '+' + s.inst_buy : s.inst_buy;
             const instColor = s.inst_buy > 0 ? 'var(--up)' : 'var(--down)';
 
@@ -1274,7 +1717,7 @@ body.kf::after{inset:0;opacity:light-dark(.5,.7);
             const bullAlignColor = s.bull_align ? 'var(--up)' : 'var(--ink-2)';
 
             const indText = s.industry || '未分類';
-            const uniqueId = prefix + s.stock_id;
+            const uniqueId = prefix + (m27 ? Object.keys(fullData.pools).indexOf(poolName) + '-' : '') + s.stock_id;
 
             // V8.6 猛虎倒計時（僅測試員觀察水域）
             const histCount = oceanHistoryMap[s.stock_id] || 0;
@@ -1360,18 +1803,18 @@ body.kf::after{inset:0;opacity:light-dark(.5,.7);
             const persistBadge = pb ? `<span class="tag ${pb.qualified ? 't-buoy' : 't-ink'}" title="近 ${pb.window_days} 天汪洋命中次數（≥3 次＝猛虎晉升門檻）">${deEmoji(pb.label)}</span>` : '';
             const primaryBadge = (s.primary_pool && poolName && s.primary_pool !== poolName)
                 ? `<span class="tag t-link" title="跨池個股依 避險＞核心＞題材＞汪洋＞候補 歸屬">主身分：${deEmoji(poolDisplayName(s.primary_pool))}</span>` : '';
-            const badges = [`<span class="industry-badge">${indText}</span>`,
+            const badges = m27 ? badges27(s, poolName, [s.subcat ? '' : themeTag, trustBadge, `<span class="industry-badge">${indText}</span>`], etfKind ? `<span class="tag ${etfKindCls}">${etfBadgeText}</span>` : '') : [`<span class="industry-badge">${indText}</span>`,
                 etfKind ? `<span class="tag ${etfKindCls}">${etfBadgeText}</span>` : '', themeTag, trustBadge, persistBadge, primaryBadge].join('');
             const confText = ({'HIGH':'高信心','MID':'中信心','LOW':'觀察型'})[s.sweet_confidence||'MID'] || '中信心';
             const confCls = ({'HIGH':'sweet-conf-HIGH','MID':'sweet-conf-MID','LOW':'sweet-conf-LOW'})[s.sweet_confidence||'MID'] || 'sweet-conf-MID';
 
             return `
-                <div class="card ${isBuy ? 'is-buy' : ''}" data-flip="${s.stock_id}">
+                <div class="card ${isBuy ? 'is-buy' : m27 === 'shadow' ? 'is-shadow' : ''}" data-flip="${s.stock_id}">
                     ${tigerCountdown}
                     <div class="stock-header">
                         <div>
                             <span class="stock-id">${s.stock_id}</span><span class="stock-name">${s.stock_name}</span>
-                            <div class="stock-badges">${badges}</div>
+                            <div class="stock-badges${m27 ? ' bdg27' : ''}">${badges}</div>
                         </div>
                     </div>
 
@@ -1450,15 +1893,18 @@ body.kf::after{inset:0;opacity:light-dark(.5,.7);
                             ${signalDirNote ? `<div style="font-size: 13px; color: var(--ink-2); margin-top: 4px; line-height: 1.5;">${signalDirNote}</div>` : ''}
                             ${chipNote ? `<div style="font-size: 12px; color: var(--ink-3); margin-top: 4px; line-height: 1.5;">${chipNote}</div>` : ''}
                         </div>` : ''}
+                        ${m27 && chipNote && !etfNote ? `
+                        <p class="sig-note">${chipNote}</p>` : ''}
                         ${dataNote ? `
                         <div class="data-row dr-note">${ICON('kf-reef')}<span>${dataNote}</span></div>` : ''}
                         <div class="action-row" style="margin-top: ${hasSweetData ? '10px' : '4px'};">
-                            ${isBuy
+                            ${m27 ? pill27(s, poolName) : isBuy
                                 ? `<div class="kf-btn kf-btn--sig action-box buy">${ICON('kf-flag')}買入加碼</div>`
                                 : `<div class="kf-btn kf-btn--quiet action-box watch">${ICON('kf-buoy')}靜候觀察</div>`}
                             <a class="kf-btn card-link" href="https://www.cnyes.com/twstock/${s.stock_id}" target="_blank" rel="noopener" title="鉅亨網 — 即時新聞">鉅亨</a>
                             <a class="kf-btn card-link" href="https://tw.stock.yahoo.com/quote/${s.stock_id}" target="_blank" rel="noopener" title="Yahoo Finance — 即時股價">Yahoo</a>
                         </div>
+                        ${m27 === 'shadow' ? '<p class="sig-note">回測通過前只記錄，不作操作依據</p>' : ''}
                     </div>
 
                     <details style="margin-top: 12px;">
@@ -1567,7 +2013,7 @@ body.kf::after{inset:0;opacity:light-dark(.5,.7);
             document.getElementById('bull-bear-legend').innerHTML = `
                 <span><i class="legend-dot" style="background:var(--sub)"></i>買入加碼 <b>${buy} 支</b></span>
                 <span><i class="legend-dot" style="background:var(--d2)"></i>靜候觀察 <b>${watch} 支</b></span>
-                <span style="font-size:12px;margin-top:4px;">共 ${total} 支持股</span>`;
+                <span style="font-size:12px;margin-top:4px;">共 ${total} 支持股</span>${IS27 ? '<span style="font-size:12px;">不含避險、動能與影子池</span>' : ''}`;
 
             // ② 產業分佈 Horizontal Bar（第一名梅紅、其餘大陸棚色）
             const indData = (stats.industry_distribution || []).slice(0, 10);
@@ -1604,14 +2050,15 @@ body.kf::after{inset:0;opacity:light-dark(.5,.7);
             const wrap = document.getElementById('pool-health-wrap');
             wrap.innerHTML = '';
             const poolOrder = ["🌟 彼神黃金魚池","🐅 三日成猛虎水池","🔥 姊夫爆發小魚池","🍁 楓大永動魚池","🔭 測試員觀察水域"];
-            poolOrder.forEach(pname => {
+            if (IS27) document.getElementById('dash-industry-title').textContent = '動能命中產業分佈 TOP 10';
+            (IS27 ? Object.keys(P27) : poolOrder).forEach(pname => {
                 const d = poolStats[pname];
                 if (!d) return;
                 const pct = d.total > 0 ? Math.round(d.buy / d.total * 100) : 0;
                 const color = pct >= 50 ? 'var(--d3)' : pct > 0 ? 'var(--d2)' : 'var(--rule)';
                 wrap.innerHTML += `
                     <div class="pool-health-row">
-                        <div class="pool-health-name" title="${deEmoji(pname)}">${poolLabelHTML(pname)}</div>
+                        <div class="pool-health-name" title="${deEmoji(IS27 ? poolDisplayName(pname) : pname)}">${IS27 ? label27(pname) : poolLabelHTML(pname)}</div>
                         <div class="pool-health-track">
                             <div class="pool-health-fill" style="width:${pct}%;background:${color};"></div>
                         </div>
@@ -1644,19 +2091,20 @@ body.kf::after{inset:0;opacity:light-dark(.5,.7);
 
         // V9.1 P3：緊湊列表列 — 一行一股（代碼｜股名｜現價｜評分｜籌碼｜動作），點列展開完整戰情卡
         function createCompactRow(s, isWangYang, poolName) {
-            const isBuy = s.action === '買入加碼';
+            const isBuy = IS27 ? isBuy27(s, poolName) : s.action === '買入加碼';
+            const shadow = IS27 && mode27(s, poolName) === 'shadow';
             const scoreVal = s.strength_score ?? 0;
             const scoreColor = scoreVal >= 70 ? 'var(--up)' : scoreVal >= 50 ? 'var(--buoy)' : 'var(--ink-2)';
             const chipSignal = s.chip_signal || '無買';
             const chipColor = chipSignal === '雙買' ? 'var(--up)' : (chipSignal === '投信單買' || chipSignal === '外資單買') ? 'var(--buoy)' : 'var(--ink-2)';
-            return `<details class="compact-row ${isBuy ? 'is-buy' : ''}" data-flip="${s.stock_id}">
+            return `<details class="compact-row ${isBuy ? 'is-buy' : shadow ? 'is-shadow' : ''}" data-flip="${s.stock_id}">
                 <summary class="compact-summary">
                     <span class="cr-id">${s.stock_id}</span>
                     <span class="cr-name">${s.stock_name}</span>
                     <span class="cr-close">${s.close}</span>
                     <span class="cr-score" style="color:${scoreColor};">${scoreVal}</span>
                     <span class="cr-chip" style="color:${chipColor};">${chipSignal}</span>
-                    <span class="cr-action ${isBuy ? 'buy' : 'watch'}">${isBuy ? ICON('kf-flag', 'kf-icon') + '買入' : '觀察'}</span>
+                    ${IS27 ? pill27(s, poolName, true) : `<span class="cr-action ${isBuy ? 'buy' : 'watch'}">${isBuy ? ICON('kf-flag', 'kf-icon') + '買入' : '觀察'}</span>`}
                 </summary>
                 <div class="compact-card-wrap">${createCard(s, isWangYang, 'main-', poolName)}</div>
             </details>`;
@@ -1767,6 +2215,11 @@ body.kf::after{inset:0;opacity:light-dark(.5,.7);
                 }
 
                 try { renderMarketRegime(json_data.market_regime); } catch(e) { console.warn('Regime render error:', e); }
+
+                IS27 = !!json_data.pool_scheme;
+                const schemeEl = document.getElementById('lh-scheme');
+                if (schemeEl) schemeEl.textContent = '戰報格式 ' + (IS27 ? deEmoji(json_data.pool_scheme) + ' 新池' : 'V9.8 舊池');
+                if (IS27) { render27(json_data, document.getElementById('main-container')); return; }
 
                 try { renderKPI(json_data); } catch(e) { console.warn('KPI render error:', e); }
 
@@ -2051,7 +2504,7 @@ body.kf::after{inset:0;opacity:light-dark(.5,.7);
                 }
 
                 html += `<div class="bt-pool">`
-                      + `<div class="bt-pname">${poolLabelHTML(pname)}</div>`
+                      + `<div class="bt-pname">${bt.pool_scheme ? label27(pname, (bt.pool_display_names || {})[pname]) : poolLabelHTML(pname)}</div>`
                       + `<table style="width:100%;border-collapse:collapse;font-size:13px">${rows}</table>`
                       + detailHtml
                       + `</div>`;
@@ -2099,17 +2552,17 @@ body.kf::after{inset:0;opacity:light-dark(.5,.7);
                     searchGrid.innerHTML = '';
                     const matches = [];
 
-                    for (const stocks of Object.values(fullData.pools)) {
+                    for (const [pool, stocks] of Object.entries(fullData.pools)) {
                         for (const s of stocks) {
                             if (s.stock_id.toLowerCase().includes(query) ||
                                 (s.stock_name && s.stock_name.toLowerCase().includes(query))) {
-                                matches.push(s);
+                                matches.push([s, pool]);
                             }
                         }
                     }
 
                     if (matches.length > 0) {
-                        matches.forEach(m => searchGrid.innerHTML += createCard(m, false, 'search-'));
+                        matches.forEach(([m, pool]) => searchGrid.innerHTML += createCard(m, false, 'search-', IS27 ? pool : ''));
                         searchContainer.style.display = 'block';
                     } else {
                         searchContainer.style.display = 'none';
@@ -2125,6 +2578,7 @@ body.kf::after{inset:0;opacity:light-dark(.5,.7);
         // =========================================
         // V9.1 P1：導航按鈕依 POOL_ORDER 動態生成，順序與主戰區永遠一致
         function initPoolNav(poolsData) {
+            if (IS27) { nav27(poolsData); return; }
             const nav = document.getElementById('pool-quick-nav');
             POOL_ORDER.forEach((pName, idx) => {
                 const sec = document.querySelector(`.pool-section[data-pool-name="${pName}"]`);

@@ -58,3 +58,10 @@ AI_Magic_Workspace/
 
 # === V9.9 歷史訊號回測價格快取（aftersales/price_cache.py 產出，可重建，不進版控）===
 aftersales/.cache/
+
+# === 2027Q1 L2 乾跑輸出（RADAR_DRY_RUN=1；right_tech_spec.md §7）===
+_dryrun/
+watchlist/_dryrun/
+watchlist/.build_cache.json
+watchlist/.build_progress.json
+watchlist/.build_px_*

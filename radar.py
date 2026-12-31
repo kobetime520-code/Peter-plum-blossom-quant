@@ -104,6 +104,8 @@ from factory.line import jiefu as _f_jiefu
 from factory.qc.market_guard import _latest_trade_date, is_market_data_sufficient
 from factory.qc.halt_guard import _apply_trading_halt_guard
 from factory.shipping.ocean import merge_ocean_history
+from factory.line import pool_identity as _f_pool_identity
+from factory.warehouse.paths import is_dry_run, out_path, in_path
 logger = logging.getLogger('yfinance')
 logger.setLevel(logging.CRITICAL)
 
@@ -254,54 +256,21 @@ assert all((POOL_PRIORITY[k] is None) == (v == "tag") for k, v in POOL_LAYERS.it
 
 
 def _build_pool_meta() -> dict:
-    """V9.8：戰報頂層 pool_meta（{池鍵: {layer, display_name, priority}}），供前端分層與改名。"""
-    return {k: {"layer": layer,
-                "display_name": POOL_DISPLAY_NAMES.get(k, k),
-                "priority": POOL_PRIORITY[k]}
-            for k, layer in POOL_LAYERS.items()}
+    """V9.8：戰報頂層 pool_meta（{池鍵: {layer, display_name, priority}}），供前端分層與改名。
+    本體見 factory/line/pool_identity.py build_pool_meta（2027Q1 L1 參數化，輸出不變）。"""
+    return _f_pool_identity.build_pool_meta(POOL_LAYERS, POOL_PRIORITY, POOL_DISPLAY_NAMES)
 
 
 def _assign_primary_pool(pools: dict, theme_watch: dict = None) -> dict:
     """
     🏗️ V9.8 跨池主身分（純函式邏輯、零 API；V10 藍圖 A2）。
 
-    掃描 pools 各池與 theme_watch 全部卡片，每個代碼取 POOL_PRIORITY 最小（優先）者為主身分；
-    同優先序依 POOL_LAYERS 宣告順序。tag 層（猛虎）不參與競逐，但其卡片同樣寫入結果。
-    每張卡片（含非主身分卡）就地寫入 card["primary_pool"]＝主身分池鍵；
-    只出現在 tag 層的代碼主身分為 None。重複呼叫結果相同（冪等）。
-
-    pools 內出現 POOL_LAYERS 未定義的池鍵 → ValueError（新增魚池須先補分層）。
-    回傳 {stock_id: 主身分池鍵或 None}。
+    本體見 factory/line/pool_identity.py assign_primary_pool（2027Q1 L1 參數化，規則一字未改）；
+    此處傳入本檔現行（V9.8）分層常數。L7 radar 整合時改傳 factory.pool_keys 新常數。
+    pools 內出現 POOL_LAYERS 未定義的池鍵 → ValueError。回傳 {stock_id: 主身分池鍵或 None}。
     """
-    order = list(POOL_LAYERS)
-    sources = []   # (池鍵, 卡片清單)
-    for pool_key, cards in (pools or {}).items():
-        if pool_key not in POOL_LAYERS:
-            raise ValueError(f"池鍵未設定分層（POOL_LAYERS）：{pool_key}")
-        sources.append((pool_key, cards or []))
-    for theme in (theme_watch or {}).values():
-        sources.append((THEME_WATCH_POOL_KEY, (theme or {}).get("stocks", [])))
-
-    best = {}   # sid -> (priority, 宣告序, 池鍵)
-    for pool_key, cards in sources:
-        pri = POOL_PRIORITY[pool_key]
-        for card in cards:
-            sid = card.get("stock_id") if isinstance(card, dict) else None
-            if not sid:
-                continue
-            best.setdefault(sid, None)
-            if pri is None:
-                continue
-            rank = (pri, order.index(pool_key))
-            if best[sid] is None or rank < best[sid][:2]:
-                best[sid] = (pri, order.index(pool_key), pool_key)
-
-    primary = {sid: (v[2] if v else None) for sid, v in best.items()}
-    for _, cards in sources:
-        for card in cards:
-            if isinstance(card, dict) and card.get("stock_id") in primary:
-                card["primary_pool"] = primary[card["stock_id"]]
-    return primary
+    return _f_pool_identity.assign_primary_pool(pools, theme_watch, POOL_LAYERS, POOL_PRIORITY,
+                                                THEME_WATCH_POOL_KEY)
 
 
 def _window_hits(entry, today_str: str) -> int:
@@ -334,7 +303,8 @@ def _theme_watch_sids() -> list:
 # 🎯 V7.4 全域快取與 API 計數器
 # =====================================================================
 _finmind_cache: dict = {}
-_api_calls_count: int = 0      # FinMind API 實際呼叫次數（快取未命中）
+_api_calls_count: int = 0      # FinMind API 實際送出次數（快取未命中；重試每次都算）
+_finmind_stop: str = ""        # 2027Q1：FinMind 回覆額度用盡（402）後本輪不再送出；空字串＝可送
 _cache_hits_count: int = 0     # 🆕 V7.9：快取命中次數
 _stocks_processed_count: int = 0  # 🆕 V7.9：成功處理的股票檔數
 _SCORE_FACTOR: float = 1.0     # 🆕 V8.9 任務3：大盤環境降權因子（空頭縮手）
@@ -343,13 +313,13 @@ _SCORE_FACTOR: float = 1.0     # 🆕 V8.9 任務3：大盤環境降權因子（
 def _save_cache_to_disk():
     """🆕 V7.8：即時將記憶體快取寫入 finmind_cache.json（持久化）"""
     try:
-        with open(CACHE_FILE, 'w', encoding='utf-8') as f:
+        with open(out_path(CACHE_FILE), 'w', encoding='utf-8') as f:
             json.dump(_finmind_cache, f, ensure_ascii=False)
     except Exception:
         pass  # 寫盤失敗不中斷主流程
 
 
-def _write_log_report(taiwan_time, stocks_processed=0, status="Success"):
+def _write_log_report(taiwan_time, stocks_processed=0, status="Success", *, report_sha256=None):
     """🆕 V7.9：產出維運日誌 log_report.json（供 Zoey 儀表板讀取）"""
     try:
         report = {
@@ -359,10 +329,14 @@ def _write_log_report(taiwan_time, stocks_processed=0, status="Success"):
             "cache_hits": _cache_hits_count,
             "status": status,
         }
-        with open(LOG_REPORT_FILE, 'w', encoding='utf-8') as f:
+        if report_sha256 is not None:
+            report["report_sha256"] = report_sha256
+        with open(out_path(LOG_REPORT_FILE), 'w', encoding='utf-8') as f:
             json.dump(report, f, ensure_ascii=False, indent=2)
-        print(f"  - 📝 維運日誌已寫出：{LOG_REPORT_FILE}")
+        print(f"  - 📝 維運日誌已寫出：{out_path(LOG_REPORT_FILE)}")
     except Exception as e:
+        if report_sha256 is not None:
+            raise
         print(f"  - ⚠️ 維運日誌寫出失敗：{e}")
 
 
@@ -379,21 +353,23 @@ def _write_push_status(push_status, taiwan_time):
             "last_update": taiwan_time.strftime("%Y-%m-%d %H:%M:%S"),
             "checked_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         }
-        with open(PUSH_STATUS_FILE, 'w', encoding='utf-8') as f:
+        with open(out_path(PUSH_STATUS_FILE), 'w', encoding='utf-8') as f:
             json.dump(payload, f, ensure_ascii=False, indent=2)
     except Exception as e:
         print(f"  - ⚠️ 推送狀態寫出失敗：{e}")
 
 
-def fetch_finmind(dataset, start_date, end_date, data_id, retries=2):
+def fetch_finmind(dataset, start_date, end_date, data_id, retries=2, allow=None):
     """
     發送 FinMind API 請求，內建本地快取機制。
     快取命中時直接回傳資料，不消耗 API 額度。
     快取 Key：{dataset}_{data_id}_{start_date}_{end_date}
     🆕 V7.7：重試邏輯完整封裝於函式內（retries=2），API 失敗或回傳非 success
              時自動等待 1 秒後重試，外部呼叫端無需再重複呼叫。
+    2027Q1：allow(已送出次數) 於「每一次」送出前判斷（含重試），不放行就停；遇 402 本輪不再送。
+             因此沒拿到資料時，回傳的空表 attrs["api_blocked"] 為 True。未給 allow＝舊池，行為不變。
     """
-    global _finmind_cache, _api_calls_count, _cache_hits_count
+    global _finmind_cache, _api_calls_count, _cache_hits_count, _finmind_stop
 
     cache_key = f"{dataset}_{data_id}_{start_date}_{end_date}"
 
@@ -420,10 +396,19 @@ def fetch_finmind(dataset, start_date, end_date, data_id, retries=2):
         "end_date": end_date,
         "token": FINMIND_TOKEN,
     }
-    _api_calls_count += 1
+    blocked = False
     for attempt in range(retries + 1):
+        if allow is not None and (_finmind_stop or not allow(_api_calls_count)):
+            blocked = True
+            break
+        _api_calls_count += 1
         try:
             res = requests.get(url, params=params, timeout=15)
+            if allow is not None and getattr(res, "status_code", None) == 402:
+                _finmind_stop = "FinMind 回覆額度用盡（402）"
+                print(f"  ⛔ {_finmind_stop}，本輪不再送出（已送 {_api_calls_count} 次）")
+                blocked = True
+                break
             res.raise_for_status()
             res_data = res.json()
             if res_data.get("msg") == "success":
@@ -447,7 +432,10 @@ def fetch_finmind(dataset, start_date, end_date, data_id, retries=2):
                 time.sleep(1)
             else:
                 print(f"  ⚠️ [防禦機制觸發] {data_id} FinMind API 無回應，自動跳過（原因：{e}）")
-    return pd.DataFrame()
+    empty = pd.DataFrame()
+    if blocked:
+        empty.attrs["api_blocked"] = True
+    return empty
 
 
 # 🎯 雙重火力補抓機制 (Double-Tap Fallback)
@@ -604,6 +592,33 @@ for _cfg in THEME_WATCH.values():
     for _group, _sids in _cfg["groups"].items():
         for _sid in _sids:
             _THEME_TAG_BY_SID.setdefault(_sid, _THEME_GROUP_TAGS[_group])
+
+# 🧭 2027Q1 新魚池名單（只在 pool_scheme＝2027Q1 時使用；V9.9 輸出不讀）
+#   自選＝原彼神黃金 7 檔＋00923、00910（JW 12-14 D-1）；被動元件改用產品子類（Grace §2.2，原 Tier 只供顯示）。
+V10_SELF_POOL = POOL_SETTINGS["🌟 彼神黃金魚池"] + ["00923", "00910"]
+PASSIVE_GROUPS = {
+    "MLCC/電阻":     ["2327", "2492", "6173", "3026"],
+    "電容":          ["2375", "2472", "8042", "6449", "6175"],
+    "電感/磁性元件": ["6432", "3537", "8163"],
+    "通路":          ["3090"],
+}
+_PASSIVE_GROUP_TAGS = {
+    "MLCC/電阻": "🔩 MLCC/電阻", "電容": "🔋 電容",
+    "電感/磁性元件": "🧲 電感/磁性", "通路": "🏬 被動元件通路",
+}
+_PASSIVE_TAG_BY_SID = {_sid: _PASSIVE_GROUP_TAGS[_g] for _g, _sids in PASSIVE_GROUPS.items() for _sid in _sids}
+assert set(_PASSIVE_TAG_BY_SID) == {s for t in PASSIVE_KAWA_TIERS.values() for s in t}, "被動元件子類與 Tier 名單不一致"
+
+
+def _v10_universe() -> dict:
+    """2027Q1 題材宇宙 7 題材 68 檔：THEME_WATCH 六大題材＋被動元件。"""
+    from factory.pool_keys import UNIVERSE_PASSIVE_THEME
+    return {**THEME_WATCH, UNIVERSE_PASSIVE_THEME: {"icon": "🃏", "groups": PASSIVE_GROUPS}}
+
+
+def _v10_theme_tag(sid: str, tag: str) -> str:
+    """2027Q1 標籤：被動元件依代碼指定；關鍵字的「石英/被動元件」其餘視為石英元件（Grace G2／G3）。"""
+    return _PASSIVE_TAG_BY_SID.get(sid) or ("💎 石英元件" if tag == "🔩 石英/被動元件" else tag)
 
 
 def _get_theme_tag(industry: str, yf_industry: str = "", yf_sector: str = "", sid: str = "") -> str:
@@ -808,15 +823,178 @@ def calculate_stock_data(sid, name, industry, df_prices, df_inst, force_show=Fal
         return None
 
 
+# =====================================================================
+# 🧪 2027Q1 L2 乾跑模式（RADAR_DRY_RUN=1，right_tech_spec.md §7）
+#    寫檔全改 RADAR_OUT_DIR（預設 _dryrun/<時間戳>/）；不寫記憶海（改 ocean_history.preview.json）、
+#    不寫正式 finmind_cache.json／log_report.json、不呼叫 git_sync；結束時寫 dryrun_summary.json。
+#    正式模式（未設變數）out_path／in_path 原樣回傳檔名，行為與 V9.8 相同。
+# =====================================================================
+DRYRUN_SUMMARY_FILE = "dryrun_summary.json"
+OCEAN_PREVIEW_FILE = "ocean_history.preview.json"
+_dry_started_at = ""
+_dry_ocean_sha_before = ""
+
+
+def _dry_ocean_source() -> str:
+    """乾跑時被保護的正式記憶海路徑（RADAR_INPUT_DIR 下）。"""
+    from factory.warehouse.paths import input_dir
+    return os.path.join(input_dir(), HISTORY_FILE)
+
+
+def _finish_dry_run(output, status, exit_code=0, latest_trade_date=""):
+    """乾跑收尾：寫 dryrun_summary.json（不推送）。output 可為 None（中止於產出戰報前）。"""
+    from factory.warehouse.paths import sha256_of
+    from factory.shipping.dryrun_summary import build_dryrun_summary
+    from factory import pool_keys as K
+    layers = K.POOL_LAYERS if (output or {}).get("pool_scheme") == K.POOL_SCHEME else POOL_LAYERS
+    summary = build_dryrun_summary(
+        output,
+        started_at=_dry_started_at,
+        finished_at=(datetime.utcnow() + timedelta(hours=8)).strftime("%Y-%m-%d %H:%M:%S"),
+        exit_code=exit_code, status=status,
+        api_calls=_api_calls_count, cache_hits=_cache_hits_count,
+        latest_trade_date=latest_trade_date,
+        pool_layers=layers, legacy_membership=K.LEGACY_MEMBERSHIP,
+        ocean_sha256_before=_dry_ocean_sha_before,
+        ocean_sha256_after=sha256_of(_dry_ocean_source()),
+        run_stats_keys={K.KEY_THEME_LINE: "theme_line", K.KEY_MOMENTUM: "momentum"},
+        report_sha256=sha256_of(out_path("plum_blossom_data.json")))      # 戰報已先寫出；摘要記下它的雜湊
+    try:
+        with open(out_path(DRYRUN_SUMMARY_FILE), 'w', encoding='utf-8') as f:
+            json.dump(summary, f, ensure_ascii=False, indent=2)
+        print(f"  - 🧪 乾跑摘要已寫出：{out_path(DRYRUN_SUMMARY_FILE)}（不推送、不寫正式記憶海）")
+    except Exception as e:
+        print(f"  - ⚠️ 乾跑摘要寫出失敗：{e}")
+    return summary
+
+
+def _dashboard_signal_stats(pools, pool_scheme=None):
+    """儀表板僅計正式卡。舊戰報卡沒有 signal_mode 時沿用原統計。"""
+    from factory import pool_keys as K
+
+    if pool_scheme == K.POOL_SCHEME:
+        excluded = {K.KEY_MOMENTUM, K.KEY_RESERVE, K.KEY_MIGRATION, K.KEY_UNIVERSE}
+        hedge = K.KEY_HEDGE
+        default_mode = None
+    elif pool_scheme is None:
+        excluded = {K.LEGACY_KEY_OCEAN, K.LEGACY_KEY_KAWA}
+        hedge = K.LEGACY_KEY_JIEFU
+        default_mode = "live"
+    else:
+        raise ValueError(f"未知 pool_scheme: {pool_scheme!r}")
+
+    ratio = {"buy": 0, "watch": 0}
+    by_pool = {}
+    for key, cards in pools.items():
+        if key in excluded:
+            continue
+        live = [c for c in cards if c.get("signal_mode", default_mode) == "live"]
+        if not live:
+            continue
+        buys = sum(c.get("action") == "買入加碼" for c in live)
+        by_pool[key] = {"total": len(live), "buy": buys}
+        if key != hedge:
+            ratio["buy"] += buys
+            ratio["watch"] += len(live) - buys
+    return ratio, by_pool
+
+
+def _publish_report(output, pools, market_pool, taiwan_time, latest_trade_date):
+    """寫戰報、快取與日誌；乾跑寫摘要後結束，正式執行交給 git_sync。新舊池共用。
+    market_pool 為未截斷的全市場命中清單（低分股快取以它為準）。"""
+    global _stocks_processed_count
+    _dry = is_dry_run()
+    if _dry:
+        output["dry_run"] = True
+    report_digest = None
+    if not _dry and output.get("pool_scheme") == "2027Q1":
+        import hashlib
+        raw = json.dumps(output, ensure_ascii=False, indent=2, allow_nan=False).replace("\n", os.linesep).encode()
+        with open(out_path("plum_blossom_data.json"), "wb") as f:
+            f.write(raw)
+        report_digest = hashlib.sha256(raw).hexdigest()
+    else:
+        with open(out_path("plum_blossom_data.json"), 'w', encoding='utf-8') as f:
+            json.dump(output, f, ensure_ascii=False, indent=2)
+
+    _save_cache_to_disk()
+    print(f"  - 💾 快取最終寫盤完成，共 {len(_finmind_cache)} 筆（下次執行可直接命中）")
+
+    # 🆕 V8.8 PLAN H：寫入低分股預篩快取（供下次排程跳過 strength_score < 15 的個股）
+    _ts_now = time.time()
+    _new_result_cache = {
+        s["stock_id"]: {"strength_score": s.get("strength_score", 0), "ts": _ts_now}
+        for s in market_pool
+    }
+    try:
+        with open(out_path(RESULT_CACHE_FILE), 'w', encoding='utf-8') as f:
+            json.dump(_new_result_cache, f, ensure_ascii=False)
+        print(f"  - 💾 低分股快取寫盤完成，共 {len(_new_result_cache)} 筆")
+    except Exception:
+        print("  - ⚠️ 低分股快取寫盤失敗（不影響主流程）")
+
+    _stocks_processed_count = sum(len(v) for v in pools.values())
+
+    stats, ratio = output["dashboard_stats"], output["dashboard_stats"]["action_ratio"]
+    _write_log_report(taiwan_time, stocks_processed=_stocks_processed_count, status="Success",
+                      **({"report_sha256": report_digest} if report_digest is not None else {}))
+
+    print(f"\n🎉 掃描完成！本次共消耗 FinMind API {_api_calls_count} 次（快取命中 {_cache_hits_count} 次）")
+    print(f"   {RADAR_VERSION} 儀表板數據：產業 {len(stats['industry_distribution'])} 類、魚池多空 {ratio['buy']}/{ratio['watch']}、處理 {_stocks_processed_count} 檔")
+
+    # 🧪 乾跑：寫摘要後結束，不呼叫 git_sync、不寫 push_status
+    if _dry:
+        _finish_dry_run(output, "Success", latest_trade_date=latest_trade_date)
+        return
+
+    # 🆕 V7.9：本地執行時自動呼叫 git_sync.py 推送戰報
+    if not os.environ.get("GITHUB_ACTIONS"):
+        push_status = "OK"
+        try:
+            git_sync_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "git_sync.py")
+            # 逾時需涵蓋 git_sync 的推送鎖等待（最多 180 秒）＋ 實際推送時間
+            result = subprocess.run([sys.executable, git_sync_path, "--entry", "Daily"], check=False, timeout=SYNC_TIMEOUT_SECONDS)
+            if result.returncode != 0:
+                push_status = "FAILED"
+                print(f"  ⚠️ 戰報已產出，交付未完成（git_sync.py 結束碼 {result.returncode}）；請勿重跑本程式，待獨立核准後接手")
+        except subprocess.TimeoutExpired:
+            push_status = "TIMEOUT"
+            print(f"  ⚠️ git_sync.py 超過 {SYNC_TIMEOUT_SECONDS} 秒未完成，交付狀態不明；先做恢復檢查，勿重跑本程式")
+        except Exception as e:
+            push_status = "ERROR"
+            print(f"  ⚠️ 戰報已產出，git_sync.py 呼叫失敗：{e}")
+        _write_push_status(push_status, taiwan_time)
+        return 0 if push_status == "OK" else EXIT_DELIVERY_OPEN
+
+
+def _pool_scheme():
+    """本次執行的魚池版本。正式執行只看 config；環境變數只在乾跑有效。"""
+    from factory import config as C, pool_keys as K
+    scheme = C.RADAR_POOL_SCHEME
+    if is_dry_run():
+        scheme = os.environ.get("RADAR_POOL_SCHEME") or scheme
+    if scheme not in (None, K.POOL_SCHEME):
+        raise ValueError(f"未知 RADAR_POOL_SCHEME：{scheme!r}")
+    return scheme
+
+
 def main():
-    global _finmind_cache, _api_calls_count, _cache_hits_count, _stocks_processed_count, _SCORE_FACTOR
+    global _finmind_cache, _SCORE_FACTOR, _finmind_stop
+    global _dry_started_at, _dry_ocean_sha_before
+
+    _dry = is_dry_run()
+    if _dry:
+        from factory.warehouse.paths import sha256_of, out_dir, input_dir
+        _dry_started_at = (datetime.utcnow() + timedelta(hours=8)).strftime("%Y-%m-%d %H:%M:%S")
+        _dry_ocean_sha_before = sha256_of(_dry_ocean_source())
+        print(f"🧪 乾跑模式：輸出 → {out_dir()}；唯讀輸入 ← {input_dir()}（不寫記憶海、不推送）")
 
     # 讀取手動強制執行標籤
     force_run_flag = os.environ.get("FORCE_RUN") == "true"
 
     # 🆕 V7.9：例假日檢查（台灣時間，週六=5、週日=6 自動跳出）
     _check_time = datetime.utcnow() + timedelta(hours=8)
-    if _check_time.weekday() >= 5:
+    if _check_time.weekday() >= 5 and not _dry:   # 乾跑略過週末檢查（v3 §14）
         day_name = "週六" if _check_time.weekday() == 5 else "週日"
         if force_run_flag:
             print(f"⚠️ [例外狀況] 今日為 {day_name}（{_check_time.strftime('%Y-%m-%d')}），但偵測到指揮官強制執行指令，系統繞過休市檢查。")
@@ -831,8 +1009,8 @@ def main():
     # ── 載入本地快取（含 TTL 清理） ─────────────────────────────────────
     # 🆕 V7.8：啟動時自動清除超過 CACHE_TTL_HOURS 的過期資料
     try:
-        if os.path.exists(CACHE_FILE):
-            with open(CACHE_FILE, 'r', encoding='utf-8') as f:
+        if os.path.exists(in_path(CACHE_FILE)):
+            with open(in_path(CACHE_FILE), 'r', encoding='utf-8') as f:
                 raw_cache = json.load(f)
             cutoff = datetime.utcnow() - timedelta(hours=CACHE_TTL_HOURS)
             cleaned = {}
@@ -857,8 +1035,8 @@ def main():
     # 🆕 V8.8 PLAN H：載入前日低分股快取（TTL 24h）
     _result_cache: dict = {}
     try:
-        if os.path.exists(RESULT_CACHE_FILE):
-            with open(RESULT_CACHE_FILE, 'r', encoding='utf-8') as f:
+        if os.path.exists(in_path(RESULT_CACHE_FILE)):
+            with open(in_path(RESULT_CACHE_FILE), 'r', encoding='utf-8') as f:
                 _rc_raw = json.load(f)
             _cutoff_ts = time.time() - 86400  # 24 小時
             _result_cache = {k: v for k, v in _rc_raw.items()
@@ -871,6 +1049,14 @@ def main():
     today_str = taiwan_time.strftime("%Y-%m-%d")
     start_30d = (taiwan_time - timedelta(days=45)).strftime("%Y-%m-%d")
     start_60d = (taiwan_time - timedelta(days=90)).strftime("%Y-%m-%d")
+
+    # 🧭 2027Q1 新魚池（config.RADAR_POOL_SCHEME；None＝V9.9 舊池，以下所有 q1 分支皆不執行）
+    q1 = None
+    if _pool_scheme():
+        from factory.line.report_2027q1 import Report2027Q1
+        _finmind_stop = ""
+        q1 = Report2027Q1(sys.modules[__name__], today_str)
+        print(f"  - 🧭 魚池版本 2027Q1：季度名單 {'缺漏或無效，精選退回無訊號' if q1.wl['fallback'] else q1.wl['quarter']}")
 
     # 🆕 V8.9 任務3：大盤環境判定（^TWII vs MA60）→ 設定縮倉門檻與降權因子
     market_regime = _calc_market_regime()
@@ -886,8 +1072,8 @@ def main():
     # =====================================================================
     df_info = None
     try:
-        if os.path.exists(INFO_CACHE_FILE):
-            with open(INFO_CACHE_FILE, 'r', encoding='utf-8') as f:
+        if os.path.exists(in_path(INFO_CACHE_FILE)):
+            with open(in_path(INFO_CACHE_FILE), 'r', encoding='utf-8') as f:
                 info_cache = json.load(f)
             cache_date_str = info_cache.get("date", "2000-01-01")
             cache_date = datetime.strptime(cache_date_str, "%Y-%m-%d")
@@ -900,10 +1086,11 @@ def main():
 
     if df_info is None or df_info.empty:
         print("  - 📋 TaiwanStockInfo 快取已過期或不存在，重新抓取...")
-        df_info = fetch_finmind("TaiwanStockInfo", "2020-01-01", today_str, "")
+        df_info = fetch_finmind("TaiwanStockInfo", "2020-01-01", today_str, "", 
+                                allow=(lambda used: q1.budget.allow(used, 1)) if q1 else None)
         if not df_info.empty:
             try:
-                with open(INFO_CACHE_FILE, 'w', encoding='utf-8') as f:
+                with open(out_path(INFO_CACHE_FILE), 'w', encoding='utf-8') as f:
                     json.dump({
                         "date": today_str,
                         "data": df_info.to_dict('records')
@@ -914,6 +1101,8 @@ def main():
 
     if df_info is None or df_info.empty:
         print("❌ 無法取得股票清單，終止執行")
+        if _dry:
+            _finish_dry_run(None, "Failed-NoInfo", exit_code=EXIT_NOT_PRODUCED)
         return EXIT_NOT_PRODUCED
 
     name_map = dict(zip(df_info['stock_id'].astype(str), df_info['stock_name']))
@@ -926,8 +1115,8 @@ def main():
     yf_sector_map   = {}
     try:
         yf_info_cache = {}
-        if os.path.exists(YF_INFO_CACHE_FILE):
-            with open(YF_INFO_CACHE_FILE, 'r', encoding='utf-8') as f:
+        if os.path.exists(in_path(YF_INFO_CACHE_FILE)):
+            with open(in_path(YF_INFO_CACHE_FILE), 'r', encoding='utf-8') as f:
                 yf_info_cache = json.load(f)
             cache_age = (taiwan_time - datetime.strptime(
                 yf_info_cache.get("date", "2000-01-01"), "%Y-%m-%d")).days
@@ -953,7 +1142,7 @@ def main():
             except Exception:
                 pass
         try:
-            with open(YF_INFO_CACHE_FILE, 'w', encoding='utf-8') as f:
+            with open(out_path(YF_INFO_CACHE_FILE), 'w', encoding='utf-8') as f:
                 json.dump({"date": today_str,
                            "industry": yf_industry_map,
                            "sector":   yf_sector_map}, f, ensure_ascii=False)
@@ -962,8 +1151,8 @@ def main():
             pass
 
     history = {}
-    if os.path.exists(HISTORY_FILE):
-        with open(HISTORY_FILE, 'r', encoding='utf-8') as f:
+    if os.path.exists(in_path(HISTORY_FILE)):
+        with open(in_path(HISTORY_FILE), 'r', encoding='utf-8') as f:
             history = json.load(f)
 
     print("🚢 正在掃描全市場 (精準狙擊模式)...")
@@ -983,6 +1172,8 @@ def main():
     core_sids.extend(passive_sids)
     # 🔗 V9.7 題材觀察池同理（純展示，不進市場掃描）
     core_sids.extend(_theme_watch_sids())
+    if q1:
+        core_sids = q1.price_sids()
 
     all_sids = list(set(market_sids + core_sids))
 
@@ -1053,6 +1244,8 @@ def main():
         print("   • log_report 狀態改 Failed-NoData，看板與 moly.py 將據此告警")
         print("=" * 60)
         _write_log_report(taiwan_time, stocks_processed=0, status="Failed-NoData")
+        if _dry:
+            _finish_dry_run(None, "Failed-NoData", exit_code=EXIT_NOT_PRODUCED)
         return EXIT_NOT_PRODUCED
 
     # 🛡️ V9.5：全市場最新交易日（眾數），供停牌／資料落後守門比對
@@ -1070,6 +1263,7 @@ def main():
     yf_skipped_chip = 0   # 🆕 V9.0 A1：籌碼方向閘門攔截數
     yf_skipped_rsi = 0    # 🆕 V9.0 A2：追高防護攔截數
     yf_skipped_stale = 0  # 🆕 V9.5：停牌／資料落後守門攔截數
+    yf_skipped_vol = yf_skipped_ma30 = 0
 
     for sid in set(market_sids):
         # 🆕 V8.8 PLAN H：前日低分股預篩（strength_score < 15 直接略過）
@@ -1089,11 +1283,13 @@ def main():
 
             # 第一關：量能門檻（V8.9 任務3：依大盤環境動態調整，多頭2000/中性2500/空頭3000）
             if vol_lots_yf < VOL_THRESHOLD:
+                yf_skipped_vol += 1
                 continue
 
             # 第二關：收盤 > MA30（趨勢確認）
             ma30_yf = float(df_yf['Close'].rolling(window=30).mean().iloc[-1])
             if close_yf <= ma30_yf:
+                yf_skipped_ma30 += 1
                 continue
 
             # 第三關：收盤 >= MA5（action 前置預判）
@@ -1110,7 +1306,12 @@ def main():
                 continue
 
             yf_passed_filter += 1
-            df_i = fetch_finmind("TaiwanStockInstitutionalInvestorsBuySell", start_30d, today_str, sid)
+            if q1:
+                df_i, blocked = q1.fetch_momentum(start_30d, sid)
+                if blocked:   # 沒有籌碼資料就不能過 A1，不入池
+                    continue
+            else:
+                df_i = fetch_finmind("TaiwanStockInstitutionalInvestorsBuySell", start_30d, today_str, sid)
             time.sleep(0.2)
 
             ind = industry_map.get(sid, "未知產業")
@@ -1146,7 +1347,7 @@ def main():
     today_ocean_sids = [s['stock_id'] for s in market_pool]
 
     new_history, promoted_sids, guard = merge_ocean_history(history, today_ocean_sids, today_str)
-    for sid in promoted_sids:
+    for sid in ([] if q1 else promoted_sids):   # 2027Q1 無猛虎池
         if sid not in POOL_SETTINGS["🐅 三日成猛虎水池"]:
             POOL_SETTINGS["🐅 三日成猛虎水池"].append(sid)
 
@@ -1165,7 +1366,8 @@ def main():
     # 🆕 V9.3 姊夫爆發小魚池：貴金屬 ETF 固定池（V9.2 動態篩選已移除）
     # =====================================================================
     POOL_SETTINGS["🔥 姊夫爆發小魚池"] = list(JIEFU_ETF_POOL)
-    print(f"  - 🔥 姊夫魚池（V9.3 ETF固定池：貴金屬 4 檔）：{JIEFU_ETF_POOL}"
+    if not q1:
+        print(f"  - 🔥 姊夫魚池（V9.3 ETF固定池：貴金屬 4 檔）：{JIEFU_ETF_POOL}"
           f"｜停損停利依商品分級、訊號採技術雙確認（不吃法人條件）")
 
     if guard and guard[0] == "shrank":
@@ -1173,8 +1375,24 @@ def main():
     elif guard and guard[0] == "empty_day":
         print(f"  - 🛡️ 汪洋大魚 0 支：記憶海保留既有累計 {len(new_history)} 支，本日無新增")
 
-    with open(HISTORY_FILE, 'w', encoding='utf-8') as f:
+    # 🧪 乾跑：合併結果寫 ocean_history.preview.json，正式記憶海不動（G9 以 SHA-256 驗證）
+    with open(out_path(OCEAN_PREVIEW_FILE if _dry else HISTORY_FILE), 'w', encoding='utf-8') as f:
         json.dump(new_history, f, ensure_ascii=False, indent=2)
+
+    if q1:
+        output = {
+            "last_updated": taiwan_time.strftime("%Y/%m/%d %H:%M"),
+            **q1.build(
+                dfs=valid_dfs, latest=latest_trade_date, market_pool=market_pool, history=new_history,
+                regime=market_regime, name_map=name_map, industry_map=industry_map, market_map=market_map,
+                yf_ind=yf_industry_map, yf_sec=yf_sector_map, start_30d=start_30d, start_60d=start_60d,
+                gates={"entered": yf_passed_filter,   # 通過四關粗篩、進入籌碼精篩的檔數
+                       "coarse": {"vol": yf_skipped_vol, "ma30": yf_skipped_ma30, "ma5": yf_skipped_ma5,
+                                  "volratio": yf_skipped_volratio},
+                       "gates": {"chip": yf_skipped_chip, "rsi": yf_skipped_rsi, "stale": yf_skipped_stale}}),
+            "api_cost_estimate": f"本次執行約消耗 {_api_calls_count} 次 FinMind API（快取節省不計入）",
+        }
+        return _publish_report(output, output["pools"], market_pool, taiwan_time, latest_trade_date)
 
     # =====================================================================
     # 🎯 V7.5 魚池監控段
@@ -1306,27 +1524,12 @@ def main():
     industry_dist = [{'industry': k, 'count': v}
                      for k, v in sorted(industry_counter.items(), key=lambda x: -x[1])[:12]]
 
-    # 🃏 被動卡娃魚池為純展示池，與汪洋大魚一併排除於多空/健康度統計外
-    _stats_exclude = {"🌊 汪洋大魚", PASSIVE_KAWA_POOL_NAME}
-    # 🆕 V9.3：姊夫池已改為貴金屬 ETF（含反向 ETF），其「買入加碼」代表偏向金價下跌，
-    #    與個股多空語意不同，故額外排除於全域多空比之外（池內健康度仍保留可看訊號數）。
-    _global_ratio_exclude = _stats_exclude | {"🔥 姊夫爆發小魚池"}
-    named_stocks = []
-    for pname, pstocks in final_data_structure.items():
-        if pname not in _global_ratio_exclude:
-            named_stocks.extend(pstocks)
-    buy_n = sum(1 for s in named_stocks if s.get('action') == '買入加碼')
-    watch_n = len(named_stocks) - buy_n
-
-    pool_buy_stats = {}
-    for pname, pstocks in final_data_structure.items():
-        if pstocks and pname not in _stats_exclude:
-            buy_p = sum(1 for s in pstocks if s.get('action') == '買入加碼')
-            pool_buy_stats[pname] = {'total': len(pstocks), 'buy': buy_p}
+    # 現行產出仍用舊池。Q1 建表接軌時由產出端明傳 pool_scheme。
+    action_ratio, pool_buy_stats = _dashboard_signal_stats(final_data_structure)
 
     dashboard_stats = {
         'industry_distribution': industry_dist,
-        'action_ratio': {'buy': buy_n, 'watch': watch_n},
+        'action_ratio': action_ratio,
         'pool_buy_stats': pool_buy_stats,
         'ocean_total': len(market_pool),
     }
@@ -1340,50 +1543,7 @@ def main():
         "theme_watch": theme_watch_out,   # 🔗 V9.7 題材觀察池（display-only）
         "pool_meta": _build_pool_meta(),  # 🏗️ V9.8 四層＋標記（layer／display_name／priority）
     }
-    with open("plum_blossom_data.json", 'w', encoding='utf-8') as f:
-        json.dump(output, f, ensure_ascii=False, indent=2)
-
-    _save_cache_to_disk()
-    print(f"  - 💾 快取最終寫盤完成，共 {len(_finmind_cache)} 筆（下次執行可直接命中）")
-
-    # 🆕 V8.8 PLAN H：寫入低分股預篩快取（供下次排程跳過 strength_score < 15 的個股）
-    _ts_now = time.time()
-    _new_result_cache = {
-        s["stock_id"]: {"strength_score": s.get("strength_score", 0), "ts": _ts_now}
-        for s in market_pool
-    }
-    try:
-        with open(RESULT_CACHE_FILE, 'w', encoding='utf-8') as f:
-            json.dump(_new_result_cache, f, ensure_ascii=False)
-        print(f"  - 💾 低分股快取寫盤完成，共 {len(_new_result_cache)} 筆")
-    except Exception:
-        print("  - ⚠️ 低分股快取寫盤失敗（不影響主流程）")
-
-    _stocks_processed_count = sum(len(v) for v in final_data_structure.values())
-
-    _write_log_report(taiwan_time, stocks_processed=_stocks_processed_count, status="Success")
-
-    print(f"\n🎉 掃描完成！本次共消耗 FinMind API {_api_calls_count} 次（快取命中 {_cache_hits_count} 次）")
-    print(f"   {RADAR_VERSION} 儀表板數據：產業 {len(industry_dist)} 類、魚池多空 {buy_n}/{watch_n}、處理 {_stocks_processed_count} 檔")
-
-    # 🆕 V7.9：本地執行時自動呼叫 git_sync.py 推送戰報
-    if not os.environ.get("GITHUB_ACTIONS"):
-        push_status = "OK"
-        try:
-            git_sync_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "git_sync.py")
-            # 逾時需涵蓋 git_sync 的推送鎖等待（最多 180 秒）＋ 實際推送時間
-            result = subprocess.run([sys.executable, git_sync_path, "--entry", "Daily"], check=False, timeout=SYNC_TIMEOUT_SECONDS)
-            if result.returncode != 0:
-                push_status = "FAILED"
-                print(f"  ⚠️ 戰報已產出，交付未完成（git_sync.py 結束碼 {result.returncode}）；請勿重跑本程式，待獨立核准後接手")
-        except subprocess.TimeoutExpired:
-            push_status = "TIMEOUT"
-            print(f"  ⚠️ git_sync.py 超過 {SYNC_TIMEOUT_SECONDS} 秒未完成，交付狀態不明；先做恢復檢查，勿重跑本程式")
-        except Exception as e:
-            push_status = "ERROR"
-            print(f"  ⚠️ 戰報已產出，git_sync.py 呼叫失敗：{e}")
-        _write_push_status(push_status, taiwan_time)
-        return 0 if push_status == "OK" else EXIT_DELIVERY_OPEN
+    return _publish_report(output, final_data_structure, market_pool, taiwan_time, latest_trade_date)
 
 
 if __name__ == "__main__":

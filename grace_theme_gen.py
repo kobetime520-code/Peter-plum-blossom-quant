@@ -25,6 +25,10 @@ else:
 
 import json
 import hashlib
+from factory import pool_keys as K
+from factory.line.theme_heat import (_ret, theme_heat as _theme_heat,
+                                     theme_index_returns as _theme_index_returns,
+                                     correlation_matrix as _correlation_matrix)   # 2027Q1 L6：本體移入 factory，單一正本
 from datetime import datetime, timezone, timedelta
 
 TW_TZ = timezone(timedelta(hours=8))
@@ -35,7 +39,6 @@ PASSIVE_THEME = "被動元件"
 
 LINK_THRESHOLD = 0.6      # 相關係數絕對下限
 LINK_MARGIN = 0.15        # 須高於當日全題材兩兩平均相關的幅度（大盤齊漲齊跌時自動拉高門檻）
-MIN_LINK_POINTS = 10      # 相關係數至少需要的日報酬筆數
 
 # 供應鏈順序（上游材料 → 元件 → 封測 → 系統 → 應用），主題鏈內依此排列
 CHAIN_ORDER = ["特用化學", "CCL/PCB/玻纖布/樹脂", PASSIVE_THEME, "記憶體/HDD",
@@ -183,89 +186,6 @@ def _make_card(s: dict, subcat: str, theme: str) -> dict:
 
 
 # ─────────────────────────── 題材熱度與連動（純函式，供 tests 斷言） ───────────────────────────
-def _ret(closes: list, n: int):
-    """近 n 日報酬（%）；資料不足回傳 None。"""
-    if len(closes) <= n or not closes[-1 - n]:
-        return None
-    return round((closes[-1] / closes[-1 - n] - 1) * 100, 2)
-
-
-def _daily_returns(closes: list) -> list:
-    return [closes[i] / closes[i - 1] - 1 for i in range(1, len(closes)) if closes[i - 1]]
-
-
-def _theme_index_returns(stocks: list, n_days: int = 20) -> list:
-    """題材等權日報酬：取各股近 n_days 筆日報酬，依尾端對齊後逐日平均；不足 n_days 筆的個股不納入。"""
-    series = []
-    for s in stocks:
-        closes = [c for c in (s.get("closes_21d") or []) if isinstance(c, (int, float))]
-        r = _daily_returns(closes)
-        if len(r) >= n_days:
-            series.append(r[-n_days:])
-    if not series:
-        return []
-    return [sum(col) / len(col) for col in zip(*series)]
-
-
-def _pearson(a: list, b: list):
-    n = min(len(a), len(b))
-    if n < MIN_LINK_POINTS:
-        return None
-    a, b = a[-n:], b[-n:]
-    ma, mb = sum(a) / n, sum(b) / n
-    va = sum((x - ma) ** 2 for x in a)
-    vb = sum((y - mb) ** 2 for y in b)
-    if va == 0 or vb == 0:
-        return None
-    cov = sum((x - ma) * (y - mb) for x, y in zip(a, b))
-    return round(cov / (va * vb) ** 0.5, 3)
-
-
-def _theme_heat(stocks: list) -> dict:
-    """
-    題材熱度。廣度＝收盤 ≥ MA5 的比例；ret_5d＝成分股近 5 日報酬平均。
-      升溫：廣度 ≥ 60% 且 ret_5d > 0
-      降溫：廣度 ≤ 30% 且 ret_5d < 0
-      其餘：盤整（含資料不足）
-    heat（0～100 參考分）＝廣度 50% ＋ 平均評分 30% ＋ 5 日報酬（±10% 截斷）20%
-    """
-    valid = [s for s in stocks
-             if isinstance(s.get("close"), (int, float)) and isinstance(s.get("ma5"), (int, float))]
-    total = len(stocks)
-    if not valid:
-        return {"status": "盤整", "heat": 0, "breadth": 0.0, "buy_n": 0, "total": total,
-                "avg_score": 0, "ret_5d": None, "ret_20d": None}
-    above = sum(1 for s in valid if s["ma5"] > 0 and s["close"] >= s["ma5"])
-    breadth = above / len(valid)
-    avg_score = sum(s.get("strength_score", 0) for s in valid) / len(valid)
-    r5 = [x for x in (_ret(s.get("closes_21d") or [], 5) for s in valid) if x is not None]
-    r20 = [x for x in (_ret(s.get("closes_21d") or [], 20) for s in valid) if x is not None]
-    ret_5d = round(sum(r5) / len(r5), 2) if r5 else None
-    ret_20d = round(sum(r20) / len(r20), 2) if r20 else None
-    if ret_5d is not None and breadth >= 0.6 and ret_5d > 0:
-        status = "升溫"
-    elif ret_5d is not None and breadth <= 0.3 and ret_5d < 0:
-        status = "降溫"
-    else:
-        status = "盤整"
-    r5c = max(-10.0, min(10.0, ret_5d or 0.0))
-    heat = round(breadth * 50 + avg_score * 0.3 + (r5c + 10) * 1.0)
-    return {"status": status, "heat": max(0, min(100, heat)), "breadth": round(breadth, 3),
-            "buy_n": sum(1 for s in valid if s.get("action") == "買入加碼"), "total": total,
-            "avg_score": round(avg_score, 1), "ret_5d": ret_5d, "ret_20d": ret_20d}
-
-
-def _correlation_matrix(index_returns: dict) -> dict:
-    """各題材等權日報酬的 Pearson 相關矩陣（尾端對齊；筆數不足 MIN_LINK_POINTS 的題材不列入）。"""
-    names = [k for k, v in index_returns.items() if len(v) >= MIN_LINK_POINTS]
-    if len(names) < 2:
-        return {"names": names, "matrix": [[None] * len(names) for _ in names]}
-    n = min(len(index_returns[k]) for k in names)
-    aligned = {k: index_returns[k][-n:] for k in names}
-    matrix = [[1.0 if a == b else _pearson(aligned[a], aligned[b]) for b in names] for a in names]
-    return {"names": names, "matrix": matrix}
-
-
 def _link_threshold(corr: dict) -> tuple:
     """
     自適應連動門檻 = max(LINK_THRESHOLD, 全題材兩兩平均 ρ ＋ LINK_MARGIN)。
@@ -325,6 +245,21 @@ def _block_hash(prev_hash: str, name: str, src_date: str, heat: int) -> str:
     return hashlib.sha256(f"{prev_hash}|{name}|{src_date}|{heat}".encode("utf-8")).hexdigest()[:10]
 
 
+def _passive_source(plum: dict):
+    """
+    2027Q1 L1（RT5）：被動元件來源卡片，同時相容新舊戰報格式。
+      舊格式（無 pool_scheme，V9.8 以前）：pools["🃏 被動卡娃魚池"]
+      新格式（pool_scheme="2027Q1"，12-31 晚起）：卡娃移出 pools，改為 theme_watch["被動元件"]["stocks"]（卡片仍帶 tier）
+    先核對世代與池鍵，缺資料回 []，由 main 終止。
+    回傳 (卡片清單, 是否來自 theme_watch)。
+    """
+    if K.validate_pool_scheme(plum) is None:
+        return (plum.get("pools") or {}).get(PASSIVE_POOL) or [], False
+    body = (plum.get("theme_watch") or {}).get(PASSIVE_THEME) or {}
+    stocks = body.get("stocks") if isinstance(body, dict) else None
+    return (stocks or []), bool(stocks)
+
+
 def main():
     now_tw = datetime.now(TW_TZ)
     print("🎯 Grace 題材分析產生器 V2.0（多題材＋題材鏈）啟動...")
@@ -335,10 +270,12 @@ def main():
         print(f"❌ 無法讀取 {PLUM_FILE}：{e}")
         return
 
-    passive = plum.get("pools", {}).get(PASSIVE_POOL, [])
+    passive, _passive_in_tw = _passive_source(plum)
     if not passive:
-        print("❌ plum 中無被動卡娃魚池資料，終止。")
+        print("❌ plum 中無被動卡娃魚池資料（舊鍵與 theme_watch「被動元件」皆無），終止。")
         return
+    if _passive_in_tw:
+        print("ℹ️ 2027Q1 新格式戰報：被動元件改讀 theme_watch「被動元件」。")
 
     # 🛡️ V1.1（2026-09-17 稽核）：拒吃壞戰報
     #    2026-09-16 radar 全市場下載整批失敗，仍產出全「無資料」戰報並推上線；
@@ -366,6 +303,8 @@ def main():
                            "subcat_of": lambda s: SUBCAT.get(str(s.get("stock_id", "")), "被動元件")}}
     tw = plum.get("theme_watch") or {}
     for tname, tcfg in tw.items():
+        if tname == PASSIVE_THEME:   # 2027Q1 新格式：被動元件已由 _passive_source 處理，避免重複
+            continue
         stocks = tcfg.get("stocks", [])
         if not stocks or not _is_plum_usable(stocks)[0]:
             print(f"⚠️ 題材「{tname}」來源資料無效，本次略過。")
@@ -377,6 +316,18 @@ def main():
         print("ℹ️ 來源戰報尚無 theme_watch（radar.py < V9.7），僅產出被動元件題材。")
 
     heat = {k: _theme_heat(v["stocks"]) for k, v in raw.items()}
+    if _passive_in_tw:
+        # 題材宇宙只提供影子訊號，不能把 line_action 算進正式買入。
+        upstream = plum.get("theme_heat") or {}
+        for name, data in heat.items():
+            source = upstream.get(name) or {}
+            for src, dst in (("state", "status"), ("score", "heat"),
+                             ("breadth", "breadth"), ("ret5", "ret_5d")):
+                if source.get(src) is not None:
+                    data[dst] = source[src]
+            data["buy_n"] = 0
+            data["line_buy_n"] = sum(1 for s in raw[name]["stocks"]
+                                     if s.get("line_action") == "買入加碼" and not s.get("signal_paused"))
     idx_ret = {k: _theme_index_returns(v["stocks"]) for k, v in raw.items()}
     corr = _correlation_matrix(idx_ret)
     link_thr, mean_corr = _link_threshold(corr)
@@ -430,6 +381,7 @@ def main():
 
     report = {
         "version": "V2.0",
+        **({"pool_scheme": K.POOL_SCHEME} if _passive_in_tw else {}),
         "last_updated": now_tw.strftime("%Y-%m-%d %H:%M（自動排程）"),
         "analyst": "Grace（題材面研究員）",
         "theme": "多題材（被動元件＋六大題材）",

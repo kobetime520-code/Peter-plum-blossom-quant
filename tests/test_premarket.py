@@ -23,6 +23,7 @@ sys.path.insert(0, ROOT)
 
 import radar
 import premarket as pm
+from factory import pool_keys as K
 
 _checks = 0
 
@@ -202,11 +203,19 @@ def main():
     print("\n── ⑧ 戰報格式：不是本版的格式就拒絕 ──")
     ok(_refused(pm.check_report, report, radar.POOL_LAYERS) == "", "既有格式放行")
     ok(all("pools" in _refused(pm.check_report, dict(report, pools=x), radar.POOL_LAYERS) for x in (None, [], ["🌊 汪洋大魚"], True, 0, "", {})), "pools 不是有內容的物件 → 拒絕")
-    ok(all("pool_scheme" in _refused(pm.check_report, dict(report, pool_scheme=x), radar.POOL_LAYERS) for x in (None, "", 0, "2027Q1", "2027Q2")), "出現 pool_scheme（含 null）→ 拒絕")
+    ok(all("pool_scheme" in _refused(pm.check_report, dict(report, pool_scheme=x), radar.POOL_LAYERS) for x in (None, "", 0, "2027Q1", "2027Q2")), "舊魚池卻帶 pool_scheme（含 null）→ 拒絕")
     ok("schema_version" in _refused(pm.check_report, dict(report, schema_version="x"), radar.POOL_LAYERS), "出現 schema_version → 拒絕")
-    ok("🧭 季度精選" in _refused(pm.check_report, dict(report, pools={**report["pools"], "🧭 季度精選": []}), radar.POOL_LAYERS), "有不認得的魚池 → 拒絕並指出名稱")
+    ok(K.KEY_QUARTER in _refused(pm.check_report, dict(report, pools={**report["pools"], K.KEY_QUARTER: []}), radar.POOL_LAYERS), "舊格式混入新魚池 → 拒絕並指出名稱")
+    ok("亂寫的池" in _refused(pm.check_report, dict(report, pools={**report["pools"], "亂寫的池": []}), radar.POOL_LAYERS), "有不認得的魚池 → 拒絕並指出名稱")
     ok(all(_refused(pm.check_report, dict(report, pools={"🌊 汪洋大魚": x}), radar.POOL_LAYERS) for x in (None, "卡", {"a": 1}, [1])), "魚池內容不是卡片清單 → 拒絕")
     ok(all(_refused(pm.check_report, x, radar.POOL_LAYERS) for x in ([], None, "x", dict(report, theme_watch=[]))), "最外層或 theme_watch 不是物件 → 拒絕")
+    q1 = dict(report, pool_scheme=K.POOL_SCHEME, schema_version=K.SCHEMA_VERSION, pools={K.KEY_QUARTER: [], K.KEY_SELF: []}, theme_watch={})
+    q1_no = lambda **kw: _refused(pm.check_report, dict(q1, **kw), radar.POOL_LAYERS)
+    ok(q1_no() == "", "完整的 2027Q1 格式放行，分層不看傳入的舊池")
+    ok("pool_scheme" in q1_no(schema_version="x"), "2027Q1 但 schema_version 不對 → 拒絕")
+    ok("亂寫的池" in q1_no(pools={**q1["pools"], "亂寫的池": []}), "2027Q1 有不認得的魚池 → 拒絕並指出名稱")
+    ok(all(q1_no(pools={K.KEY_QUARTER: x}) for x in (None, "卡", {"a": 1}, [1])) and all(q1_no(pools=x) for x in (None, [], {})), "2027Q1 的魚池內容不對 → 拒絕")
+    ok(q1_no(theme_watch=[]) != "", "2027Q1 的 theme_watch 不是物件 → 拒絕")
     ok("pool_scheme" in _refused(_brief, dict(report, pool_scheme=None), ocean, {}, "2026-12-11"), "組簡報時也會檢查，不只主程式")
 
     print("\n── ⑨ 主程式：退出碼、不覆寫、不留暫存檔 ──")

@@ -1,0 +1,8 @@
+# test_quarter_pool.py 以原始位元組比對這些檔案的 SHA-256；固定 LF，避免 Windows 取出時換成 CRLF 而誤報
+factory/line/concentration.py text eol=lf
+factory/qc/exclusion.py text eol=lf
+factory/qc/liquidity.py text eol=lf
+factory/warehouse/api_budget.py text eol=lf
+factory/warehouse/calendar.py text eol=lf
+tests/test_l3_common.py text eol=lf
+tests/test_2027q1_p0_expectations.py text eol=lf

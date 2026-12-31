@@ -14,8 +14,11 @@ aftersales/replay_loader.py — V9.9 歷史訊號回測：git 歷史戰報 → �
   4. 同一訊號日多個 commit 取最新一筆（git log 由新到舊，先見者保留）
   5. 每張卡片一列；`theme_watch`（戰報頂層，2026-10-19 起）另行展開，pool_key＝"theme_watch"
 
-primary_pool：戰報卡片已有該鍵（V9.8 起）即沿用；否則以 radar.POOL_PRIORITY／POOL_LAYERS 重算
-（與 radar._assign_primary_pool 同規則：優先序小者勝，同序依 POOL_LAYERS 宣告順序，猛虎 tag 層不競逐）。
+primary_pool：戰報卡片已有該鍵（V9.8 起）即沿用；否則依戰報 pool_scheme 選常數重算
+（與 radar._assign_primary_pool 同規則：優先序小者勝，同序依 POOL_LAYERS 宣告順序，猛虎 tag 層不競逐）：
+  - 無 pool_scheme（V9.8 以前舊戰報，含 12-30 以前）→ factory.pool_keys.LEGACY_POOL_LAYERS／LEGACY_POOL_PRIORITY
+  - pool_scheme == "2027Q1"（12-31 起新戰報）→ factory.pool_keys.POOL_LAYERS／POOL_PRIORITY
+  （2027Q1 L1／RT6：若只換成新常數，舊卡主身分會全變 None，V9.9 回測無聲失真。）
 舊戰報的池鍵別名（自選觀察水域、汪洋大魚帶括號後綴）先正規化再套優先序；未知池鍵不參與競逐。
 
 用法：
@@ -32,17 +35,29 @@ _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _ROOT not in sys.path:
     sys.path.insert(0, _ROOT)
 
-# 只取常數，不執行 radar 主流程（radar 的 main() 只在 __main__ 下執行）
-from radar import POOL_LAYERS, POOL_PRIORITY, THEME_WATCH_POOL_KEY, PASSIVE_KAWA_POOL_NAME  # noqa: E402
+# 2027Q1 L1：常數改取自 factory.pool_keys（不再 import radar，免連帶載入 yfinance／requests）
+from factory.pool_keys import (  # noqa: E402
+    LEGACY_KEY_JIEFU, LEGACY_KEY_MAPLE, LEGACY_KEY_PESHEN, LEGACY_KEY_TESTER,
+    LEGACY_KEY_TIGER, LEGACY_KEY_OCEAN, LEGACY_KEY_KAWA, LEGACY_KEY_THEME_WATCH,
+    KEY_HEDGE, KEY_QUARTER, KEY_MOMENTUM, KEY_RESERVE, KEY_MIGRATION, KEY_UNIVERSE,
+    scheme_constants, validate_pool_scheme, POOL_SCHEME,
+)
+from factory.pool_keys import LEGACY_POOL_PRIORITY as POOL_PRIORITY  # noqa: E402  signal_backtest 的主結論池仍是舊池鍵
+THEME_WATCH_POOL_KEY = LEGACY_KEY_THEME_WATCH     # 新舊同鍵（"theme_watch"）
+PASSIVE_KAWA_POOL_NAME = LEGACY_KEY_KAWA
 
 REPORT_FILE = "plum_blossom_data.json"
 BUY = "買入加碼"
-OCEAN = "🌊 汪洋大魚"
-TIGER = "🐅 三日成猛虎水池"
-FIXED_POOLS = ("🔥 姊夫爆發小魚池", "🍁 楓大永動魚池", "🌟 彼神黃金魚池", "🔭 測試員觀察水域")
-DISPLAY_ONLY_POOLS = {PASSIVE_KAWA_POOL_NAME, THEME_WATCH_POOL_KEY}
+OCEAN = LEGACY_KEY_OCEAN
+TIGER = LEGACY_KEY_TIGER
+# 舊四池在前（順序不變）；2027Q1 新增季度精選（KEY_QUARTER）、避險（KEY_HEDGE）；自選與彼神同鍵，已含
+LEGACY_FIXED_POOLS = (LEGACY_KEY_JIEFU, LEGACY_KEY_MAPLE, LEGACY_KEY_PESHEN, LEGACY_KEY_TESTER)
+FIXED_POOLS = (*LEGACY_FIXED_POOLS, KEY_QUARTER, KEY_HEDGE)
+DISPLAY_ONLY_POOLS = {PASSIVE_KAWA_POOL_NAME, THEME_WATCH_POOL_KEY, KEY_UNIVERSE, KEY_RESERVE, KEY_MIGRATION}
+MOMENTUM_KEYS = {OCEAN, KEY_MOMENTUM}   # 舊汪洋＋新動能（不互相別名，見 _POOL_ALIASES 說明）
 
 # 舊戰報池鍵別名 → 現行池鍵（只影響 pool_norm 與 primary_pool 重算；pool_key 保留原文）
+# 注意：不得把 V9.8 舊鍵別名到 2027Q1 新鍵（語意不同，例如楓大≠精選）。
 _POOL_ALIASES = {
     "🔭 自選觀察水域": "🔭 測試員觀察水域",   # 07-07 前舊名
 }
@@ -53,6 +68,7 @@ COLUMNS = [
     "strength_score", "chip_signal", "inst_grade", "trend_quality", "vol_ratio", "volume",
     "rsi14", "close", "ma5", "stop_loss", "target_price",
     "regime", "score_factor", "rsi_ceiling", "is_display_only",
+    "pool_scheme", "legacy_pool", "signal_mode", "line_action", "is_shadow",
 ]
 _CARD_FIELDS = ["stock_name", "action", "signal_paused", "price_date", "strength_score",
                 "chip_signal", "inst_grade", "trend_quality", "vol_ratio", "volume",
@@ -126,9 +142,11 @@ def signal_date_of(report):
     return max(d for d, n in cnt.items() if n == top)
 
 
-def recompute_primary_pools(entries):
-    """entries: [(pool_key, card)] → {stock_id: 主身分池鍵（現行鍵名）或 None}。同 radar._assign_primary_pool 規則。"""
-    order = list(POOL_LAYERS)
+def recompute_primary_pools(entries, scheme=None):
+    """entries: [(pool_key, card)] → {stock_id: 主身分池鍵或 None}。同 radar._assign_primary_pool 規則。
+    scheme：戰報 pool_scheme；None（舊戰報）→ LEGACY 常數，"2027Q1" → 新常數。"""
+    pool_layers, pool_priority = scheme_constants(scheme)
+    order = list(pool_layers)
     best = OrderedDict()
     for pool_key, card in entries:
         sid = card.get("stock_id")
@@ -136,7 +154,7 @@ def recompute_primary_pools(entries):
             continue
         best.setdefault(sid, None)
         norm = normalize_pool_key(pool_key)
-        pri = POOL_PRIORITY.get(norm)
+        pri = pool_priority.get(norm)
         if pri is None:          # 猛虎 tag 層或未知池鍵：不競逐
             continue
         rank = (pri, order.index(norm))
@@ -146,9 +164,14 @@ def recompute_primary_pools(entries):
 
 
 def rows_from_report(report, signal_date, commit):
+    # 只在驗證副本正規化早期別名，原始 pool_key 仍保留於歷史列。
+    validation_input = report
+    if "pool_scheme" not in report and isinstance(report.get("pools"), dict):
+        validation_input = dict(report, pools={normalize_pool_key(k): [] for k in report["pools"]})
+    scheme = validate_pool_scheme(validation_input)
     regime = report.get("market_regime") if isinstance(report.get("market_regime"), dict) else {}
     cards = list(iter_cards(report))
-    primary = recompute_primary_pools([(pk, c) for pk, _, c in cards])
+    primary = recompute_primary_pools([(pk, c) for pk, _, c in cards], scheme)
     rows = []
     for pool_key, theme, card in cards:
         sid = card.get("stock_id")
@@ -164,6 +187,10 @@ def rows_from_report(report, signal_date, commit):
             "regime": regime.get("regime"), "score_factor": regime.get("score_factor"),
             "rsi_ceiling": regime.get("rsi_ceiling"),
             "is_display_only": normalize_pool_key(pool_key) in DISPLAY_ONLY_POOLS,
+            "pool_scheme": scheme, "legacy_pool": card.get("legacy_pool"),
+            "signal_mode": card.get("signal_mode"), "line_action": card.get("line_action"),
+            "is_shadow": (card.get("signal_mode") == "shadow"
+                          or (scheme == POOL_SCHEME and pool_key == KEY_UNIVERSE and bool(card.get("line_action")))),
         }
         for f in _CARD_FIELDS:
             row[f] = card.get(f)
@@ -212,6 +239,9 @@ def to_dataframe(rows):
 
 
 def _is_buy(r):
+    if r.get("pool_scheme") == POOL_SCHEME:
+        return (r.get("signal_mode") == "live" and not r.get("signal_paused")
+                and not r.get("is_display_only") and r["action"] == BUY)
     return r["action"] == BUY
 
 
@@ -225,6 +255,7 @@ def summarize(rows):
     fixed_buy = [r for r in rows if r["pool_norm"] in FIXED_POOLS and _is_buy(r) and not r["signal_paused"]]
     tiger = [r for r in rows if r["pool_norm"] == TIGER]
     buy_ids = {r["stock_id"] for r in ocean_buy + fixed_buy + [t for t in tiger if _is_buy(t)]}
+    buy_ids.update(r["stock_id"] for r in rows if r["pool_norm"] == KEY_MOMENTUM and _is_buy(r) and r["stock_id"])
     return {
         "days": len(days),
         "first_day": days[0] if days else None,
@@ -232,6 +263,8 @@ def summarize(rows):
         "regime_days": dict(Counter(day_regime.values())),
         "ocean_buy_cards": len(ocean_buy),
         "ocean_cards": sum(1 for r in rows if r["pool_norm"] == OCEAN),
+        # 2027Q1：舊汪洋＋新動能合併計數（舊戰報與 ocean_* 相同）
+        "momentum_buy_cards": sum(1 for r in rows if r["pool_norm"] in MOMENTUM_KEYS and _is_buy(r)),
         "fixed_buy_cards": len(fixed_buy),
         "tiger_days": len({r["signal_date"] for r in tiger}),
         "tiger_cards": len(tiger),
@@ -249,7 +282,14 @@ def buy_stock_ids(rows):
     """價格快取用：汪洋／固定池／猛虎的買入卡涉及代碼（排除 signal_paused）。"""
     return sorted({r["stock_id"] for r in rows
                    if _is_buy(r) and not r["signal_paused"]
-                   and r["pool_norm"] in (OCEAN, TIGER, *FIXED_POOLS) and r["stock_id"]})
+                   and r["pool_norm"] in (*sorted(MOMENTUM_KEYS), TIGER, *FIXED_POOLS) and r["stock_id"]})
+
+
+def shadow_buy_stock_ids(rows):
+    """題材影子研究清單，不併入正式訊號。"""
+    return sorted({r["stock_id"] for r in rows
+                   if r.get("pool_scheme") == POOL_SCHEME and r.get("is_shadow")
+                   and r.get("line_action") == BUY and not r.get("signal_paused") and r.get("stock_id")})
 
 
 def all_buy_stock_ids(rows):

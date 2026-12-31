@@ -70,7 +70,7 @@ BETA_THRESHOLDS = (0.70, 0.75, 0.80)          # C4
 BETA_EXEMPT_GAP, BETA_RELEASE_DAYS = 0.2, 3
 TIGER_AFTER = (1, 2, 3, 4, 5)                 # H3：晉升後第 N 日
 JIEFU = "🔥 姊夫爆發小魚池"
-MAIN_POOLS = (*L.FIXED_POOLS, L.OCEAN)        # 可作為歸屬的池；猛虎是標記，另列
+MAIN_POOLS = (*L.LEGACY_FIXED_POOLS, L.OCEAN)        # 可作為歸屬的池；猛虎是標記，另列
 ENGINE_VERSIONS = (                           # radar.py 版本註記；訊號日 ≥ 起日即屬該版
     ("V9.2 以前", "0000-00-00"), ("V9.3", "2026-08-22"), ("V9.4", "2026-09-17"),
     ("V9.5／V9.6", "2026-10-18"), ("V9.7", "2026-10-19"), ("V9.8", "2026-12-10"),
@@ -437,6 +437,9 @@ def build_signals(rows, book, since, until=None):
     主結論池（汪洋／猛虎／四固定池）的買入卡 → 以（訊號日, 代碼）去重的訊號。
     回傳 (有效訊號, 剔除的訊號)；剔除原因在 excluded（halt／price_date_ahead）。每筆：day, sid, t, pools, home, primary, regime, card, …
     """
+    q1 = sorted({r["signal_date"] for r in rows if r.get("pool_scheme") and r["signal_date"] >= since and (until is None or r["signal_date"] <= until)})
+    if q1:                                    # 歸屬與 H1～H9 都是照舊魚池定義的，混算會把新池的訊號記到猛虎名下
+        raise ValueError(f"期間含 2027Q1 新魚池戰報（{q1[0]} 起），本程式只適用舊魚池；請用 until 截到前一個訊號日")
     by_key = defaultdict(list)
     for r in A.main_buy_cards(rows, since):
         if until is None or r["signal_date"] <= until:

@@ -1,0 +1,109 @@
+{
+  "schema": "watchlist.v1",
+  "quarter": "2027Q1",
+  "status": "frozen",
+  "synthetic": true,
+  "notice": "合成測試名單（C07 stub，R-3 依 R-2 規格定案改版）：全部代碼、名稱、價格、核准人與雜湊皆為假資料，永不作為正式輸入；load_watchlist 遇 synthetic=true 即硬錯誤。approval_ref.file 指向的檔案不存在（讀取器只驗格式、不開外部檔）。",
+  "rule_version": "Q-1.0",
+  "base_date": "2026-12-31",
+  "effective_from": "2027-01-04",
+  "effective_to": "2027-03-31",
+  "frozen_at": "2026-12-31T15:40:00+08:00",
+  "approved": {
+    "rules_by": "SYNTHETIC-TEST",
+    "rules_at": "2026-12-30T21:00:00+08:00"
+  },
+  "params": {
+    "top_n": 20,
+    "theme_cap": 5,
+    "subcat_cap": 2
+  },
+  "preregistration": {
+    "benchmark_primary": "candidate_universe_equal_weight"
+  },
+  "benchmark_freeze": {
+    "^TWII": 20000.0,
+    "0050": 150.0
+  },
+  "members": [
+    {"rank": 1, "stock_id": "990001", "stock_name": "測試假股01", "theme": "合成題材A", "subcat": "合成子類01", "theme_final": "合成題材A", "subcat_final": "合成子類01", "freeze_price": 100.0, "freeze_date": "2026-12-31"},
+    {"rank": 2, "stock_id": "990002", "stock_name": "測試假股02", "theme": "合成題材A", "subcat": "合成子類02", "theme_final": "合成題材A", "subcat_final": "合成子類02", "freeze_price": 101.0, "freeze_date": "2026-12-31"},
+    {"rank": 3, "stock_id": "990003", "stock_name": "測試假股03", "theme": "合成題材A", "subcat": "合成子類03", "theme_final": "合成題材A", "subcat_final": "合成子類03", "freeze_price": 102.0, "freeze_date": "2026-12-31"},
+    {"rank": 4, "stock_id": "990004", "stock_name": "測試假股04", "theme": "合成題材A", "subcat": "合成子類04", "theme_final": "合成題材A", "subcat_final": "合成子類04", "freeze_price": 103.0, "freeze_date": "2026-12-31"},
+    {"rank": 5, "stock_id": "990005", "stock_name": "測試假股05", "theme": "合成題材A", "subcat": "合成子類05", "theme_final": "合成題材A", "subcat_final": "合成子類05", "freeze_price": 104.0, "freeze_date": "2026-12-31"},
+    {"rank": 6, "stock_id": "990006", "stock_name": "測試假股06", "theme": "合成題材B", "subcat": "合成子類06", "theme_final": "合成題材B", "subcat_final": "合成子類06", "freeze_price": 105.0, "freeze_date": "2026-12-31"},
+    {"rank": 7, "stock_id": "990007", "stock_name": "測試假股07", "theme": "合成題材B", "subcat": "合成子類07", "theme_final": "合成題材B", "subcat_final": "合成子類07", "freeze_price": 106.0, "freeze_date": "2026-12-31"},
+    {"rank": 8, "stock_id": "990008", "stock_name": "測試假股08", "theme": "合成題材B", "subcat": "合成子類08", "theme_final": "合成題材B", "subcat_final": "合成子類08", "freeze_price": 107.0, "freeze_date": "2026-12-31"},
+    {"rank": 9, "stock_id": "990009", "stock_name": "測試假股09", "theme": "合成題材B", "subcat": "合成子類09", "theme_final": "合成題材B", "subcat_final": "合成子類09", "freeze_price": 108.0, "freeze_date": "2026-12-31"},
+    {"rank": 10, "stock_id": "990010", "stock_name": "測試假股10", "theme": "合成題材C", "subcat": "合成子類10", "theme_final": "合成題材C", "subcat_final": "合成子類10", "freeze_price": 109.0, "freeze_date": "2026-12-31"},
+    {"rank": 11, "stock_id": "990011", "stock_name": "測試假股11", "theme": "合成題材C", "subcat": "合成子類11", "theme_final": "合成題材C", "subcat_final": "合成子類11", "freeze_price": 110.0, "freeze_date": "2026-12-31"},
+    {"rank": 12, "stock_id": "990012", "stock_name": "測試假股12", "theme": "合成題材C", "subcat": "合成子類12", "theme_final": "合成題材C", "subcat_final": "合成子類12", "freeze_price": 111.0, "freeze_date": "2026-12-31"},
+    {"rank": 13, "stock_id": "990013", "stock_name": "測試假股13", "theme": "合成題材C", "subcat": "合成子類13", "theme_final": "合成題材C", "subcat_final": "合成子類13", "freeze_price": 112.0, "freeze_date": "2026-12-31"},
+    {"rank": 14, "stock_id": "990014", "stock_name": "測試假股14", "theme": "合成題材D", "subcat": "合成子類14", "theme_final": "合成題材D", "subcat_final": "合成子類14", "freeze_price": 113.0, "freeze_date": "2026-12-31"},
+    {"rank": 15, "stock_id": "990015", "stock_name": "測試假股15", "theme": "合成題材D", "subcat": "合成子類15", "theme_final": "合成題材D", "subcat_final": "合成子類15", "freeze_price": 114.0, "freeze_date": "2026-12-31"},
+    {"rank": 16, "stock_id": "990016", "stock_name": "測試假股16", "theme": "合成題材D", "subcat": "合成子類16", "theme_final": "合成題材D", "subcat_final": "合成子類16", "freeze_price": 115.0, "freeze_date": "2026-12-31"},
+    {"rank": 17, "stock_id": "990017", "stock_name": "測試假股17", "theme": "合成題材E", "subcat": "合成子類17", "theme_final": "合成題材E", "subcat_final": "合成子類17", "freeze_price": 116.0, "freeze_date": "2026-12-31"},
+    {"rank": 18, "stock_id": "990018", "stock_name": "測試假股18", "theme": "合成題材E", "subcat": "合成子類18", "theme_final": "合成題材E", "subcat_final": "合成子類18", "freeze_price": 117.0, "freeze_date": "2026-12-31"},
+    {"rank": 19, "stock_id": "990019", "stock_name": "測試假股19", "theme": "合成題材F", "subcat": "合成子類19", "theme_final": "合成題材F", "subcat_final": "合成子類19", "freeze_price": 118.0, "freeze_date": "2026-12-31"},
+    {"rank": 20, "stock_id": "990020", "stock_name": "測試假股20", "theme": "合成題材A", "subcat": "合成子類20", "theme_final": "合成題材F", "subcat_final": "合成子類20", "freeze_price": 119.0, "freeze_date": "2026-12-31"}
+  ],
+  "reserves": [
+    {
+      "rank": 21,
+      "stock_id": "990021",
+      "stock_name": "測試候補21",
+      "theme": "合成題材A",
+      "subcat": "合成子類21",
+      "theme_final": "合成題材A",
+      "subcat_final": "合成子類21",
+      "swap_ok_for": ["990001", "990002", "990003", "990004", "990005"]
+    },
+    {
+      "rank": 22,
+      "stock_id": "990022",
+      "stock_name": "測試候補22",
+      "theme": "合成題材G",
+      "subcat": "合成子類22",
+      "theme_final": "合成題材G",
+      "subcat_final": "合成子類22",
+      "swap_ok_for": ["990001", "990002", "990003", "990004", "990005", "990006", "990007", "990008", "990009", "990010",
+                      "990011", "990012", "990013", "990014", "990015", "990016", "990017", "990018", "990019", "990020"]
+    }
+  ],
+  "theme_override": [
+    {
+      "stock_id": "990020",
+      "theme": "合成題材F",
+      "subcat": "合成子類20",
+      "by": "SYNTHETIC-TEST",
+      "at": "2026-12-30T20:00:00+08:00",
+      "reason": "合成覆寫範例：原始題材 A 改判 F（示範集中度以 theme_final 驗）"
+    }
+  ],
+  "self_snapshot": [
+    "990901",
+    "990902"
+  ],
+  "veto_status": {
+    "Tim": "declined",
+    "Grace": "declined",
+    "Joe": "declined",
+    "Eric": "declined"
+  },
+  "vetoes": [],
+  "approval_ref": {
+    "file": "watchlist/approval_2027Q1.synthetic.json",
+    "sha256": "sha256:2d33760a2b10db07cb162b4f192f8bb025b3a005f7f81769ab146591ea7921a9"
+  },
+  "universe_ref": {
+    "file": "watchlist/2027Q1.universe.synthetic.json",
+    "sha256": "sha256:7e73060208b0e22603a8ad6d9630fe4ebfdcb5c510ebace75e8f678b7dc97d05"
+  },
+  "check_digest": {
+    "status_snapshot_sha256": "sha256:acb180318f75e1e5327d585b6a7afbce996bae7ab1c740f07521d4e1baea030d",
+    "manual_exclusions_sha256": "sha256:7561ee268de3490d3622bc89fcd2cd54549a56693ec15942dfc711a50bc7b72d"
+  },
+  "changes": [],
+  "warnings": [],
+  "content_hash": "sha256:0d10d6360c8bddb1d16810264c50e0397b059d3fa028bbbfff8df055f74f26b5"
+}

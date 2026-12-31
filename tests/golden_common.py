@@ -178,7 +178,13 @@ def _call(mod, inputs, c, cards):
     if name in ("_calc_technical_score", "_calc_volume_score", "_calc_chip_score",
                 "_get_theme_tag", "is_market_data_sufficient"):
         return fn(*c["args"])
-    if name in ("_theme_watch_sids", "_build_pool_meta"):
+    if name == "_build_pool_meta":
+        # 2027Q1 L1 黃金樣本轉接層（right_tech_spec.md §10.3，附錄 D-9）：fixture 不重建，
+        # 改呼叫參數化函式並傳 V9.8 凍結常數 LEGACY_*，radar 換新池鍵後仍比對 V9.8 語意。
+        from factory.line.pool_identity import build_pool_meta
+        from factory.pool_keys import LEGACY_POOL_LAYERS, LEGACY_POOL_PRIORITY, LEGACY_DISPLAY_NAMES
+        return build_pool_meta(LEGACY_POOL_LAYERS, LEGACY_POOL_PRIORITY, LEGACY_DISPLAY_NAMES)
+    if name == "_theme_watch_sids":
         return fn()
     if name == "calculate_stock_data":
         if c.get("price"):
@@ -212,7 +218,11 @@ def _call(mod, inputs, c, cards):
         return fn(copy.deepcopy(cards[c["card"]][1]))
     if name == "_assign_primary_pool":
         rep = copy.deepcopy(inputs["report"])
-        primary = fn(rep["pools"], rep["theme_watch"])
+        # 2027Q1 L1 轉接層：同上，以 LEGACY_* 常數呼叫參數化主身分函式
+        from factory.line.pool_identity import assign_primary_pool
+        from factory.pool_keys import LEGACY_POOL_LAYERS, LEGACY_POOL_PRIORITY, LEGACY_KEY_THEME_WATCH
+        primary = assign_primary_pool(rep["pools"], rep["theme_watch"],
+                                      LEGACY_POOL_LAYERS, LEGACY_POOL_PRIORITY, LEGACY_KEY_THEME_WATCH)
         tagged = [[k, cd.get("stock_id"), cd.get("primary_pool")] for k, cd in _report_cards(rep)]
         return {"primary": primary, "tagged": tagged}
     if name == "merge_ocean_history":

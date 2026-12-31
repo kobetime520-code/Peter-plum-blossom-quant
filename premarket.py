@@ -5,7 +5,8 @@ premarket.py — V9.9 盤前 08:00 選股班（Moly-PreMarket；V10 藍圖 00 �
   ‧ 正式訊號唯一來源仍是盤後 20:39 的 plum_blossom_data.json；本程式只讀、不改寫該檔，也不寫 ocean_history.json。
   ‧ 輸出獨立檔 premarket_brief.json；每張卡的 action 原樣抄錄，不重新判定。
 
-參與範圍（04_Peter §4「三班參與」欄）：
+2027Q1 只排序戰術層 live 買入，展示主身分與正式訊號來源分列；核心／避險衝突只記錄。
+舊版參與範圍（04_Peter §4「三班參與」欄）：
   ‧ 戰術層（🔗 題材觀察池、🃏 被動卡娃、🌊 汪洋大魚）→ 盤前排序＋警示
   ‧ 核心層（楓大、彼神黃金）、避險層（姊夫 ETF）→ 盤後訊號、盤中停損警示（V9.9），盤前不排序
   ‧ 觀察層（題材候補區）→ 僅盤後展示；標記層（猛虎）→ 以持續性次數併入排序鍵
@@ -39,6 +40,9 @@ from datetime import datetime, timedelta, timezone
 
 LOCAL_PATH = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, LOCAL_PATH)
+
+from factory import pool_keys as K
+from factory.line.pool_identity import assign_primary_pool
 
 PREMARKET_VERSION = "PM-1.2"
 REPORT_FILE = os.path.join(LOCAL_PATH, "plum_blossom_data.json")
@@ -102,12 +106,14 @@ def require_calendar(path: str, today_str: str) -> set:
 
 
 def check_report(report, pool_layers: dict) -> None:
-    """只放行本版認得的戰報格式，其餘拋 ValueError。版本欄位只要出現就不是本版的格式。"""
+    """
+    只放行本版認得的戰報格式，其餘拋 ValueError。認得兩種：沒有版本欄位的舊版，以及 2027Q1 新魚池。
+    版本欄位與池鍵的對應由 K.validate_pool_scheme 判斷；新魚池的分層一律用 factory.pool_keys，不用傳入值。
+    """
     if not isinstance(report, dict):
         raise ValueError("戰報最外層不是物件")
-    for key in ("pool_scheme", "schema_version"):
-        if key in report:
-            raise ValueError(f"戰報帶有本版不認得的 {key}：{report[key]!r}")
+    if K.validate_pool_scheme(report) == K.POOL_SCHEME:
+        pool_layers = K.POOL_LAYERS
     pools = report.get("pools")
     if not isinstance(pools, dict) or not pools:
         raise ValueError(f"pools 不是有內容的物件：{type(pools).__name__}")
@@ -219,13 +225,20 @@ def build_brief(report: dict, ocean: dict, moves: dict, today_str: str, holidays
     """
     check_report(report, pool_layers)
     rep = copy.deepcopy(report)
+    scheme = rep.get("pool_scheme")      # 已由 check_report 驗過
+    is_q1 = scheme == K.POOL_SCHEME
     pools = rep.get("pools") or {}
     theme_watch = rep.get("theme_watch") or {}
     display_names = display_names or {}
 
     # 主身分：新戰報已帶 primary_pool；舊戰報（V9.8 前）於副本上補算
     need_assign = any("primary_pool" not in c for cards in pools.values() for c in (cards or []))
-    if need_assign and assign_primary_fn is not None:
+    if is_q1:
+        pool_layers = K.POOL_LAYERS
+        display_names = K.POOL_DISPLAY_NAMES
+        if need_assign:
+            assign_primary_pool(pools, theme_watch, pool_layers, K.POOL_PRIORITY)
+    elif need_assign and assign_primary_fn is not None:
         assign_primary_fn(pools, theme_watch)
 
     # 收集卡片：{sid: {"card": 主身分卡, "pools": [出現過的池鍵]}}
@@ -245,9 +258,10 @@ def build_brief(report: dict, ocean: dict, moves: dict, today_str: str, holidays
             _add(pool_key, c)
     for theme in theme_watch.values():
         for c in (theme or {}).get("stocks", []) or []:
-            _add("theme_watch", c)
+            _add(K.KEY_UNIVERSE, c)
 
     watchlist, excluded = [], []
+    conflicts = []
     for sid, ent in seen.items():
         any_card = next(iter(ent["cards"].values()))
         primary = any_card.get("primary_pool")
@@ -255,13 +269,27 @@ def build_brief(report: dict, ocean: dict, moves: dict, today_str: str, holidays
             primary = ent["pools"][0]
         card = ent["cards"].get(primary, any_card)
         layer = pool_layers.get(primary)
+        if is_q1:
+            # 多張正式卡依池優先序取一張，避免依賴 JSON 鍵序。警示及排序也取同一張。
+            signal_pool = min(
+                (key for key, c in ent["cards"].items()
+                 if pool_layers[key] == TACTICAL_LAYER and c.get("signal_mode") == "live"
+                 and c.get("action") == "買入加碼" and not c.get("signal_paused")),
+                key=K.POOL_PRIORITY.get, default=None)
+            if layer in ("core", "hedge") and signal_pool:
+                conflicts.append({"stock_id": sid, "primary_pool": primary, "signal_pool": signal_pool})
+                continue
+            if layer == TACTICAL_LAYER and signal_pool:
+                card = ent["cards"][signal_pool]
+            elif card.get("signal_mode") != "live" or layer not in ("core", "hedge", TACTICAL_LAYER):
+                continue
         if layer != TACTICAL_LAYER:
             if card.get("action") == "買入加碼":
                 excluded.append({"stock_id": sid, "stock_name": card.get("stock_name"),
                                  "primary_pool": primary, "layer": layer,
                                  "reason": "主身分非戰術層：依三班參與表，盤前不排序（盤後訊號為準）"})
             continue
-        if card.get("action") != "買入加碼":
+        if card.get("action") != "買入加碼" or (is_q1 and signal_pool is None):
             if card.get("signal_paused"):
                 excluded.append({"stock_id": sid, "stock_name": card.get("stock_name"),
                                  "primary_pool": primary, "layer": layer,
@@ -275,6 +303,7 @@ def build_brief(report: dict, ocean: dict, moves: dict, today_str: str, holidays
             "stock_id": sid, "stock_name": card.get("stock_name"),
             "primary_pool": primary, "primary_display": display_names.get(primary, primary),
             "source_pools": ent["pools"],
+            **({"signal_pool": signal_pool} if is_q1 else {}),
             "action": card.get("action"),               # 原樣抄錄，盤前不重新判定（B5）
             "strength_score": card.get("strength_score"),
             "persistence_hits": _persistence_hits(card, ocean, today_str, window_hits_fn),
@@ -316,12 +345,14 @@ def build_brief(report: dict, ocean: dict, moves: dict, today_str: str, holidays
 
     return {
         "schema": "premarket.v1",
+        **({"pool_scheme": scheme, "conflicts": conflicts} if is_q1 else {}),
         "premarket_version": PREMARKET_VERSION,
         "engine_version": engine_version,
         "generated_at": generated_at,
         "trade_date": today_str,
         "rule": B5_RULE,
-        "scope": "戰術層（題材觀察池、被動卡娃、汪洋大魚）；核心／避險層盤後訊號為準，觀察層僅盤後展示",
+        "scope": ("戰術層（題材輪動、動能）正式買入；核心／避險衝突不排序" if is_q1 else
+                  "戰術層（題材觀察池、被動卡娃、汪洋大魚）；核心／避險層盤後訊號為準，觀察層僅盤後展示"),
         "source": {"file": "plum_blossom_data.json", "last_updated": report.get("last_updated"),
                    "price_date": price_date, "expected_price_date": expected, "fresh": fresh},
         "overnight": {"ok": bool(moves), "complete": not lacking, "missing": lacking, "moves": moves or {}},

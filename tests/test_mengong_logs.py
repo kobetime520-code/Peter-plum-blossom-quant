@@ -1,10 +1,16 @@
 """
-tests/test_mengong_logs.py — 孟恭歷史航跡典藏庫週更（mengong_auto.py V2.2）離線測試
+tests/test_mengong_logs.py — 孟恭歷史航跡典藏庫週更（mengong_auto.py V2.3）離線測試
 
-全程離線：只用手造 RSS 影片 dict，不連 YouTube、不寫檔、不推送。
+全程離線：只用手造 RSS 影片 dict，不連 YouTube、不推送；只寫暫存目錄。
+V2.3 增加 ⑧ 原子寫檔、⑨ 主程式退出碼與結果行。
 """
+import io
+import json
 import os
 import sys
+import tempfile
+from contextlib import redirect_stdout
+from unittest.mock import patch
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import mengong_auto as m
@@ -21,6 +27,23 @@ def check(cond, msg):
 def _v(title, pub, desc):
     return {"title": title, "pubDate": pub, "description": desc,
             "link": "https://www.youtube.com/watch?v=x"}
+
+
+def _run(td, archive, videos, delivered=True, argv=("--logs",)):
+    """跑一次真正的 main：RSS 與交付用替身，回 (退出碼, 結果行, 交付清單, 畫面文字, 典藏庫內容)。"""
+    path = os.path.join(td, m.LOGS_JSON)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(archive)
+    sent, text = [], io.StringIO()
+
+    def fake_sync(files, commit_msg, entry):
+        sent.append((entry, files))
+        return delivered
+    with patch.multiple(m, REPO_DIR=td, fetch_youtube_videos=lambda *a: videos, sync_to_github=fake_sync, LOGS_UPDATE_DAY=-1), redirect_stdout(text):
+        code = m.main(list(argv))
+    line = [x for x in text.getvalue().splitlines() if x.startswith("ENTRY_RESULT ")]
+    with open(path, encoding="utf-8") as f:
+        return code, json.loads(line[0][13:]) if len(line) == 1 else line, sent, text.getvalue(), f.read()
 
 
 def main():
@@ -68,6 +91,37 @@ def main():
 
     # ⑦ RSS 空 → update_logs 不動檔
     check(m.update_logs([]) is False, "無 RSS 不更新")
+
+    # ⑧ 寫到一半失敗：原典藏完好、不留暫存檔
+    with tempfile.TemporaryDirectory() as td:
+        path, old_text = os.path.join(td, m.LOGS_JSON), json.dumps([old], ensure_ascii=False)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(old_text)
+
+        def cut(obj, f, **kw):
+            f.write("[{")
+            raise OSError(28, "磁碟已滿")
+        with patch.object(m, "REPO_DIR", td), patch.object(m.json, "dump", cut), redirect_stdout(io.StringIO()):
+            status = m.run_archive(vids)
+        with open(path, encoding="utf-8") as f:
+            check(status == "failed" and f.read() == old_text, "寫檔失敗 → failed，原典藏一字不差")
+        check(os.listdir(td) == [m.LOGS_JSON], f"不留暫存檔：{os.listdir(td)}")
+
+        # ⑨ 主程式：典藏失敗不得報全部完成
+        good, both = json.dumps([manual, old], ensure_ascii=False), [m.OUTPUT_JSON, m.LOGS_JSON]
+        code, r, sent, text, after = _run(td, good, vids)
+        check((code, r["archive"], r["delivery"], sent) == (0, "updated", "done", [("Mengong", both)]) and "全部完成" in text and "EP721" in after, "有新集 → 0，兩檔一起交付")
+        code, r, sent, text, _ = _run(td, after, vids)
+        check((code, r["archive"], sent) == (0, "no_new", [("Mengong", both[:1])]) and "全部完成" in text, "沒有新集 → 0，只交付彙整")
+        code, r, sent, text, after = _run(td, "{broken", vids)
+        check((code, r["archive"], r["delivery"], r["exit"], sent) == (21, "failed", "done", 21, [("Mengong", both[:1])]), "典藏庫毀損 → 21，彙整照常交付")
+        check("部分完成" in text and "全部完成" not in text and after == "{broken", "訊息寫部分完成；毀損的原檔不動")
+        code, r, _, text, _ = _run(td, "{broken", vids, delivered=False)
+        check((code, r["archive"], r["delivery"]) == (20, "failed", "incomplete") and "典藏庫週更也失敗" in text, "兩者都失敗 → 20，兩個問題都寫出來")
+        code, r, _, _, after = _run(td, good, [])
+        check((code, r["daily"], r["archive"]) == (21, "empty", "failed") and after == good, "沒有 RSS 資料卻要求週更 → 21，典藏不動")
+        code, r, _, text, _ = _run(td, "{broken", vids, argv=())
+        check((code, r["archive"]) == (0, "not_requested") and "全部完成" in text, "沒要求週更 → 不碰典藏庫")
 
     print(f"✅ 孟恭典藏庫週更：{_n} 項全過")
 

@@ -1,48 +1,39 @@
 """
-tests/test_git_sync.py — git_sync 推送流程離線回歸測試（2026-09-29 推送失敗事件）
+tests/test_git_sync.py — git_sync V1.7 離線回歸測試（V9.9 改寫）
 
-性質：純離線。以暫存目錄建立「本機 bare repo 當 origin ＋ 工作 clone」，
-      全程不碰 GitHub、不動專案 repo、不讀寫真實戰報檔。
-執行：python tests/run_all.py     （或 python tests/test_git_sync.py）
+性質：純離線。只在暫存目錄建一個沒有遠端的本機庫；不 clone、不 push、不碰專案 repo。
+執行：python tests/test_git_sync.py（或 python tests/run_all.py）
 
-重現的事件：2026-09-29 21:17 兩次 git push 皆遭 GitHub 回 500，戰報 commit 滯留本機；
-依告警執行 `python git_sync.py` 補推，卻因「無新變更」直接回報成功、實際未推。
-本測試以 pre-receive hook 拒收模擬 GitHub 5xx。
+為什麼改寫：V9.8 版測的是 V1.4「無變更也自動補推滯留提交」。V1.7 起每一筆交付都要有獨立核准，
+沒有正式橋接就完全不送，所以舊的 ①③④⑤ 不再是正確行為。這裡只守住「沒有橋接時」的行為；
+有核准、拒收重試、接手滯留、並行與中斷恢復，要用交付測試環境驗證，不在這支範圍。
 
 涵蓋範圍：
-  ① 滯留 commit ＋ 無新變更 → 仍須推出（V1.3 的 bug，V1.4 修正）
-  ② 無滯留 ＋ 無新變更 → 略過推送、不產生 commit（不誤推）
-  ③ 有新變更 → commit 並推送（既有行為回歸）
-  ④ 遠端短暫拒收 2 次 → 退避重試後成功
-  ⑤ 重試全數失敗 → 回報失敗、commit 留在本機；遠端恢復後下一次無變更的同步自動帶走（自癒）
-  ⑥ 逾時預算：持鎖最壞時間 < 陳舊鎖門檻；radar 子程序逾時 ≥ 等鎖 ＋ 持鎖最壞時間
+  ① 沒有橋接 → 回報失敗、退出碼 10、不提交、不改工作樹，內容另存副本且位元組相同
+  ② 重跑：內容相同不重複存；內容改變另存新的，舊副本保留
+  ③ 不屬於該入口的檔案不代管；預設清單依入口而定
+  ④ 退出碼彙總：全部完成才是 0，部分完成是 14，其餘取最嚴重者
+  ⑤ 重試次數與間隔沿用 V1.4；原始碼沒有任何傳輸類 Git 指令
 """
-import sys
+import ast
+import io
 import os
-import shutil
 import subprocess
+import sys
 import tempfile
+from contextlib import redirect_stdout
+from pathlib import Path
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+# 正式電腦裝好橋接後，離線測試也不得找到它：一律指向不存在的設定檔（run_all 會先匯入本檔，整批都適用）
+os.environ["DREAMSTOCK_BRIDGE_CONFIG"] = str(ROOT / "tests" / "no_such_bridge.json")
 import git_sync
-import radar
 
 _checks = 0
-
-# pre-receive hook：前 N 次拒收（模擬 GitHub 500），之後放行。N 由 bare repo 內的 fail_budget 檔決定。
-_HOOK = """#!/bin/sh
-n=$(cat fail_budget 2>/dev/null || echo 0)
-if [ "$n" -gt 0 ]; then
-  echo $((n-1)) > fail_budget
-  echo "remote: Internal Server Error (simulated)" >&2
-  exit 1
-fi
-exit 0
-"""
 
 
 def ok(cond, msg):
@@ -53,188 +44,106 @@ def ok(cond, msg):
     print(f"  ✅ {msg}")
 
 
-def section(title):
-    print(f"\n── {title} " + "─" * max(0, 56 - len(title)))
+def git(cwd, *args):
+    r = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    assert r.returncode == 0, r.stderr
+    return r.stdout.strip()
 
 
-def _git(cwd, *args):
-    r = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True,
-                       encoding="utf-8", errors="replace")
-    return r.returncode, (r.stdout.strip() or r.stderr.strip())
+def make_repo(root):
+    repo = Path(root).resolve() / "work"
+    repo.mkdir()
+    git(repo, "init", "-q", "-b", "main")
+    for k, v in (("user.name", "test"), ("user.email", "test@example.com"), ("core.autocrlf", "false"), ("commit.gpgsign", "false")):
+        git(repo, "config", k, v)
+    for name in ("plum_blossom_data.json", "premarket_brief.json", "mengong_summary.json"):
+        (repo / name).write_text('{"v": 0}\n', encoding="utf-8", newline="\n")
+    git(repo, "add", ".")
+    git(repo, "commit", "-qm", "init")
+    return repo
 
 
-class _Sandbox:
-    """bare origin ＋ 工作 clone，並把 git_sync 的工作目錄與鎖檔導向 clone。"""
-
-    def __init__(self):
-        self.root = tempfile.mkdtemp(prefix="gitsync_test_")
-        self.origin = os.path.join(self.root, "origin.git")
-        self.work = os.path.join(self.root, "work")
-        _git(self.root, "init", "--bare", "-b", "main", self.origin)
-        _git(self.root, "clone", self.origin, self.work)
-        for k, v in (("user.name", "test"), ("user.email", "test@example.com"),
-                     ("core.autocrlf", "false"), ("commit.gpgsign", "false")):
-            _git(self.work, "config", k, v)
-        self.write("data.json", '{"v": 0}\n')
-        _git(self.work, "add", "data.json")
-        _git(self.work, "commit", "-m", "init")
-        _git(self.work, "push", "origin", "main")
-        hook = os.path.join(self.origin, "hooks", "pre-receive")
-        with open(hook, "w", encoding="utf-8", newline="\n") as f:
-            f.write(_HOOK)
-        os.chmod(hook, 0o755)
-
-        self._saved = (git_sync.BASE_DIR, git_sync.LOCK_FILE, git_sync.PUSH_RETRY_DELAYS)
-        git_sync.BASE_DIR = self.work
-        git_sync.LOCK_FILE = os.path.join(self.work, ".git_sync.lock")
-        git_sync.PUSH_RETRY_DELAYS = (0, 0, 0)   # 次數不變、免等待
-
-    def write(self, name, text):
-        with open(os.path.join(self.work, name), "w", encoding="utf-8", newline="\n") as f:
-            f.write(text)
-
-    def fail_next(self, n):
-        with open(os.path.join(self.origin, "fail_budget"), "w", encoding="utf-8", newline="\n") as f:
-            f.write(f"{n}\n")
-
-    def remote_head(self):
-        return _git(self.origin, "rev-parse", "main")[1]
-
-    def local_head(self):
-        return _git(self.work, "rev-parse", "HEAD")[1]
-
-    def ahead(self):
-        return int(_git(self.work, "rev-list", "--count", "origin/main..HEAD")[1])
-
-    def commit_count(self):
-        return int(_git(self.work, "rev-list", "--count", "HEAD")[1])
-
-    def sync(self):
-        return git_sync.sync_to_github(files=["data.json"], commit_msg="auto")
-
-    def close(self):
-        git_sync.BASE_DIR, git_sync.LOCK_FILE, git_sync.PUSH_RETRY_DELAYS = self._saved
-        shutil.rmtree(self.root, ignore_errors=True)
+def copies(repo):
+    box = repo / ".git" / "dreamstock-sync" / "outbox"
+    return {d.name: {p.name: p.read_bytes() for p in d.iterdir() if p.name != "meta.json"} for d in box.iterdir()} if box.is_dir() else {}
 
 
-def _run(fn):
-    sb = _Sandbox()
-    try:
-        fn(sb)
-    finally:
-        sb.close()
+def sync(files, entry):
+    text = io.StringIO()
+    with redirect_stdout(text):
+        done = git_sync.sync_to_github(files=files, commit_msg="auto", entry=entry)
+    return done, git_sync.last_result, text.getvalue()
 
 
-# =====================================================================
-def test_stranded_commit_pushed():
-    section("① 滯留 commit ＋ 無新變更 → 仍須推出（09-29 事件）")
-
-    def body(sb):
-        sb.write("data.json", '{"v": 1}\n')
-        sb.fail_next(99)                              # 遠端持續 500
-        ok(sb.sync() is False, "遠端持續拒收 → 回報失敗")
-        ok(sb.ahead() == 1, "失敗後戰報 commit 滯留本機（領先 origin 1 筆）")
-
-        sb.fail_next(0)                               # 遠端恢復
-        before = sb.commit_count()
-        ok(sb.sync() is True, "無新變更時執行補推 → 回報成功")
-        ok(sb.ahead() == 0, "滯留 commit 已推出（V1.3 此處仍領先 1 筆）")
-        ok(sb.remote_head() == sb.local_head(), "遠端 main 與本機 HEAD 一致")
-        ok(sb.commit_count() == before, "補推未額外產生空 commit")
-    _run(body)
+def test_no_bridge(repo):
+    print("\n── ① 沒有橋接：不送、不提交，內容另存 ──")
+    head, new = git(repo, "rev-parse", "HEAD"), b'{"v": 1}\n'
+    (repo / "plum_blossom_data.json").write_bytes(new)
+    done, r, text = sync(["plum_blossom_data.json"], "Daily")
+    ok(done is False and r["exit"] == 10, "回報失敗，退出碼 10")
+    ok([(i["status"], i["reason"]) for i in r["items"]] == [("denied", "no_binding")], "原因是沒有橋接")
+    ok("交付未完成" in text and "請勿重跑產生程式" in text, "訊息說明交付未完成、不要重跑")
+    ok(git(repo, "rev-parse", "HEAD") == head and git(repo, "stash", "list") == "", "沒有新提交、沒有 stash")
+    ok((repo / "plum_blossom_data.json").read_bytes() == new, "工作樹上的新內容沒有被動到")
+    ok(list(copies(repo).values()) == [{"plum_blossom_data.json": new}], "另存一份，位元組相同")
 
 
-def test_noop_when_clean():
-    section("② 無滯留 ＋ 無新變更 → 略過推送（不誤推）")
-
-    def body(sb):
-        head = sb.remote_head()
-        before = sb.commit_count()
-        ok(sb.sync() is True, "無事可做 → 回報成功")
-        ok(sb.remote_head() == head, "遠端未變動")
-        ok(sb.commit_count() == before, "未產生新 commit")
-    _run(body)
-
-
-def test_normal_change():
-    section("③ 有新變更 → commit 並推送（既有行為回歸）")
-
-    def body(sb):
-        sb.write("data.json", '{"v": 2}\n')
-        before = sb.commit_count()
-        ok(sb.sync() is True, "推送成功")
-        ok(sb.commit_count() == before + 1, "產生 1 筆新 commit")
-        ok(sb.ahead() == 0 and sb.remote_head() == sb.local_head(), "遠端已同步")
-    _run(body)
+def test_repeat(repo):
+    print("\n── ② 重跑不重複存，也不覆蓋舊副本 ──")
+    first = copies(repo)
+    sync(["plum_blossom_data.json"], "Daily")
+    ok(copies(repo) == first, "內容相同：副本不增加")
+    (repo / "plum_blossom_data.json").write_bytes(b'{"v": 2}\n')
+    sync(["plum_blossom_data.json"], "Daily")
+    now = copies(repo)
+    ok(len(now) == 2 and all(now[k] == v for k, v in first.items()), "內容改變：另存新的，舊副本原樣保留")
 
 
-def test_retry_then_success():
-    section("④ 遠端短暫拒收 2 次 → 退避重試後成功")
-
-    def body(sb):
-        sb.write("data.json", '{"v": 3}\n')
-        sb.fail_next(2)
-        ok(sb.sync() is True, "第 3 次推送成功（V1.3 只試 2 次會失敗）")
-        ok(sb.ahead() == 0, "無滯留 commit")
-    _run(body)
-
-
-def test_all_retries_fail_then_self_heal():
-    section("⑤ 重試全數失敗 → 下一次同步自動帶走（自癒）")
-
-    attempts = len(git_sync.PUSH_RETRY_DELAYS) + 1
-
-    def body(sb):
-        sb.write("data.json", '{"v": 4}\n')
-        sb.fail_next(attempts)                        # 剛好耗盡所有重試
-        ok(sb.sync() is False, f"連續 {attempts} 次拒收 → 回報失敗")
-        ok(sb.ahead() == 1, "commit 保留在本機，未遺失")
-
-        # 模擬隔天孟恭 21:00：推另一個檔、戰報本身無新變更
-        sb.write("other.json", '{"x": 1}\n')
-        ok(git_sync.sync_to_github(files=["other.json"], commit_msg="mengong") is True,
-           "下一支排程（推其他檔）推送成功")
-        ok(sb.ahead() == 0, "前次滯留的戰報 commit 一併推出")
-        ok(_git(sb.origin, "show", "main:data.json")[1] == '{"v": 4}', "遠端戰報內容為最新值")
-    _run(body)
+def test_scope(repo):
+    print("\n── ③ 各入口只碰自己的檔案 ──")
+    before = set(copies(repo))
+    (repo / "premarket_brief.json").write_bytes(b'{"v": 3}\n')
+    (repo / "mengong_summary.json").write_bytes(b'{"v": 3}\n')
+    done, r, _ = sync(["premarket_brief.json", "mengong_summary.json"], "PreMarket")
+    new = [v for k, v in copies(repo).items() if k not in before]
+    ok(done is False and [sorted(x) for x in new] == [["premarket_brief.json"]], "盤前班不代管孟恭的檔案")
+    ok(sync(None, "PreMarket")[1]["files"] == ["premarket_brief.json"], "盤前班的預設清單只有簡報")
+    ok(sync(None, "Daily")[1]["files"] == git_sync.SYNC_FILES, "每日班的預設清單與 V1.4 相同")
 
 
-def test_timeout_budget():
-    section("⑥ 逾時預算（防止日後改參數時互相踩到）")
-
-    delays = git_sync.PUSH_RETRY_DELAYS
-    ok(len(delays) >= 3, f"push 至少重試 3 次（目前 {len(delays) + 1} 次嘗試）")
-
-    t = git_sync.GIT_CMD_TIMEOUT
-    # 持鎖期間最壞：add/diff/commit/stash 等（視為 1 個指令逾時）＋ pull ＋ 每次 push 皆逾時 ＋ 退避總和
-    worst_hold = t + t + t * (len(delays) + 1) + sum(delays)
-    ok(worst_hold < git_sync.LOCK_STALE_SECONDS,
-       f"持鎖最壞 {worst_hold} 秒 < 陳舊鎖門檻 {git_sync.LOCK_STALE_SECONDS} 秒（等待方不會誤回收）")
-
-    need = git_sync.LOCK_WAIT_SECONDS + worst_hold
-    ok(radar.SYNC_TIMEOUT_SECONDS >= need,
-       f"radar 子程序逾時 {radar.SYNC_TIMEOUT_SECONDS} 秒 ≥ 等鎖 {git_sync.LOCK_WAIT_SECONDS} ＋ 持鎖 {worst_hold} ＝ {need} 秒")
+def test_exit_codes():
+    print("\n── ④ 退出碼彙總 ──")
+    code = lambda *s: git_sync.overall([dict(status=x) for x in s])
+    ok(code() == code("accepted", "noop", "confirmed") == 0, "全部完成或無事可做 → 0")
+    ok(code("accepted", "pending") == 14, "有完成也有未完成 → 14，不報成功")
+    ok(code("pending", "unknown") == 12 and code("busy", "recovery") == 15, "都沒完成 → 取最嚴重者")
+    ok(all(git_sync.EXIT_CODE[s] != 0 for s in git_sync._SEVERITY), "任何未完成狀態都不是 0")
 
 
-TESTS = [
-    test_stranded_commit_pushed,
-    test_noop_when_clean,
-    test_normal_change,
-    test_retry_then_success,
-    test_all_retries_fail_then_self_heal,
-    test_timeout_budget,
-]
+def test_static():
+    print("\n── ⑤ 重試設定與傳輸指令 ──")
+    ok(git_sync.PUSH_RETRY_DELAYS == (15, 45, 90), "重試間隔與 V1.4 相同，最多 4 次")
+    tree = ast.parse((ROOT / "git_sync.py").read_text(encoding="utf-8"))
+    words = {n.value for n in ast.walk(tree) if isinstance(n, ast.Constant) and isinstance(n.value, str)}
+    ok(not words & {"push", "pull", "fetch", "clone", "merge", "rebase", "ls-remote", "remote"}, "沒有任何傳輸類 Git 指令")
 
 
 def main():
-    print("=" * 64)
-    print("🧪 git_sync 推送流程離線回歸測試")
-    print("=" * 64)
-    for t in TESTS:
-        t()
-    print("\n" + "=" * 64)
-    print(f"✅ 全數通過：{_checks} 項斷言")
-    print("=" * 64)
+    global _checks
+    _checks = 0
+    print("🧪 git_sync V1.7 離線回歸測試")
+    saved = git_sync.BASE_DIR, git_sync.load_context
+    with tempfile.TemporaryDirectory(prefix="gitsync_test_", ignore_cleanup_errors=True) as td:
+        repo = make_repo(td)
+        git_sync.BASE_DIR, git_sync.load_context = str(repo), lambda: None      # 模擬沒有正式橋接，不受執行環境影響
+        try:
+            for t in (test_no_bridge, test_repeat, test_scope):
+                t(repo)
+        finally:
+            git_sync.BASE_DIR, git_sync.load_context = saved
+    test_exit_codes()
+    test_static()
+    print(f"\n✅ git_sync 全數通過：{_checks} 項斷言")
     return 0
 
 

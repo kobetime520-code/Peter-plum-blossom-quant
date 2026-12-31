@@ -1,0 +1,1849 @@
+{
+ "schema": "watchlist.v1",
+ "quarter": "2027Q1",
+ "status": "frozen",
+ "mode": "build",
+ "rule_version": "Q-1.1",
+ "scorer_version": "Q1-1.0",
+ "base_date": "2026-12-31",
+ "effective_from": "2027-01-04",
+ "effective_to": "2027-03-31",
+ "frozen_at": "2026-12-31T19:08:43+08:00",
+ "built_by": "tools/build_quarter_watchlist.py",
+ "approved": {
+  "rules_by": "JW",
+  "rules_at": "2026-12-30T20:24:46+08:00",
+  "preview_diff_count": 2,
+  "auto_effective": true,
+  "jw_notified": false
+ },
+ "params": {
+  "weights": {
+   "fundamental": 30,
+   "theme": 25,
+   "technical": 25,
+   "chip": 20
+  },
+  "liq_min_lots": 1000,
+  "liq_min_value_ntd": 50000000,
+  "theme_cap": 5,
+  "subcat_cap": 2,
+  "top_n": 20,
+  "reserve_n": 10,
+  "candidate_rs_top": 40,
+  "candidate_max": 60,
+  "x3_min_listing_days": 120
+ },
+ "preregistration": {
+  "benchmark_primary": "final_scored_candidates_equal_weight_class5",
+  "benchmarks": [
+   "b2_pass_class3_equal_weight",
+   "not_selected_group",
+   "pure_rs_top20",
+   "^TWII",
+   "0050",
+   "self_pool"
+  ],
+  "entry": "T+1 open (2027-01-04)",
+  "exit": "2027-03-31 close",
+  "judgement": "single quarter descriptive; J1 after 4 quarters",
+  "spearman_dims": [
+   "fundamental",
+   "theme",
+   "technical",
+   "chip",
+   "total"
+  ],
+  "signal_mode": "live"
+ },
+ "funnel": {
+  "px_wanted": 2171,
+  "px_got": 1998,
+  "px_valid": 1946,
+  "universe": 2169,
+  "b1_x1": 225,
+  "b1_x2": 83,
+  "b1_x3": 10,
+  "b1_x4": 0,
+  "b2": 418,
+  "rs_top": 40,
+  "forced_old": 12,
+  "forced_theme": 43,
+  "to_finmind": 60,
+  "scored": 60,
+  "after_caps": 20
+ },
+ "api": {
+  "finmind_calls": 0,
+  "cache_hits": 240
+ },
+ "theme_heat_date": "2026-12-30",
+ "data_dates": {
+  "題材熱度": {
+   "latest": "2026-12-30"
+  },
+  "營收": {
+   "latest": "2026-12-01",
+   "oldest": "2026-12-01",
+   "no_rows": 0,
+   "bad_rows": {},
+   "bad_stocks": []
+  },
+  "財報": {
+   "latest": "2026-09-30",
+   "oldest": "2026-09-30",
+   "no_rows": 0,
+   "bad_rows": {},
+   "bad_stocks": []
+  },
+  "融資券": {
+   "latest": "2026-12-30",
+   "oldest": "2026-12-30",
+   "no_rows": 0,
+   "bad_rows": {},
+   "bad_stocks": []
+  },
+  "法人": {
+   "latest": "2026-12-31",
+   "oldest": "2026-12-31",
+   "no_rows": 0,
+   "bad_rows": {},
+   "bad_stocks": []
+  }
+ },
+ "universe_ref": {
+  "file": "watchlist/2027Q1.universe.json",
+  "sha256": "sha256:50491d8dcf4c907654f7cfe04870ac8cae8ed46ffa7f9db08ad534ee11999a42"
+ },
+ "self_snapshot": [
+  "2484",
+  "3221",
+  "8182",
+  "8289",
+  "3042",
+  "3675",
+  "4716",
+  "00923",
+  "00910"
+ ],
+ "theme_override": [
+  {
+   "stock_id": "5490",
+   "theme": "電腦及週邊設備業",
+   "subcat": "💳 支付終端",
+   "by": "JW",
+   "at": "2026-12-27T19:45:25+08:00",
+   "reason": "可信度高（Grace 12-27 複查）：2026 前三季交易資料安全保護設備 44.9%、金融交易終端機 22.5%、讀寫卡機 10.8%（2026Q3 合併財報附註），都是支付設備"
+  },
+  {
+   "stock_id": "6245",
+   "theme": "通信網路業",
+   "subcat": "🖥️ 工業電腦",
+   "by": "JW",
+   "at": "2026-12-27T19:45:25+08:00",
+   "reason": "可信度中（Grace 12-27 複查）：2026 前三季網路通訊設備 97.5%（2026Q3 合併財報附註），年報說明為防火牆、入侵偵測、SD-WAN 等網安硬體平台。股價連動較接近工業電腦，與寬頻終端廠偏低。保留：官方產業別為通信網路業"
+  },
+  {
+   "stock_id": "2254",
+   "theme": "汽車工業",
+   "subcat": "🚘 車用零組件",
+   "by": "JW",
+   "at": "2026-12-27T19:45:25+08:00",
+   "reason": "可信度高（Grace 12-27 複查）：2026 前三季車燈 74.0%、汽車零組件 26.0%（2026Q3 合併財報附註）。提醒：2026Q3 營收年減 91%"
+  },
+  {
+   "stock_id": "1477",
+   "theme": "紡織纖維",
+   "subcat": "👕 成衣/機能布",
+   "by": "JW",
+   "at": "2026-12-27T19:45:25+08:00",
+   "reason": "可信度高（Grace 12-27 複查）：2026 前三季成衣 97.6%（2026Q3 合併財報附註）"
+  },
+  {
+   "stock_id": "6416",
+   "theme": "通信網路業",
+   "subcat": "🖥️ 工業電腦",
+   "by": "JW",
+   "at": "2026-12-27T19:45:25+08:00",
+   "reason": "可信度中（Grace 12-27 複查）：2025 網路通訊安全產品 75.1%（114 年度年報）；2026 前三季網路通訊系統 67.8%（2026Q3 合併財報附註）。與立端同為網安硬體平台。保留：官方產業別為通信網路業，股價連動證據較弱"
+  },
+  {
+   "stock_id": "5388",
+   "theme": "通信網路業",
+   "subcat": "📡 網通/連接器",
+   "by": "JW",
+   "at": "2026-12-27T19:45:25+08:00",
+   "reason": "可信度高（Grace 12-27 複查）：2026 前三季寬頻終端 55.3%、基礎建設及物聯網 20.2%、商用網通 18.3%（2026Q3 合併財報附註）"
+  },
+  {
+   "stock_id": "2468",
+   "theme": "資訊服務業",
+   "subcat": "💻 軟體/遊戲",
+   "by": "JW",
+   "at": "2026-12-27T19:45:25+08:00",
+   "reason": "可信度高（Grace 12-27 複查）：2026 前三季系統整合及商品銷售 76.2%、勞務 23.8%（2026Q3 合併財報附註）。建表程式會自動換成「資訊服務/資安・資訊服務/軟體」"
+  },
+  {
+   "stock_id": "9933",
+   "theme": "工程統包",
+   "subcat": "🏗️ 工程統包",
+   "by": "JW",
+   "at": "2026-12-27T19:45:25+08:00",
+   "reason": "可信度高（Grace 12-27 複查）：2026 前三季工程 86.7%、環境資源服務 12.5%（2026Q3 合併財報附註）"
+  },
+  {
+   "stock_id": "2355",
+   "theme": "CCL/PCB/玻纖布/樹脂",
+   "subcat": "🟩 PCB 載板",
+   "by": "JW",
+   "at": "2026-12-27T19:45:25+08:00",
+   "reason": "可信度高（Grace 12-27 複查）：2026 前三季印刷電路板 100%（2026Q3 合併財報附註）。保留：以汽車板為主，與載板股連動較弱，季檢討重看"
+  },
+  {
+   "stock_id": "1476",
+   "theme": "紡織纖維",
+   "subcat": "👕 成衣/機能布",
+   "by": "JW",
+   "at": "2026-12-27T19:45:25+08:00",
+   "reason": "可信度高（Grace 12-27 複查）：2026 前三季成衣 69.0%、針織布 31.0%（2026Q3 合併財報附註）"
+  },
+  {
+   "stock_id": "8234",
+   "theme": "電腦及週邊設備業",
+   "subcat": "🖥️ 工業電腦",
+   "by": "JW",
+   "at": "2026-12-27T19:45:25+08:00",
+   "reason": "可信度高（Grace 12-27 複查）：2026 前三季網路通訊 33.2%、IoT 智動化 31.0%、車載電腦 15.4%、智能監控 14.6%（2026Q3 合併財報附註），收入政策寫工業電腦相關產品"
+  },
+  {
+   "stock_id": "3596",
+   "theme": "通信網路業",
+   "subcat": "📡 網通/連接器",
+   "by": "JW",
+   "at": "2026-12-27T19:45:25+08:00",
+   "reason": "可信度高（Grace 12-27 複查）：2026 前三季行動通訊 40.0%、智慧家庭 29.0%、寬頻固網 27.9%（2026Q3 合併財報附註）"
+  },
+  {
+   "stock_id": "3704",
+   "theme": "通信網路業",
+   "subcat": "📡 網通/連接器",
+   "by": "JW",
+   "at": "2026-12-27T19:45:25+08:00",
+   "reason": "可信度高（Grace 12-27 複查）：2026 前三季寬頻設備 75.6%、企業網通 14.4%（2026Q3 合併財報附註）"
+  },
+  {
+   "stock_id": "6263",
+   "theme": "通信網路業",
+   "subcat": "📡 網通/連接器",
+   "by": "JW",
+   "at": "2026-12-27T19:45:25+08:00",
+   "reason": "可信度中（Grace 12-27 複查）：2025 全年工業網路 52.3%、乙太網路供電 17.4%、光纖網路 17.1%（114 年度年報）；2026 各季未揭露產品別"
+  },
+  {
+   "stock_id": "3715",
+   "theme": "CCL/PCB/玻纖布/樹脂",
+   "subcat": "🟩 PCB 載板",
+   "by": "JW",
+   "at": "2026-12-27T19:45:25+08:00",
+   "reason": "可信度高（Grace 12-27 複查）：2026 前三季印刷電路板部門 99.8%（2026Q3 合併財報附註）"
+  },
+  {
+   "stock_id": "4576",
+   "theme": "電機機械",
+   "subcat": "🦾 傳動/運動控制",
+   "by": "JW",
+   "at": "2026-12-27T19:45:25+08:00",
+   "reason": "可信度高（Grace 12-27 複查）：2026 前三季定位系統 54.3%、精密運動及控制元件 44.7%（2026Q3 合併財報附註）"
+  },
+  {
+   "stock_id": "6150",
+   "theme": "電腦及週邊設備業",
+   "subcat": "🎮 顯示卡",
+   "by": "JW",
+   "at": "2026-12-27T19:45:25+08:00",
+   "reason": "可信度高（Grace 12-27 複查）：2026 前三季顯示卡 99.8%（2026Q3 合併財報附註）"
+  },
+  {
+   "stock_id": "4571",
+   "theme": "電機機械",
+   "subcat": "🦾 傳動/運動控制",
+   "by": "JW",
+   "at": "2026-12-27T19:45:25+08:00",
+   "reason": "可信度高（Grace 12-27 複查）：單一部門：齒輪製造及銷售（2026Q3 合併財報附註）"
+  },
+  {
+   "stock_id": "5258",
+   "theme": "電腦及週邊設備業",
+   "subcat": "💳 支付終端",
+   "by": "JW",
+   "at": "2026-12-27T19:45:25+08:00",
+   "reason": "可信度高（Grace 12-27 複查）：2025 全年電子金融交易終端機 83.3%（114 年度年報）；2026 各季只揭露地區別"
+  },
+  {
+   "stock_id": "2548",
+   "theme": "建材營造",
+   "subcat": "🏠 建設開發",
+   "by": "JW",
+   "at": "2026-12-27T19:45:25+08:00",
+   "reason": "可信度高（Grace 12-27 複查）：2026 前三季建案銷售 99.6%（2026Q3 合併財報附註）"
+  },
+  {
+   "stock_id": "3706",
+   "theme": "電腦及週邊設備業",
+   "subcat": "🤖 AI/雲端",
+   "by": "JW",
+   "at": "2026-12-27T19:45:25+08:00",
+   "reason": "可信度高（Grace 12-27 複查）：2026 前三季雲端運算 91.6%、車用及智慧聯網 6.6%（2026Q3 合併財報附註）"
+  },
+  {
+   "stock_id": "5289",
+   "theme": "記憶體/HDD",
+   "subcat": "💾 記憶體",
+   "by": "JW",
+   "at": "2026-12-27T19:45:25+08:00",
+   "reason": "可信度高（Grace 12-27 複查）：2026Q3 工業用儲存裝置及記憶體模組 100%（2026Q3 合併財報附註）"
+  },
+  {
+   "stock_id": "6199",
+   "theme": "散熱/電源",
+   "subcat": "🌀 散熱",
+   "by": "JW",
+   "at": "2026-12-27T18:55:14+08:00",
+   "reason": "可信度中（Grace 建議）：子公司奈科（持股 80%）清洗伺服器水冷零件與散熱模組，2026Q3 潔淨部門占營收 85.0%。保留：前三季毛利仍有 62.0% 來自殯葬（兩項占比為 Grace 查 2026 年各季合併財報附註，大C 未另行核對），9 至 12 月股價與散熱股日報酬相關約 0.2。2027Q1 季檢討由 Grace 複查"
+  },
+  {
+   "stock_id": "7714",
+   "theme": "資訊服務/資安",
+   "subcat": "🛡️ 資安",
+   "by": "JW",
+   "at": "2026-12-27T19:45:25+08:00",
+   "reason": "可信度高（Grace 12-27 複查）：2025 年資安硬體 36.9%、軟體 29.3%、授權保固 26.8%、技術服務 7.0%（114 年度年報）。自動標籤 AI/雲端 為誤標"
+  },
+  {
+   "stock_id": "6925",
+   "theme": "資訊服務/資安",
+   "subcat": "💻 資訊服務/軟體",
+   "by": "JW",
+   "at": "2026-12-27T19:45:25+08:00",
+   "reason": "可信度高（Grace 12-27 複查）：資訊軟體服務、資料處理及電子資訊供應，單一部門（2026Q3 合併財報附註）。自動標籤 AI/雲端 為誤標"
+  },
+  {
+   "stock_id": "3673",
+   "theme": "光電業",
+   "subcat": "📺 面板/光電",
+   "by": "JW",
+   "at": "2026-12-27T20:21:39+08:00",
+   "reason": "可信度高（Grace 12-27 判斷）：2026 前三季觸控模組 64.4%、顯示器驅動 IC 25.4%（2026Q3 合併財報附註），股價連動最接近面板股。自動標籤 半導體 為關鍵字誤標。驅動 IC 連兩季超過營收一半時重審"
+  },
+  {
+   "stock_id": "1785",
+   "theme": "特用化學",
+   "subcat": "🧫 電子材料",
+   "by": "JW",
+   "at": "2026-12-27T20:21:39+08:00",
+   "reason": "可信度中（Grace 12-27 判斷）：本業為硬碟、半導體、顯示器用靶材與貴金屬化學品。2026 前三季貴金屬料錢占營收 87.2%（2026Q3 合併財報附註），扣除後儲存媒體 49%、半導體 31%，沒有一項過半（2026Q1，2026-06-01 法說簡報）。自動標籤 半導體 為關鍵字誤標。儲存媒體連兩次超過 50% 且股價轉為跟硬碟股走時，改 HDD 零組件"
+  },
+  {
+   "stock_id": "6614",
+   "theme": "資訊服務/資安",
+   "subcat": "💻 資訊服務/軟體",
+   "by": "JW",
+   "at": "2026-12-31T19:06:27+08:00",
+   "reason": "JW 12/31 確認分類有誤，核准改為資訊服務/資安・💻 資訊服務/軟體；保留 Joe 否決。時間為小C登錄時間。"
+  }
+ ],
+ "veto_status": {
+  "Tim": "declined",
+  "Grace": "declined",
+  "Joe": "vetoed",
+  "Eric": "declined"
+ },
+ "vetoes": [
+  {
+   "by": "Joe",
+   "stock_id": "6614",
+   "reason": "短線過熱，12/30 處置才結束，回檔與再處置風險偏高。依大C終審_1231.md 第6節登錄，at 為登錄時間。",
+   "at": "2026-12-31T19:06:27+08:00",
+   "replaced_by": null
+  }
+ ],
+ "pre_veto": {
+  "members": [
+   "3029",
+   "8299",
+   "3653",
+   "6214",
+   "6751",
+   "3044",
+   "6199",
+   "6416",
+   "6221",
+   "2344",
+   "8415",
+   "3706",
+   "2301",
+   "4576",
+   "8234",
+   "3691",
+   "2327",
+   "1477",
+   "3704",
+   "9933"
+  ],
+  "reserves": [
+   "6690",
+   "6614",
+   "6140",
+   "5203",
+   "7767",
+   "2471",
+   "8099",
+   "3147",
+   "2453",
+   "5289"
+  ]
+ },
+ "approval_ref": {
+  "file": "watchlist/approval_2027Q1.json",
+  "sha256": "sha256:58ae0a6998419ff2414b4a5936c33442f8b41b32313660d7e7566269bd66d2ca"
+ },
+ "check_digest": {
+  "status_snapshot_sha256": "sha256:bab5116292023cd851634125d09a0c3e5a45f9ccc9ad24f729d7aaa9903a854e",
+  "manual_exclusions_sha256": "sha256:db0d0a76c57097c3fc524c2f116cbea0ac41af662591d58ab727454229a95377"
+ },
+ "benchmark_freeze": {
+  "^TWII": 38835.27,
+  "0050": 90.9
+ },
+ "members": [
+  {
+   "stock_id": "3029",
+   "stock_name": "零壹",
+   "market": "twse",
+   "theme": "資安/軟體",
+   "subcat": "🛡️ 資安",
+   "in_theme_universe": true,
+   "score_detail": {
+    "raw": {
+     "fundamental": 83.26265786856438,
+     "technical": 84.29398322265689,
+     "chip": 0.33460300120352854,
+     "theme": 84.0
+    },
+    "last_date": {
+     "TaiwanStockMonthRevenue": "2026-12-01",
+     "TaiwanStockFinancialStatements": "2026-09-30",
+     "TaiwanStockMarginPurchaseShortSale": "2026-12-30",
+     "TaiwanStockInstitutionalInvestorsBuySell": "2026-12-31"
+    },
+    "avg_vol_lots": 15292.0
+   },
+   "freeze_price": 194.0,
+   "freeze_date": "2026-12-31",
+   "legacy_pool": "theme_watch",
+   "exposure": null,
+   "x5_flag": false,
+   "stale_chip": false,
+   "override_source": "auto",
+   "theme_final": "資訊服務/資安",
+   "subcat_final": "🛡️ 資安",
+   "missing_dims": [],
+   "q_score": {
+    "total": 75.75,
+    "fundamental": 24.5,
+    "theme": 21.0,
+    "technical": 19.5833,
+    "chip": 10.6667
+   },
+   "reason": "近 3 月營收年增 +83.3%、60 日相對大盤 +84.3 個百分點、外資投信淨買為日均量 +0.3 倍、題材熱度 84.0",
+   "score_rank": 1,
+   "rank": 1
+  },
+  {
+   "stock_id": "8299",
+   "stock_name": "群聯",
+   "market": "tpex",
+   "theme": "記憶體/HDD",
+   "subcat": "💾 記憶體",
+   "in_theme_universe": true,
+   "score_detail": {
+    "raw": {
+     "fundamental": 348.9523129569664,
+     "technical": 11.666448410312547,
+     "chip": 4.517503475638363,
+     "theme": 47.0
+    },
+    "last_date": {
+     "TaiwanStockMonthRevenue": "2026-12-01",
+     "TaiwanStockFinancialStatements": "2026-09-30",
+     "TaiwanStockMarginPurchaseShortSale": "2026-12-30",
+     "TaiwanStockInstitutionalInvestorsBuySell": "2026-12-31"
+    },
+    "avg_vol_lots": 3379.1
+   },
+   "freeze_price": 1845.0,
+   "freeze_date": "2026-12-31",
+   "legacy_pool": "theme_watch",
+   "exposure": null,
+   "x5_flag": false,
+   "stale_chip": false,
+   "override_source": "auto",
+   "theme_final": "記憶體/HDD",
+   "subcat_final": "💾 記憶體",
+   "missing_dims": [],
+   "q_score": {
+    "total": 66.5,
+    "fundamental": 29.5,
+    "theme": 11.75,
+    "technical": 6.25,
+    "chip": 19.0
+   },
+   "reason": "近 3 月營收年增 +349.0%、60 日相對大盤 +11.7 個百分點、外資投信淨買為日均量 +4.5 倍、題材熱度 47.0",
+   "score_rank": 2,
+   "rank": 2
+  },
+  {
+   "stock_id": "3653",
+   "stock_name": "健策",
+   "market": "twse",
+   "theme": "散熱/電源",
+   "subcat": "🌀 散熱",
+   "in_theme_universe": true,
+   "score_detail": {
+    "raw": {
+     "fundamental": 88.19308820990848,
+     "technical": 0.18132120869875923,
+     "chip": 2.1730466531502834,
+     "theme": 62.0
+    },
+    "last_date": {
+     "TaiwanStockMonthRevenue": "2026-12-01",
+     "TaiwanStockFinancialStatements": "2026-09-30",
+     "TaiwanStockMarginPurchaseShortSale": "2026-12-30",
+     "TaiwanStockInstitutionalInvestorsBuySell": "2026-12-31"
+    },
+    "avg_vol_lots": 1294.6
+   },
+   "freeze_price": 5460.0,
+   "freeze_date": "2026-12-31",
+   "legacy_pool": "theme_watch",
+   "exposure": null,
+   "x5_flag": false,
+   "stale_chip": false,
+   "override_source": "auto",
+   "theme_final": "散熱/電源",
+   "subcat_final": "🌀 散熱",
+   "missing_dims": [],
+   "q_score": {
+    "total": 62.75,
+    "fundamental": 25.0,
+    "theme": 15.5,
+    "technical": 4.5833,
+    "chip": 17.6667
+   },
+   "reason": "近 3 月營收年增 +88.2%、60 日相對大盤 +0.2 個百分點、外資投信淨買為日均量 +2.2 倍、題材熱度 62.0",
+   "score_rank": 3,
+   "rank": 3
+  },
+  {
+   "stock_id": "6214",
+   "stock_name": "精誠",
+   "market": "twse",
+   "theme": "資安/軟體",
+   "subcat": "🛡️ 資安",
+   "in_theme_universe": true,
+   "score_detail": {
+    "raw": {
+     "fundamental": 34.414458206631785,
+     "technical": 57.287734065618714,
+     "chip": 1.0945320977639823,
+     "theme": 84.0
+    },
+    "last_date": {
+     "TaiwanStockMonthRevenue": "2026-12-01",
+     "TaiwanStockFinancialStatements": "2026-09-30",
+     "TaiwanStockMarginPurchaseShortSale": "2026-12-30",
+     "TaiwanStockInstitutionalInvestorsBuySell": "2026-12-31"
+    },
+    "avg_vol_lots": 2575.5
+   },
+   "freeze_price": 259.0,
+   "freeze_date": "2026-12-31",
+   "legacy_pool": "theme_watch",
+   "exposure": null,
+   "x5_flag": false,
+   "stale_chip": false,
+   "override_source": "auto",
+   "theme_final": "資訊服務/資安",
+   "subcat_final": "🛡️ 資安",
+   "missing_dims": [],
+   "q_score": {
+    "total": 62.5834,
+    "fundamental": 13.0,
+    "theme": 21.0,
+    "technical": 12.9167,
+    "chip": 15.6667
+   },
+   "reason": "近 3 月營收年增 +34.4%、60 日相對大盤 +57.3 個百分點、外資投信淨買為日均量 +1.1 倍、題材熱度 84.0",
+   "score_rank": 4,
+   "rank": 4
+  },
+  {
+   "stock_id": "6751",
+   "stock_name": "智聯服務",
+   "market": "tpex",
+   "theme": "資訊服務業",
+   "subcat": "💻 軟體/遊戲",
+   "in_theme_universe": false,
+   "score_detail": {
+    "raw": {
+     "fundamental": 123.77441879405129,
+     "technical": 121.01079906725789,
+     "chip": 0.30997491764137186,
+     "theme": 0
+    },
+    "last_date": {
+     "TaiwanStockMonthRevenue": "2026-12-01",
+     "TaiwanStockFinancialStatements": "2026-09-30",
+     "TaiwanStockMarginPurchaseShortSale": "2026-12-30",
+     "TaiwanStockInstitutionalInvestorsBuySell": "2026-12-31"
+    },
+    "avg_vol_lots": 1651.7
+   },
+   "freeze_price": 89.5,
+   "freeze_date": "2026-12-31",
+   "legacy_pool": "",
+   "exposure": null,
+   "x5_flag": false,
+   "stale_chip": false,
+   "override_source": "auto",
+   "theme_final": "資訊服務/資安",
+   "subcat_final": "💻 資訊服務/軟體",
+   "missing_dims": [],
+   "q_score": {
+    "total": 58.9166,
+    "fundamental": 26.5,
+    "theme": 0.0,
+    "technical": 22.0833,
+    "chip": 10.3333
+   },
+   "reason": "近 3 月營收年增 +123.8%、60 日相對大盤 +121.0 個百分點、外資投信淨買為日均量 +0.3 倍",
+   "score_rank": 6,
+   "rank": 5
+  },
+  {
+   "stock_id": "3044",
+   "stock_name": "健鼎",
+   "market": "twse",
+   "theme": "CCL/PCB/玻纖布/樹脂",
+   "subcat": "🟩 PCB 載板",
+   "in_theme_universe": true,
+   "score_detail": {
+    "raw": {
+     "fundamental": 80.57933159265498,
+     "technical": 12.045875148355801,
+     "chip": 0.39566234026013847,
+     "theme": 65.0
+    },
+    "last_date": {
+     "TaiwanStockMonthRevenue": "2026-12-01",
+     "TaiwanStockFinancialStatements": "2026-09-30",
+     "TaiwanStockMarginPurchaseShortSale": "2026-12-30",
+     "TaiwanStockInstitutionalInvestorsBuySell": "2026-12-31"
+    },
+    "avg_vol_lots": 3782.9
+   },
+   "freeze_price": 499.5,
+   "freeze_date": "2026-12-31",
+   "legacy_pool": "theme_watch",
+   "exposure": null,
+   "x5_flag": false,
+   "stale_chip": false,
+   "override_source": "auto",
+   "theme_final": "CCL/PCB/玻纖布/樹脂",
+   "subcat_final": "🟩 PCB 載板",
+   "missing_dims": [],
+   "q_score": {
+    "total": 57.5834,
+    "fundamental": 23.0,
+    "theme": 16.25,
+    "technical": 6.6667,
+    "chip": 11.6667
+   },
+   "reason": "近 3 月營收年增 +80.6%、60 日相對大盤 +12.0 個百分點、外資投信淨買為日均量 +0.4 倍、題材熱度 65.0",
+   "score_rank": 8,
+   "rank": 6
+  },
+  {
+   "stock_id": "6199",
+   "stock_name": "天品",
+   "market": "tpex",
+   "theme": "其他",
+   "subcat": "📌 其他",
+   "in_theme_universe": false,
+   "score_detail": {
+    "raw": {
+     "fundamental": 135.767469602225,
+     "technical": 64.58417325860964,
+     "chip": 0.6095794292624402,
+     "theme": 0
+    },
+    "last_date": {
+     "TaiwanStockMonthRevenue": "2026-12-01",
+     "TaiwanStockFinancialStatements": "2026-09-30",
+     "TaiwanStockMarginPurchaseShortSale": "2026-12-30",
+     "TaiwanStockInstitutionalInvestorsBuySell": "2026-12-31"
+    },
+    "avg_vol_lots": 8475.9
+   },
+   "freeze_price": 191.0,
+   "freeze_date": "2026-12-31",
+   "legacy_pool": "",
+   "exposure": null,
+   "x5_flag": false,
+   "stale_chip": false,
+   "override_source": "override",
+   "theme_final": "散熱/電源",
+   "subcat_final": "🌀 散熱",
+   "missing_dims": [],
+   "q_score": {
+    "total": 56.25,
+    "fundamental": 27.5,
+    "theme": 0.0,
+    "technical": 15.4167,
+    "chip": 13.3333
+   },
+   "reason": "近 3 月營收年增 +135.8%、60 日相對大盤 +64.6 個百分點、外資投信淨買為日均量 +0.6 倍",
+   "score_rank": 9,
+   "rank": 7
+  },
+  {
+   "stock_id": "6416",
+   "stock_name": "瑞祺電通",
+   "market": "twse",
+   "theme": "電子工業",
+   "subcat": "📌 其他",
+   "in_theme_universe": false,
+   "score_detail": {
+    "raw": {
+     "fundamental": 82.57714645706558,
+     "technical": 113.07869292334205,
+     "chip": 0.30252231817412084,
+     "theme": 0
+    },
+    "last_date": {
+     "TaiwanStockMonthRevenue": "2026-12-01",
+     "TaiwanStockFinancialStatements": "2026-09-30",
+     "TaiwanStockMarginPurchaseShortSale": "2026-12-30",
+     "TaiwanStockInstitutionalInvestorsBuySell": "2026-12-31"
+    },
+    "avg_vol_lots": 10717.1
+   },
+   "freeze_price": 227.0,
+   "freeze_date": "2026-12-31",
+   "legacy_pool": "",
+   "exposure": null,
+   "x5_flag": false,
+   "stale_chip": false,
+   "override_source": "override",
+   "theme_final": "通信網路業",
+   "subcat_final": "🖥️ 工業電腦",
+   "missing_dims": [],
+   "q_score": {
+    "total": 55.25,
+    "fundamental": 24.0,
+    "theme": 0.0,
+    "technical": 21.25,
+    "chip": 10.0
+   },
+   "reason": "近 3 月營收年增 +82.6%、60 日相對大盤 +113.1 個百分點、外資投信淨買為日均量 +0.3 倍",
+   "score_rank": 10,
+   "rank": 8
+  },
+  {
+   "stock_id": "6221",
+   "stock_name": "晉泰",
+   "market": "tpex",
+   "theme": "資訊服務業",
+   "subcat": "💻 軟體/遊戲",
+   "in_theme_universe": false,
+   "score_detail": {
+    "raw": {
+     "fundamental": 94.78301219448491,
+     "technical": 74.59794484117891,
+     "chip": 0.3724354989228874,
+     "theme": 0
+    },
+    "last_date": {
+     "TaiwanStockMonthRevenue": "2026-12-01",
+     "TaiwanStockFinancialStatements": "2026-09-30",
+     "TaiwanStockMarginPurchaseShortSale": "2026-12-30",
+     "TaiwanStockInstitutionalInvestorsBuySell": "2026-12-31"
+    },
+    "avg_vol_lots": 9841.5
+   },
+   "freeze_price": 46.8,
+   "freeze_date": "2026-12-31",
+   "legacy_pool": "",
+   "exposure": null,
+   "x5_flag": false,
+   "stale_chip": false,
+   "override_source": "auto",
+   "theme_final": "資訊服務/資安",
+   "subcat_final": "💻 資訊服務/軟體",
+   "missing_dims": [],
+   "q_score": {
+    "total": 54.75,
+    "fundamental": 25.5,
+    "theme": 0.0,
+    "technical": 17.9167,
+    "chip": 11.3333
+   },
+   "reason": "近 3 月營收年增 +94.8%、60 日相對大盤 +74.6 個百分點、外資投信淨買為日均量 +0.4 倍",
+   "score_rank": 11,
+   "rank": 9
+  },
+  {
+   "stock_id": "2344",
+   "stock_name": "華邦電",
+   "market": "twse",
+   "theme": "記憶體/HDD",
+   "subcat": "💾 記憶體",
+   "in_theme_universe": true,
+   "score_detail": {
+    "raw": {
+     "fundamental": 255.76594887734365,
+     "technical": -24.355001167937463,
+     "chip": 0.41870592750642,
+     "theme": 47.0
+    },
+    "last_date": {
+     "TaiwanStockMonthRevenue": "2026-12-01",
+     "TaiwanStockFinancialStatements": "2026-09-30",
+     "TaiwanStockMarginPurchaseShortSale": "2026-12-30",
+     "TaiwanStockInstitutionalInvestorsBuySell": "2026-12-31"
+    },
+    "avg_vol_lots": 63009.4
+   },
+   "freeze_price": 98.0,
+   "freeze_date": "2026-12-31",
+   "legacy_pool": "🍁 楓大永動魚池",
+   "exposure": null,
+   "x5_flag": false,
+   "stale_chip": false,
+   "override_source": "auto",
+   "theme_final": "記憶體/HDD",
+   "subcat_final": "💾 記憶體",
+   "missing_dims": [],
+   "q_score": {
+    "total": 54.4167,
+    "fundamental": 29.0,
+    "theme": 11.75,
+    "technical": 1.6667,
+    "chip": 12.0
+   },
+   "reason": "近 3 月營收年增 +255.8%、60 日相對大盤 -24.4 個百分點、外資投信淨買為日均量 +0.4 倍、題材熱度 47.0",
+   "score_rank": 12,
+   "rank": 10
+  },
+  {
+   "stock_id": "8415",
+   "stock_name": "大國鋼",
+   "market": "tpex",
+   "theme": "鋼鐵工業",
+   "subcat": "🏗️ 原物料",
+   "in_theme_universe": false,
+   "score_detail": {
+    "raw": {
+     "fundamental": 49.29152654909416,
+     "technical": 59.461673811113556,
+     "chip": 3.0626551531749713,
+     "theme": 0
+    },
+    "last_date": {
+     "TaiwanStockMonthRevenue": "2026-12-01",
+     "TaiwanStockFinancialStatements": "2026-09-30",
+     "TaiwanStockMarginPurchaseShortSale": "2026-12-30",
+     "TaiwanStockInstitutionalInvestorsBuySell": "2026-12-31"
+    },
+    "avg_vol_lots": 2725.5
+   },
+   "freeze_price": 49.2,
+   "freeze_date": "2026-12-31",
+   "legacy_pool": "",
+   "exposure": null,
+   "x5_flag": false,
+   "stale_chip": false,
+   "override_source": "auto",
+   "theme_final": "鋼鐵工業",
+   "subcat_final": "🏗️ 原物料",
+   "missing_dims": [],
+   "q_score": {
+    "total": 49.5833,
+    "fundamental": 17.5,
+    "theme": 0.0,
+    "technical": 13.75,
+    "chip": 18.3333
+   },
+   "reason": "近 3 月營收年增 +49.3%、60 日相對大盤 +59.5 個百分點、外資投信淨買為日均量 +3.1 倍",
+   "score_rank": 19,
+   "rank": 11
+  },
+  {
+   "stock_id": "3706",
+   "stock_name": "神達",
+   "market": "twse",
+   "theme": "電腦及週邊設備業",
+   "subcat": "📌 其他",
+   "in_theme_universe": false,
+   "score_detail": {
+    "raw": {
+     "fundamental": 81.3747588115526,
+     "technical": 7.2180735922344645,
+     "chip": 5.025740846664018,
+     "theme": 0
+    },
+    "last_date": {
+     "TaiwanStockMonthRevenue": "2026-12-01",
+     "TaiwanStockFinancialStatements": "2026-09-30",
+     "TaiwanStockMarginPurchaseShortSale": "2026-12-30",
+     "TaiwanStockInstitutionalInvestorsBuySell": "2026-12-31"
+    },
+    "avg_vol_lots": 11406.9
+   },
+   "freeze_price": 71.0,
+   "freeze_date": "2026-12-31",
+   "legacy_pool": "🔭 測試員觀察水域",
+   "exposure": null,
+   "x5_flag": false,
+   "stale_chip": false,
+   "override_source": "override",
+   "theme_final": "電腦及週邊設備業",
+   "subcat_final": "🤖 AI/雲端",
+   "missing_dims": [],
+   "q_score": {
+    "total": 48.6666,
+    "fundamental": 23.5,
+    "theme": 0.0,
+    "technical": 5.8333,
+    "chip": 19.3333
+   },
+   "reason": "近 3 月營收年增 +81.4%、60 日相對大盤 +7.2 個百分點、外資投信淨買為日均量 +5.0 倍",
+   "score_rank": 22,
+   "rank": 12
+  },
+  {
+   "stock_id": "2301",
+   "stock_name": "光寶科",
+   "market": "twse",
+   "theme": "散熱/電源",
+   "subcat": "🔌 電源",
+   "in_theme_universe": true,
+   "score_detail": {
+    "raw": {
+     "fundamental": 36.20615399357459,
+     "technical": 1.414734645121285,
+     "chip": 0.7534516887192241,
+     "theme": 62.0
+    },
+    "last_date": {
+     "TaiwanStockMonthRevenue": "2026-12-01",
+     "TaiwanStockFinancialStatements": "2026-09-30",
+     "TaiwanStockMarginPurchaseShortSale": "2026-12-30",
+     "TaiwanStockInstitutionalInvestorsBuySell": "2026-12-31"
+    },
+    "avg_vol_lots": 14513.0
+   },
+   "freeze_price": 229.5,
+   "freeze_date": "2026-12-31",
+   "legacy_pool": "theme_watch",
+   "exposure": null,
+   "x5_flag": false,
+   "stale_chip": false,
+   "override_source": "auto",
+   "theme_final": "散熱/電源",
+   "subcat_final": "🔌 電源",
+   "missing_dims": [],
+   "q_score": {
+    "total": 48.3333,
+    "fundamental": 13.5,
+    "theme": 15.5,
+    "technical": 5.0,
+    "chip": 14.3333
+   },
+   "reason": "近 3 月營收年增 +36.2%、60 日相對大盤 +1.4 個百分點、外資投信淨買為日均量 +0.8 倍、題材熱度 62.0",
+   "score_rank": 24,
+   "rank": 13
+  },
+  {
+   "stock_id": "4576",
+   "stock_name": "大銀微系統",
+   "market": "twse",
+   "theme": "電機機械",
+   "subcat": "📌 其他",
+   "in_theme_universe": false,
+   "score_detail": {
+    "raw": {
+     "fundamental": 75.85800408282418,
+     "technical": 55.570964245400624,
+     "chip": 0.6334154224316333,
+     "theme": 0
+    },
+    "last_date": {
+     "TaiwanStockMonthRevenue": "2026-12-01",
+     "TaiwanStockFinancialStatements": "2026-09-30",
+     "TaiwanStockMarginPurchaseShortSale": "2026-12-30",
+     "TaiwanStockInstitutionalInvestorsBuySell": "2026-12-31"
+    },
+    "avg_vol_lots": 8523.2
+   },
+   "freeze_price": 317.5,
+   "freeze_date": "2026-12-31",
+   "legacy_pool": "",
+   "exposure": null,
+   "x5_flag": false,
+   "stale_chip": false,
+   "override_source": "override",
+   "theme_final": "電機機械",
+   "subcat_final": "🦾 傳動/運動控制",
+   "missing_dims": [],
+   "q_score": {
+    "total": 47.3334,
+    "fundamental": 22.0,
+    "theme": 0.0,
+    "technical": 11.6667,
+    "chip": 13.6667
+   },
+   "reason": "近 3 月營收年增 +75.9%、60 日相對大盤 +55.6 個百分點、外資投信淨買為日均量 +0.6 倍",
+   "score_rank": 25,
+   "rank": 14
+  },
+  {
+   "stock_id": "8234",
+   "stock_name": "新漢",
+   "market": "tpex",
+   "theme": "電腦及週邊設備業",
+   "subcat": "📌 其他",
+   "in_theme_universe": false,
+   "score_detail": {
+    "raw": {
+     "fundamental": 69.25481408850477,
+     "technical": 50.8508726375521,
+     "chip": 0.5168017214145678,
+     "theme": 0
+    },
+    "last_date": {
+     "TaiwanStockMonthRevenue": "2026-12-01",
+     "TaiwanStockFinancialStatements": "2026-09-30",
+     "TaiwanStockMarginPurchaseShortSale": "2026-12-30",
+     "TaiwanStockInstitutionalInvestorsBuySell": "2026-12-31"
+    },
+    "avg_vol_lots": 8649.8
+   },
+   "freeze_price": 82.9,
+   "freeze_date": "2026-12-31",
+   "legacy_pool": "",
+   "exposure": null,
+   "x5_flag": false,
+   "stale_chip": false,
+   "override_source": "override",
+   "theme_final": "電腦及週邊設備業",
+   "subcat_final": "🖥️ 工業電腦",
+   "missing_dims": [],
+   "q_score": {
+    "total": 44.9167,
+    "fundamental": 21.5,
+    "theme": 0.0,
+    "technical": 10.4167,
+    "chip": 13.0
+   },
+   "reason": "近 3 月營收年增 +69.3%、60 日相對大盤 +50.9 個百分點、外資投信淨買為日均量 +0.5 倍",
+   "score_rank": 26,
+   "rank": 15
+  },
+  {
+   "stock_id": "3691",
+   "stock_name": "碩禾",
+   "market": "tpex",
+   "theme": "光電業",
+   "subcat": "📺 面板/光電",
+   "in_theme_universe": false,
+   "score_detail": {
+    "raw": {
+     "fundamental": 49.39287469215871,
+     "technical": 49.975699136861174,
+     "chip": 1.0512729499150144,
+     "theme": 0
+    },
+    "last_date": {
+     "TaiwanStockMonthRevenue": "2026-12-01",
+     "TaiwanStockFinancialStatements": "2026-09-30",
+     "TaiwanStockMarginPurchaseShortSale": "2026-12-30",
+     "TaiwanStockInstitutionalInvestorsBuySell": "2026-12-31"
+    },
+    "avg_vol_lots": 2395.5
+   },
+   "freeze_price": 147.0,
+   "freeze_date": "2026-12-31",
+   "legacy_pool": "",
+   "exposure": null,
+   "x5_flag": false,
+   "stale_chip": false,
+   "override_source": "auto",
+   "theme_final": "光電業",
+   "subcat_final": "📺 面板/光電",
+   "missing_dims": [],
+   "q_score": {
+    "total": 44.0,
+    "fundamental": 19.0,
+    "theme": 0.0,
+    "technical": 10.0,
+    "chip": 15.0
+   },
+   "reason": "近 3 月營收年增 +49.4%、60 日相對大盤 +50.0 個百分點、外資投信淨買為日均量 +1.1 倍",
+   "score_rank": 29,
+   "rank": 16
+  },
+  {
+   "stock_id": "2327",
+   "stock_name": "國巨*",
+   "market": "twse",
+   "theme": "被動元件",
+   "subcat": "🔩 MLCC/電阻",
+   "in_theme_universe": true,
+   "score_detail": {
+    "raw": {
+     "fundamental": 49.380850749696485,
+     "technical": -26.758163850500637,
+     "chip": -0.013340046657913501,
+     "theme": 69.0
+    },
+    "last_date": {
+     "TaiwanStockMonthRevenue": "2026-12-01",
+     "TaiwanStockFinancialStatements": "2026-09-30",
+     "TaiwanStockMarginPurchaseShortSale": "2026-12-30",
+     "TaiwanStockInstitutionalInvestorsBuySell": "2026-12-31"
+    },
+    "avg_vol_lots": 27085.4
+   },
+   "freeze_price": 334.0,
+   "freeze_date": "2026-12-31",
+   "legacy_pool": "🍁 楓大永動魚池",
+   "exposure": null,
+   "x5_flag": false,
+   "stale_chip": false,
+   "override_source": "auto",
+   "theme_final": "被動元件",
+   "subcat_final": "🔩 MLCC/電阻",
+   "missing_dims": [],
+   "q_score": {
+    "total": 43.75,
+    "fundamental": 18.0,
+    "theme": 17.25,
+    "technical": 0.8333,
+    "chip": 7.6667
+   },
+   "reason": "近 3 月營收年增 +49.4%、60 日相對大盤 -26.8 個百分點、外資投信淨買為日均量 -0.0 倍、題材熱度 69.0",
+   "score_rank": 30,
+   "rank": 17
+  },
+  {
+   "stock_id": "1477",
+   "stock_name": "聚陽",
+   "market": "twse",
+   "theme": "紡織纖維",
+   "subcat": "📌 其他",
+   "in_theme_universe": false,
+   "score_detail": {
+    "raw": {
+     "fundamental": 18.30453241750262,
+     "technical": 68.58512022830661,
+     "chip": 7.641162183613577,
+     "theme": 0
+    },
+    "last_date": {
+     "TaiwanStockMonthRevenue": "2026-12-01",
+     "TaiwanStockFinancialStatements": "2026-09-30",
+     "TaiwanStockMarginPurchaseShortSale": "2026-12-30",
+     "TaiwanStockInstitutionalInvestorsBuySell": "2026-12-31"
+    },
+    "avg_vol_lots": 1891.8
+   },
+   "freeze_price": 285.5,
+   "freeze_date": "2026-12-31",
+   "legacy_pool": "",
+   "exposure": null,
+   "x5_flag": false,
+   "stale_chip": false,
+   "override_source": "override",
+   "theme_final": "紡織纖維",
+   "subcat_final": "👕 成衣/機能布",
+   "missing_dims": [],
+   "q_score": {
+    "total": 42.9167,
+    "fundamental": 7.0,
+    "theme": 0.0,
+    "technical": 16.25,
+    "chip": 19.6667
+   },
+   "reason": "近 3 月營收年增 +18.3%、60 日相對大盤 +68.6 個百分點、外資投信淨買為日均量 +7.6 倍",
+   "score_rank": 31,
+   "rank": 18
+  },
+  {
+   "stock_id": "3704",
+   "stock_name": "合勤控",
+   "market": "twse",
+   "theme": "電子工業",
+   "subcat": "📌 其他",
+   "in_theme_universe": false,
+   "score_detail": {
+    "raw": {
+     "fundamental": 48.93693548786894,
+     "technical": 61.19423269887206,
+     "chip": 0.2455190593834749,
+     "theme": 0
+    },
+    "last_date": {
+     "TaiwanStockMonthRevenue": "2026-12-01",
+     "TaiwanStockFinancialStatements": "2026-09-30",
+     "TaiwanStockMarginPurchaseShortSale": "2026-12-30",
+     "TaiwanStockInstitutionalInvestorsBuySell": "2026-12-31"
+    },
+    "avg_vol_lots": 33549.5
+   },
+   "freeze_price": 57.3,
+   "freeze_date": "2026-12-31",
+   "legacy_pool": "",
+   "exposure": null,
+   "x5_flag": false,
+   "stale_chip": false,
+   "override_source": "override",
+   "theme_final": "通信網路業",
+   "subcat_final": "📡 網通/連接器",
+   "missing_dims": [],
+   "q_score": {
+    "total": 40.8334,
+    "fundamental": 17.0,
+    "theme": 0.0,
+    "technical": 14.1667,
+    "chip": 9.6667
+   },
+   "reason": "近 3 月營收年增 +48.9%、60 日相對大盤 +61.2 個百分點、外資投信淨買為日均量 +0.2 倍",
+   "score_rank": 33,
+   "rank": 19
+  },
+  {
+   "stock_id": "9933",
+   "stock_name": "中鼎",
+   "market": "twse",
+   "theme": "其他",
+   "subcat": "📌 其他",
+   "in_theme_universe": false,
+   "score_detail": {
+    "raw": {
+     "fundamental": 26.291346850017867,
+     "technical": 49.7998694811923,
+     "chip": 7.985111902642268,
+     "theme": 0
+    },
+    "last_date": {
+     "TaiwanStockMonthRevenue": "2026-12-01",
+     "TaiwanStockFinancialStatements": "2026-09-30",
+     "TaiwanStockMarginPurchaseShortSale": "2026-12-30",
+     "TaiwanStockInstitutionalInvestorsBuySell": "2026-12-31"
+    },
+    "avg_vol_lots": 9424.9
+   },
+   "freeze_price": 59.5,
+   "freeze_date": "2026-12-31",
+   "legacy_pool": "",
+   "exposure": null,
+   "x5_flag": false,
+   "stale_chip": false,
+   "override_source": "override",
+   "theme_final": "工程統包",
+   "subcat_final": "🏗️ 工程統包",
+   "missing_dims": [],
+   "q_score": {
+    "total": 40.5833,
+    "fundamental": 11.0,
+    "theme": 0.0,
+    "technical": 9.5833,
+    "chip": 20.0
+   },
+   "reason": "近 3 月營收年增 +26.3%、60 日相對大盤 +49.8 個百分點、外資投信淨買為日均量 +8.0 倍",
+   "score_rank": 34,
+   "rank": 20
+  }
+ ],
+ "reserves": [
+  {
+   "stock_id": "6690",
+   "stock_name": "安碁資訊",
+   "market": "tpex",
+   "theme": "資安/軟體",
+   "subcat": "🛡️ 資安",
+   "in_theme_universe": true,
+   "score_detail": {
+    "raw": {
+     "fundamental": 14.290229308770428,
+     "technical": 175.28493083436723,
+     "chip": 0.17663933754733083,
+     "theme": 84.0
+    },
+    "last_date": {
+     "TaiwanStockMonthRevenue": "2026-12-01",
+     "TaiwanStockFinancialStatements": "2026-09-30",
+     "TaiwanStockMarginPurchaseShortSale": "2026-12-30",
+     "TaiwanStockInstitutionalInvestorsBuySell": "2026-12-31"
+    },
+    "avg_vol_lots": 5108.5
+   },
+   "freeze_price": 449.5,
+   "freeze_date": "2026-12-31",
+   "legacy_pool": "theme_watch",
+   "exposure": null,
+   "x5_flag": false,
+   "stale_chip": false,
+   "override_source": "auto",
+   "theme_final": "資訊服務/資安",
+   "subcat_final": "🛡️ 資安",
+   "missing_dims": [],
+   "q_score": {
+    "total": 58.4167,
+    "fundamental": 5.0,
+    "theme": 21.0,
+    "technical": 23.75,
+    "chip": 8.6667
+   },
+   "reason": "近 3 月營收年增 +14.3%、60 日相對大盤 +175.3 個百分點、外資投信淨買為日均量 +0.2 倍、題材熱度 84.0",
+   "score_rank": 7,
+   "swap_ok_for": [
+    "3029",
+    "6214"
+   ],
+   "rank": 21
+  },
+  {
+   "stock_id": "6140",
+   "stock_name": "訊達",
+   "market": "tpex",
+   "theme": "資訊服務業",
+   "subcat": "💻 軟體/遊戲",
+   "in_theme_universe": false,
+   "score_detail": {
+    "raw": {
+     "fundamental": 149.0051829567693,
+     "technical": 97.00162046951661,
+     "chip": -0.18377369034748237,
+     "theme": 0
+    },
+    "last_date": {
+     "TaiwanStockMonthRevenue": "2026-12-01",
+     "TaiwanStockFinancialStatements": "2026-09-30",
+     "TaiwanStockMarginPurchaseShortSale": "2026-12-30",
+     "TaiwanStockInstitutionalInvestorsBuySell": "2026-12-31"
+    },
+    "avg_vol_lots": 16122.8
+   },
+   "freeze_price": 35.6,
+   "freeze_date": "2026-12-31",
+   "legacy_pool": "",
+   "exposure": null,
+   "x5_flag": false,
+   "stale_chip": false,
+   "override_source": "auto",
+   "theme_final": "資訊服務/資安",
+   "subcat_final": "💻 資訊服務/軟體",
+   "missing_dims": [],
+   "q_score": {
+    "total": 52.0834,
+    "fundamental": 28.0,
+    "theme": 0.0,
+    "technical": 20.4167,
+    "chip": 3.6667
+   },
+   "reason": "近 3 月營收年增 +149.0%、60 日相對大盤 +97.0 個百分點、外資投信淨買為日均量 -0.2 倍",
+   "score_rank": 14,
+   "swap_ok_for": [
+    "6751",
+    "6221"
+   ],
+   "rank": 22
+  },
+  {
+   "stock_id": "5203",
+   "stock_name": "訊連",
+   "market": "twse",
+   "theme": "資安/軟體",
+   "subcat": "💻 軟體服務",
+   "in_theme_universe": true,
+   "score_detail": {
+    "raw": {
+     "fundamental": 26.732730498334377,
+     "technical": 33.87683786329143,
+     "chip": 0.4379845188602755,
+     "theme": 84.0
+    },
+    "last_date": {
+     "TaiwanStockMonthRevenue": "2026-12-01",
+     "TaiwanStockFinancialStatements": "2026-09-30",
+     "TaiwanStockMarginPurchaseShortSale": "2026-12-30",
+     "TaiwanStockInstitutionalInvestorsBuySell": "2026-12-31"
+    },
+    "avg_vol_lots": 2514.5
+   },
+   "freeze_price": 66.0,
+   "freeze_date": "2026-12-31",
+   "legacy_pool": "theme_watch",
+   "exposure": null,
+   "x5_flag": false,
+   "stale_chip": false,
+   "override_source": "auto",
+   "theme_final": "資訊服務/資安",
+   "subcat_final": "💻 資訊服務/軟體",
+   "missing_dims": [],
+   "q_score": {
+    "total": 51.9166,
+    "fundamental": 11.5,
+    "theme": 21.0,
+    "technical": 7.0833,
+    "chip": 12.3333
+   },
+   "reason": "近 3 月營收年增 +26.7%、60 日相對大盤 +33.9 個百分點、外資投信淨買為日均量 +0.4 倍、題材熱度 84.0",
+   "score_rank": 15,
+   "swap_ok_for": [
+    "6751",
+    "6221"
+   ],
+   "rank": 23
+  },
+  {
+   "stock_id": "7767",
+   "stock_name": "仁大資訊",
+   "market": "tpex",
+   "theme": "資訊服務業",
+   "subcat": "💻 軟體/遊戲",
+   "in_theme_universe": false,
+   "score_detail": {
+    "raw": {
+     "fundamental": 58.744833817778705,
+     "technical": 143.3145428441359,
+     "chip": -0.014498027767614451,
+     "theme": 0
+    },
+    "last_date": {
+     "TaiwanStockMonthRevenue": "2026-12-01",
+     "TaiwanStockFinancialStatements": "2026-09-30",
+     "TaiwanStockMarginPurchaseShortSale": "2026-12-30",
+     "TaiwanStockInstitutionalInvestorsBuySell": "2026-12-31"
+    },
+    "avg_vol_lots": 6619.9
+   },
+   "freeze_price": 103.0,
+   "freeze_date": "2026-12-31",
+   "legacy_pool": "",
+   "exposure": null,
+   "x5_flag": false,
+   "stale_chip": false,
+   "override_source": "auto",
+   "theme_final": "資訊服務/資安",
+   "subcat_final": "💻 資訊服務/軟體",
+   "missing_dims": [],
+   "q_score": {
+    "total": 51.1666,
+    "fundamental": 20.5,
+    "theme": 0.0,
+    "technical": 23.3333,
+    "chip": 7.3333
+   },
+   "reason": "近 3 月營收年增 +58.7%、60 日相對大盤 +143.3 個百分點、外資投信淨買為日均量 -0.0 倍",
+   "score_rank": 16,
+   "swap_ok_for": [
+    "6751",
+    "6221"
+   ],
+   "rank": 24
+  },
+  {
+   "stock_id": "2471",
+   "stock_name": "資通",
+   "market": "twse",
+   "theme": "資安/軟體",
+   "subcat": "🛡️ 資安",
+   "in_theme_universe": true,
+   "score_detail": {
+    "raw": {
+     "fundamental": 2.74314573067993,
+     "technical": 134.86774192673198,
+     "chip": -0.0827074992859762,
+     "theme": 84.0
+    },
+    "last_date": {
+     "TaiwanStockMonthRevenue": "2026-12-01",
+     "TaiwanStockFinancialStatements": "2026-09-30",
+     "TaiwanStockMarginPurchaseShortSale": "2026-12-30",
+     "TaiwanStockInstitutionalInvestorsBuySell": "2026-12-31"
+    },
+    "avg_vol_lots": 27431.3
+   },
+   "freeze_price": 110.5,
+   "freeze_date": "2026-12-31",
+   "legacy_pool": "theme_watch",
+   "exposure": null,
+   "x5_flag": false,
+   "stale_chip": false,
+   "override_source": "auto",
+   "theme_final": "資訊服務/資安",
+   "subcat_final": "🛡️ 資安",
+   "missing_dims": [],
+   "q_score": {
+    "total": 50.4167,
+    "fundamental": 1.5,
+    "theme": 21.0,
+    "technical": 22.9167,
+    "chip": 5.0
+   },
+   "reason": "近 3 月營收年增 +2.7%、60 日相對大盤 +134.9 個百分點、外資投信淨買為日均量 -0.1 倍、題材熱度 84.0",
+   "score_rank": 17,
+   "swap_ok_for": [
+    "3029",
+    "6214"
+   ],
+   "rank": 25
+  },
+  {
+   "stock_id": "8099",
+   "stock_name": "大世科",
+   "market": "tpex",
+   "theme": "資訊服務業",
+   "subcat": "💻 軟體/遊戲",
+   "in_theme_universe": false,
+   "score_detail": {
+    "raw": {
+     "fundamental": 62.07502993703159,
+     "technical": 303.993154122912,
+     "chip": -0.14193040792443043,
+     "theme": 0
+    },
+    "last_date": {
+     "TaiwanStockMonthRevenue": "2026-12-01",
+     "TaiwanStockFinancialStatements": "2026-09-30",
+     "TaiwanStockMarginPurchaseShortSale": "2026-12-30",
+     "TaiwanStockInstitutionalInvestorsBuySell": "2026-12-31"
+    },
+    "avg_vol_lots": 5097.9
+   },
+   "freeze_price": 232.0,
+   "freeze_date": "2026-12-31",
+   "legacy_pool": "",
+   "exposure": null,
+   "x5_flag": false,
+   "stale_chip": false,
+   "override_source": "auto",
+   "theme_final": "資訊服務/資安",
+   "subcat_final": "💻 資訊服務/軟體",
+   "missing_dims": [],
+   "q_score": {
+    "total": 50.0,
+    "fundamental": 21.0,
+    "theme": 0.0,
+    "technical": 25.0,
+    "chip": 4.0
+   },
+   "reason": "近 3 月營收年增 +62.1%、60 日相對大盤 +304.0 個百分點、外資投信淨買為日均量 -0.1 倍",
+   "score_rank": 18,
+   "swap_ok_for": [
+    "6751",
+    "6221"
+   ],
+   "rank": 26
+  },
+  {
+   "stock_id": "3147",
+   "stock_name": "大綜",
+   "market": "tpex",
+   "theme": "資訊服務業",
+   "subcat": "💻 軟體/遊戲",
+   "in_theme_universe": false,
+   "score_detail": {
+    "raw": {
+     "fundamental": 206.3874702073751,
+     "technical": 69.22557785275525,
+     "chip": -0.12095659762839865,
+     "theme": 0
+    },
+    "last_date": {
+     "TaiwanStockMonthRevenue": "2026-12-01",
+     "TaiwanStockFinancialStatements": "2026-09-30",
+     "TaiwanStockMarginPurchaseShortSale": "2026-12-30",
+     "TaiwanStockInstitutionalInvestorsBuySell": "2026-12-31"
+    },
+    "avg_vol_lots": 2652.0
+   },
+   "freeze_price": 395.0,
+   "freeze_date": "2026-12-31",
+   "legacy_pool": "",
+   "exposure": null,
+   "x5_flag": false,
+   "stale_chip": false,
+   "override_source": "auto",
+   "theme_final": "資訊服務/資安",
+   "subcat_final": "💻 資訊服務/軟體",
+   "missing_dims": [],
+   "q_score": {
+    "total": 49.5,
+    "fundamental": 28.5,
+    "theme": 0.0,
+    "technical": 16.6667,
+    "chip": 4.3333
+   },
+   "reason": "近 3 月營收年增 +206.4%、60 日相對大盤 +69.2 個百分點、外資投信淨買為日均量 -0.1 倍",
+   "score_rank": 20,
+   "swap_ok_for": [
+    "6751",
+    "6221"
+   ],
+   "rank": 27
+  },
+  {
+   "stock_id": "2453",
+   "stock_name": "凌群",
+   "market": "twse",
+   "theme": "資安/軟體",
+   "subcat": "💻 軟體服務",
+   "in_theme_universe": true,
+   "score_detail": {
+    "raw": {
+     "fundamental": 15.017166993928264,
+     "technical": 46.803094264217336,
+     "chip": 0.7450701709601114,
+     "theme": 84.0
+    },
+    "last_date": {
+     "TaiwanStockMonthRevenue": "2026-12-01",
+     "TaiwanStockFinancialStatements": "2026-09-30",
+     "TaiwanStockMarginPurchaseShortSale": "2026-12-30",
+     "TaiwanStockInstitutionalInvestorsBuySell": "2026-12-31"
+    },
+    "avg_vol_lots": 5257.3
+   },
+   "freeze_price": 67.9,
+   "freeze_date": "2026-12-31",
+   "legacy_pool": "theme_watch",
+   "exposure": null,
+   "x5_flag": false,
+   "stale_chip": false,
+   "override_source": "auto",
+   "theme_final": "資訊服務/資安",
+   "subcat_final": "💻 資訊服務/軟體",
+   "missing_dims": [],
+   "q_score": {
+    "total": 48.8333,
+    "fundamental": 5.5,
+    "theme": 21.0,
+    "technical": 8.3333,
+    "chip": 14.0
+   },
+   "reason": "近 3 月營收年增 +15.0%、60 日相對大盤 +46.8 個百分點、外資投信淨買為日均量 +0.7 倍、題材熱度 84.0",
+   "score_rank": 21,
+   "swap_ok_for": [
+    "6751",
+    "6221"
+   ],
+   "rank": 28
+  },
+  {
+   "stock_id": "5289",
+   "stock_name": "宜鼎",
+   "market": "tpex",
+   "theme": "電腦及週邊設備業",
+   "subcat": "📌 其他",
+   "in_theme_universe": false,
+   "score_detail": {
+    "raw": {
+     "fundamental": 434.6078109022984,
+     "technical": -18.645614971178603,
+     "chip": 1.1270537894556996,
+     "theme": 0
+    },
+    "last_date": {
+     "TaiwanStockMonthRevenue": "2026-12-01",
+     "TaiwanStockFinancialStatements": "2026-09-30",
+     "TaiwanStockMarginPurchaseShortSale": "2026-12-30",
+     "TaiwanStockInstitutionalInvestorsBuySell": "2026-12-31"
+    },
+    "avg_vol_lots": 1440.7
+   },
+   "freeze_price": 796.0,
+   "freeze_date": "2026-12-31",
+   "legacy_pool": "🔭 測試員觀察水域",
+   "exposure": null,
+   "x5_flag": false,
+   "stale_chip": false,
+   "override_source": "override",
+   "theme_final": "記憶體/HDD",
+   "subcat_final": "💾 記憶體",
+   "missing_dims": [],
+   "q_score": {
+    "total": 48.5,
+    "fundamental": 30.0,
+    "theme": 0.0,
+    "technical": 2.5,
+    "chip": 16.0
+   },
+   "reason": "近 3 月營收年增 +434.6%、60 日相對大盤 -18.6 個百分點、外資投信淨買為日均量 +1.1 倍",
+   "score_rank": 23,
+   "swap_ok_for": [
+    "8299",
+    "2344"
+   ],
+   "rank": 29
+  },
+  {
+   "stock_id": "6148",
+   "stock_name": "驊宏資",
+   "market": "tpex",
+   "theme": "資安/軟體",
+   "subcat": "💻 軟體服務",
+   "in_theme_universe": true,
+   "score_detail": {
+    "raw": {
+     "fundamental": 26.026826058959646,
+     "technical": 37.99744451234663,
+     "chip": -0.07729148020137624,
+     "theme": 84.0
+    },
+    "last_date": {
+     "TaiwanStockMonthRevenue": "2026-12-01",
+     "TaiwanStockFinancialStatements": "2026-09-30",
+     "TaiwanStockMarginPurchaseShortSale": "2026-12-30",
+     "TaiwanStockInstitutionalInvestorsBuySell": "2026-12-31"
+    },
+    "avg_vol_lots": 13016.6
+   },
+   "freeze_price": 45.0,
+   "freeze_date": "2026-12-31",
+   "legacy_pool": "theme_watch",
+   "exposure": null,
+   "x5_flag": false,
+   "stale_chip": false,
+   "override_source": "auto",
+   "theme_final": "資訊服務/資安",
+   "subcat_final": "💻 資訊服務/軟體",
+   "missing_dims": [],
+   "q_score": {
+    "total": 44.75,
+    "fundamental": 10.5,
+    "theme": 21.0,
+    "technical": 7.9167,
+    "chip": 5.3333
+   },
+   "reason": "近 3 月營收年增 +26.0%、60 日相對大盤 +38.0 個百分點、外資投信淨買為日均量 -0.1 倍、題材熱度 84.0",
+   "score_rank": 27,
+   "swap_ok_for": [
+    "6751",
+    "6221"
+   ],
+   "rank": 30
+  }
+ ],
+ "nominations": [],
+ "migration_watch": [
+  {
+   "stock_id": "2308",
+   "legacy_pool": "🍁 楓大永動魚池",
+   "until": "2027-03-31"
+  },
+  {
+   "stock_id": "1785",
+   "legacy_pool": "🍁 楓大永動魚池",
+   "until": "2027-03-31"
+  },
+  {
+   "stock_id": "6155",
+   "legacy_pool": "🍁 楓大永動魚池",
+   "until": "2027-03-31"
+  },
+  {
+   "stock_id": "4532",
+   "legacy_pool": "🍁 楓大永動魚池",
+   "until": "2027-03-31"
+  },
+  {
+   "stock_id": "5292",
+   "legacy_pool": "🔭 測試員觀察水域",
+   "until": "2027-03-31"
+  },
+  {
+   "stock_id": "4749",
+   "legacy_pool": "theme_watch",
+   "until": "2027-03-31"
+  },
+  {
+   "stock_id": "6770",
+   "legacy_pool": "🔭 測試員觀察水域",
+   "until": "2027-03-31"
+  },
+  {
+   "stock_id": "3673",
+   "legacy_pool": "🔭 測試員觀察水域",
+   "until": "2027-03-31"
+  },
+  {
+   "stock_id": "5425",
+   "legacy_pool": "🔭 測試員觀察水域",
+   "until": "2027-03-31"
+  },
+  {
+   "stock_id": "6224",
+   "legacy_pool": "🔭 測試員觀察水域",
+   "until": "2027-03-31"
+  },
+  {
+   "stock_id": "3707",
+   "legacy_pool": "🔭 測試員觀察水域",
+   "until": "2027-03-31"
+  },
+  {
+   "stock_id": "3016",
+   "legacy_pool": "🔭 測試員觀察水域",
+   "until": "2027-03-31"
+  },
+  {
+   "stock_id": "5274",
+   "legacy_pool": "🔭 測試員觀察水域",
+   "until": "2027-03-31"
+  },
+  {
+   "stock_id": "6270",
+   "legacy_pool": "🔭 測試員觀察水域",
+   "until": "2027-03-31"
+  },
+  {
+   "stock_id": "6667",
+   "legacy_pool": "🔭 測試員觀察水域",
+   "until": "2027-03-31"
+  }
+ ],
+ "changes": [],
+ "preview_diff": {
+  "added": [
+   "2344",
+   "3691"
+  ],
+  "removed": [
+   "3260",
+   "5490"
+  ],
+  "base": "2026-12-30",
+  "content_hash": "sha256:a23be4c76d7f337451bb1a8d86700f68c610393cf7d5b25bf64239d02167fb21",
+  "file_sha256": "sha256:0dd0d28165bf34b753d069dc29cbe9384932990f7531e213a7e54d9686e68459"
+ },
+ "warnings": [
+  "行情 2171 檔中，173 檔沒有資料、52 檔沒有基準日收盤",
+  "未分類暫排，待 Grace 補標：2466、4540"
+ ],
+ "content_hash": "sha256:d88ba2a85f01d99a048674a540bd32c338077cc5effba791b32cff367f890917"
+}
