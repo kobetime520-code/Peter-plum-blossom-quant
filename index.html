@@ -2370,7 +2370,13 @@ body.kf::after{inset:0;opacity:light-dark(.5,.7);
         const PM_SHOW = matchMedia('(max-width: 760px)').matches ? 3 : 6;   // 每組先列幾檔，其餘按鈕展開
         const pmEsc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-        // 更新狀態：用台北時間比對 trade_date。頁面沒有休市日曆，平日沒更新時一併提示可能是休市
+        // 台股平日休市日（證交所 116 年開休市日期表，與排程用的 holidays.txt 一致；只供下方文字判斷）。每年底補下一年
+        const TW_CLOSED = {
+            2027: ['01-01', '02-02', '02-03', '02-04', '02-05', '02-08', '02-09', '02-10', '03-01', '04-05', '04-06', '04-30',
+                '06-09', '09-15', '09-28', '10-11', '10-25', '12-24', '12-31'],
+        };
+
+        // 更新狀態：用台北時間比對 trade_date。查不到當年休市日時，平日沒更新會一併提示可能是休市
         function pmStatus(d, now) {
             const tw = new Date(now.getTime() + 8 * 3600000);
             const today = tw.toISOString().slice(0, 10), day = tw.getUTCDay(), hm = tw.getUTCHours() * 100 + tw.getUTCMinutes();
@@ -2378,8 +2384,12 @@ body.kf::after{inset:0;opacity:light-dark(.5,.7);
             if (d.trade_date === today && (d.source || {}).fresh === false) return { cls: 'is-warn', text: `今天 ${at} 有跑，但用的是舊戰報`, open: hm < 1330, cur: true };
             if (d.trade_date === today) return { cls: 'is-ok', cur: true, text: `今天 ${at} 已更新`, open: hm < 1330 };
             if (day === 0 || day === 6) return { cls: 'is-wait', text: `週末不更新，這是 ${md} 的資料` };
+            const closed = TW_CLOSED[today.slice(0, 4)];
+            if (closed && closed.includes(today.slice(5))) return { cls: 'is-wait', text: `今天休市不更新，這是 ${md} 的資料` };
+            if (hm < 805 && !closed) return { cls: 'is-wait', text: `開盤日 08:00 更新，這是 ${md} 的資料` };
             if (hm < 805) return { cls: 'is-wait', text: `今天 08:00 才更新，這是 ${md} 的資料` };
-            return { cls: 'is-warn', text: `今天沒有更新，這是 ${md} 的資料`, note: '今天如果是休市日，沒更新是正常的；如果有開盤，請檢查 08:00 的盤前排程。' };
+            if (closed) return { cls: 'is-warn', text: `今天沒有更新，這是 ${md} 的資料`, note: '今天有開盤，但盤前資料沒有更新，請檢查 08:00 的盤前排程。', hint: '請檢查盤前排程' };
+            return { cls: 'is-warn', text: `今天沒有更新，這是 ${md} 的資料`, note: '今天如果是休市日，沒更新是正常的；如果有開盤，請檢查 08:00 的盤前排程。', hint: '休市日沒更新是正常的' };
         }
 
         // 「收盤高於甜蜜區上緣 4.1%：開盤勿追高…」→ 只留冒號前；接近停損要保留後面的距離
@@ -2417,7 +2427,7 @@ body.kf::after{inset:0;opacity:light-dark(.5,.7);
             const calm = list.filter(r => !(r.warnings || []).length), warn = list.filter(r => (r.warnings || []).length);
             state.className = 'pm-state ' + st.cls; state.textContent = st.text;
             // 不是今天的資料就不在標題列放檔數，免得被當成今天的
-            count.innerHTML = st.cur ? `開盤留意 <b>${warn.length}</b> 檔・沒有警示 <b>${calm.length}</b> 檔` : (st.note ? '休市日沒更新是正常的' : '');
+            count.innerHTML = st.cur ? `開盤留意 <b>${warn.length}</b> 檔・沒有警示 <b>${calm.length}</b> 檔` : (st.hint || '');
             const notices = [...(st.note ? [st.note] : []), ...(d.alerts || []).map(deEmoji)]
                 .map(t => `<div class="kf-notice">${ICON('kf-light', 'kf-icon')}<span>${pmEsc(t)}</span></div>`).join('');
             const us = Object.values((d.overnight && d.overnight.moves) || {}).map(m => {

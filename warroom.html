@@ -573,7 +573,8 @@ body.tp-night .analyst-card{transition:transform .22s ease,box-shadow .22s ease}
     </div>
     <div class="meta">
         <div>資料時間：<b id="wr-last-updated">載入中...</b></div>
-        <div>產生時間：<b id="wr-gen-time">--</b></div>
+        <div>股價基準日：<b id="wr-price-date">--</b></div>
+        <div>頁面開啟時間：<b id="wr-gen-time">--</b></div>
     </div>
 </div>
 
@@ -584,6 +585,7 @@ body.tp-night .analyst-card{transition:transform .22s ease,box-shadow .22s ease}
             <div class="gauge-title">🌡️ 今日市場溫度</div>
             <div class="gauge-score" id="wr-temp-score" style="color:#67E8F9">--</div>
             <div class="gauge-level" id="wr-temp-level">--</div>
+            <div id="wr-regime" style="font-size:12px;color:var(--text-muted);"></div>
         </div>
         <div class="gauge-body">
             <div class="gauge-track">
@@ -602,7 +604,7 @@ body.tp-night .analyst-card{transition:transform .22s ease,box-shadow .22s ease}
             </div>
             <div class="gauge-stat-item">
                 <div class="gauge-stat-val" id="wr-total-count">--</div>
-                <div class="gauge-stat-label">總個股</div>
+                <div class="gauge-stat-label" id="wr-total-label">總個股</div>
             </div>
             <div class="gauge-stat-item">
                 <div class="gauge-stat-val" id="wr-buy-rate">--</div>
@@ -610,7 +612,7 @@ body.tp-night .analyst-card{transition:transform .22s ease,box-shadow .22s ease}
             </div>
             <div class="gauge-stat-item">
                 <div class="gauge-stat-val" id="wr-ocean-total">--</div>
-                <div class="gauge-stat-label">汪洋大魚</div>
+                <div class="gauge-stat-label" id="wr-ocean-label">全市場命中</div>
             </div>
         </div>
     </div>
@@ -711,7 +713,7 @@ body.tp-night .analyst-card{transition:transform .22s ease,box-shadow .22s ease}
 <!-- ── 雙買個股清單 ── -->
 <div id="wr-dualbuy">
     <div class="section-panel">
-        <div class="section-title">⭐ 今日雙買個股（外資 + 投信同步買超）</div>
+        <div class="section-title">⭐ 雙買個股（外資 + 投信近 30 日同步買超）</div>
         <div class="dualbuy-grid" id="wr-dualbuy-tags">載入中...</div>
     </div>
 </div>
@@ -722,16 +724,9 @@ body.tp-night .analyst-card{transition:transform .22s ease,box-shadow .22s ease}
     <p>資料由 FinMind API + Yahoo Finance 驅動 · Claude 自動整理</p>
 </div>
 
-<!-- ============================================================
-     晨報摘要 — 由排程自動插入，每日覆蓋
-     ============================================================ -->
+<!-- 晨報摘要：由 renderGraceBrief 依當日戰報產生 -->
 <div id="morning-brief-bar" style="background:linear-gradient(90deg,#1e1442,#3a2266);color:#fff;padding:14px 24px;margin-top:0;font-size:.82rem;line-height:1.9">
-  <strong>📰 Grace 今日題材掃描（2026/07/02）</strong><br>
-  【🚀 強勢領軍】🔬 半導體 <b>中美晶(5483)</b> 強勢評分 100 分居首，收盤 201.0、站穩 MA5 3 日、均線多頭排列，籌碼雙買 ｜
-  【💰 法人動向】外資買超王 <b>台塑(1301)</b> 30 日買超 +239,178 張；雙買訊號 19 支：精成科(6191)、群益台ESG低碳50(00923)、德微(3675)、台半(5425)… ｜
-  【🌊 市場總結】今日買入率 75%、市場溫度 71 分（📈 強勢偏多），主流題材：📌 其他×58、🔬 半導體×13、🚢 航運×2、📺 面板/光電×2，半導體強勢 13 支<br>
-  【📌 產業消息】中美晶(5483) 太空用太陽能電池已出貨美國客戶並進入量產導入，2026 Q1 EPS 1.83 元、下半年配息 2.5 元 — 相關：5483 中美晶 ｜ 法人資金積極卡位第三代半導體與 AI 供應鏈，ASIC、先進製程、伺服器需求穩健成長 — 相關：6191 精成科、5425 台半、6488 環球晶<br>
-  <span style="opacity:.7;font-size:.72rem">新聞由 Claude 自動搜尋整理，請自行查證原始來源 · 僅供 Magic Lab 內部參考</span>
+  <strong>📰 Grace 今日題材掃描</strong><br>載入中...
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
@@ -747,20 +742,27 @@ const DATA_URL = 'plum_blossom_data.json?t=' + Date.now();
 // Phase 2：分析統計函數
 function analyzeData(data) {
     const pools = data.pools || {};
+    const isNew = !!data.pool_scheme;   // 2027Q1 新魚池；舊戰報沒有這個欄位，沿用原口徑
+    const meta = data.pool_meta || {};
 
-    // 跨池去重，保留最高 strength_score
+    // 新魚池只算正式訊號：魚池與卡片都是 live 才計入（與首頁同口徑），影子、候補、遷移觀察不計
+    const isLive = (s, pname) => !isNew || (s.signal_mode === 'live' && (meta[pname] || {}).signal_mode === 'live');
+    const isBuy = s => !!(s.action && s.action.includes('買入'));
+
+    // 跨池去重：買入卡優先，其次保留最高 strength_score
     const allStocksMap = {};
     for (const [pname, stocks] of Object.entries(pools)) {
         for (const s of stocks) {
-            const sid = s.stock_id;
-            if (!allStocksMap[sid] || s.strength_score > allStocksMap[sid].strength_score) {
+            if (!isLive(s, pname)) continue;
+            const sid = s.stock_id, old = allStocksMap[sid];
+            if (!old || (isBuy(s) && !isBuy(old)) || (isBuy(s) === isBuy(old) && s.strength_score > old.strength_score)) {
                 allStocksMap[sid] = Object.assign({}, s, { _pool: pname });
             }
         }
     }
 
     const allList = Object.values(allStocksMap);
-    const buyList = allList.filter(s => s.action && s.action.includes('買入'));
+    const buyList = allList.filter(isBuy);
 
     // 市場溫度
     const buyRate = buyList.length / (allList.length || 1);
@@ -808,7 +810,8 @@ function analyzeData(data) {
         themeCount[t] = (themeCount[t] || 0) + 1;
     });
     const topThemes = Object.entries(themeCount).sort((a, b) => b[1] - a[1]).slice(0, 5);
-    const mainTheme = topThemes[0] ? topThemes[0][0] : '--';
+    const namedThemes = Object.entries(themeCount).filter(([t]) => t !== '📌 其他').sort((a, b) => b[1] - a[1]);
+    const otherCount = themeCount['📌 其他'] || 0;
 
     // Tim 魚池
     const poolStats = data.dashboard_stats?.pool_buy_stats || {};
@@ -818,7 +821,7 @@ function analyzeData(data) {
         strongCount, healthyCount, weakCount, watchCount,
         avgStreak, bullBuyCount, bullBuyPct, rsiOverbuy, champs,
         sGrade, aGradeCnt, bGradeCnt, dualBuy, topForeign,
-        topThemes, mainTheme, poolStats,
+        topThemes, namedThemes, otherCount, poolStats, isNew, meta, pools,
         buyRate, avgStrength,
         oceanTotal: data.dashboard_stats?.ocean_total || 0
     };
@@ -832,6 +835,7 @@ function loadWarroom() {
         .catch(err => {
             console.error('warroom 資料載入失敗:', err);
             document.getElementById('wr-last-updated').textContent = '❌ 資料載入失敗';
+            document.getElementById('morning-brief-bar').textContent = '戰報讀取失敗，請稍後重新整理。';
         });
 }
 
@@ -842,6 +846,11 @@ function renderWarroom(data) {
         now.toLocaleDateString('zh-TW') + ' ' + now.toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
 
     const a = analyzeData(data);
+    document.getElementById('wr-price-date').textContent = data.latest_trade_date || '--';
+    const mr = data.market_regime || {};
+    document.getElementById('wr-regime').textContent = mr.regime ? `大盤環境：${mr.emoji || ''} ${mr.regime}（溫度只看戰報個股，不代表大盤）` : '';
+    const poolName = k => (a.meta[k] || {}).display_name || k;
+    const plainName = k => poolName(k).replace(/^[^\p{L}]+/u, '');   // 去掉開頭的圖示
 
     // ── 市場溫度計 ──
     const tempLevel = a.tempScore >= 85 ? '🔥 極度樂觀'
@@ -857,6 +866,8 @@ function renderWarroom(data) {
     document.getElementById('wr-total-count').textContent = a.allList.length;
     document.getElementById('wr-buy-rate').textContent = Math.round(a.buyRate * 100) + '%';
     document.getElementById('wr-ocean-total').textContent = a.oceanTotal;
+    if (a.isNew) document.getElementById('wr-total-label').textContent = '正式訊號個股';
+    document.getElementById('wr-ocean-label').textContent = a.isNew ? '動能命中' : '汪洋大魚';
 
     const tempFill = document.getElementById('wr-temp-fill');
     if (a.tempScore >= 85) tempFill.style.background = 'linear-gradient(90deg,#F87171,#FF8C00)';
@@ -866,11 +877,11 @@ function renderWarroom(data) {
 
     // ── Joe 技術面 ──
     const champStr = a.champs.length > 0
-        ? '📐 趨勢持久王：' + a.champs.map(s => s.stock_name + '(' + s.ma5_breakout_day + '日)').join('、')
+        ? '📐 MA5 站上 MA30 最久（最多計 29 日）：' + a.champs.map(s => s.stock_name + '(' + s.ma5_breakout_day + '日)').join('、')
         : '';
     const joeVerdict =
         `今日技術面：買入且多頭排列 ${a.bullBuyCount} 檔（佔買入 ${a.bullBuyPct}%）。` +
-        `RSI 超買（>70）共 ${a.rsiOverbuy} 支，動能偏熱，追高需注意回測風險。` +
+        `RSI 超買（>70）共 ${a.rsiOverbuy} 支${a.rsiOverbuy > 0 ? '，動能偏熱，追高需注意回測風險' : ''}。` +
         `📐 趨勢品質：STRONG ${a.strongCount} 支・HEALTHY ${a.healthyCount} 支，` +
         `買入股平均站穩 MA5 ${a.avgStreak} 天。` +
         (champStr ? ` ${champStr}` : '');
@@ -892,10 +903,10 @@ function renderWarroom(data) {
         `${s.stock_name}(+${(s.foreign_buy || 0).toLocaleString()})`
     ).join('、');
     const ericVerdict =
-        `今日籌碼面：S 級 ${a.sGrade} 支、A 級 ${a.aGradeCnt} 支、B 級 ${a.bGradeCnt} 支，` +
-        `籌碼品質優秀。` +
-        `外資買超前三名：${topForeignStr}。` +
-        `雙買個股（外資 + 投信同步進場）：${dualBuyNames}${dualBuyMore}，為最強籌碼訊號。`;
+        `籌碼面（買入股）：S 級 ${a.sGrade} 支、A 級 ${a.aGradeCnt} 支、B 級 ${a.bGradeCnt} 支，` +
+        `S／A 級合計佔買入 ${a.buyList.length ? Math.round((a.sGrade + a.aGradeCnt) / a.buyList.length * 100) : 0}%。` +
+        `外資近 30 日買超前三名：${topForeignStr}。` +
+        (a.dualBuy.length > 0 ? `雙買個股（外資 + 投信近 30 日同步買超）：${dualBuyNames}${dualBuyMore}。` : '沒有雙買個股。');
 
     document.getElementById('eric-verdict').textContent = ericVerdict;
     document.getElementById('eric-chips').innerHTML = [
@@ -906,10 +917,10 @@ function renderWarroom(data) {
     ].join('');
 
     // ── Grace 題材面 ──
-    const themeStr = a.topThemes.slice(0, 3).map(([t, c]) => `${t}×${c}`).join(' / ');
+    const themeStr = a.namedThemes.slice(0, 3).map(([t, c]) => `${t}×${c}`).join(' / ');
     const graceVerdict =
-        `今日主力題材：${a.mainTheme}領軍，前三大題材分布為 ${themeStr}。` +
-        `建議重點觀察題材輪動方向，搭配籌碼訊號順勢而為。`;
+        (themeStr ? `買入股最多的題材：${themeStr}。` : '買入股沒有可歸類的題材。') +
+        (a.otherCount ? `另有 ${a.otherCount} 檔沒有對應題材，歸在「其他」。` : '');
 
     document.getElementById('grace-verdict').textContent = graceVerdict;
     document.getElementById('grace-chips').innerHTML = a.topThemes.slice(0, 5).map(([t, c]) =>
@@ -917,25 +928,29 @@ function renderWarroom(data) {
     ).join('');
 
     // ── Tim 魚池面 ──
-    const poolList = Object.entries(a.poolStats);
-    const maxPool = poolList.sort((x, y) => {
-        const px = x[1].total > 0 ? x[1].buy / x[1].total : 0;
-        const py = y[1].total > 0 ? y[1].buy / y[1].total : 0;
-        return py - px;
-    })[0];
-    const tigerFull = a.poolStats['🐅 三日成猛虎水池']
-        ? a.poolStats['🐅 三日成猛虎水池'].buy === a.poolStats['🐅 三日成猛虎水池'].total
-        : false;
-    const timVerdict =
-        `最活躍魚池：${maxPool ? maxPool[0] : '--'}。` +
-        (tigerFull ? '🐅 猛虎池今日全員買入，強勢動能持續！ ' : '猛虎池尚有個股觀察中。 ') +
-        `各魚池整體健康度良好，建議以買入率最高的魚池為優先觀察清單。`;
+    const rate = d => d.total > 0 ? d.buy / d.total : 0;
+    const maxPool = Object.entries(a.poolStats).sort((x, y) => rate(y[1]) - rate(x[1]))[0];
+    let timVerdict = maxPool
+        ? `買入率最高的魚池：${poolName(maxPool[0])}（${maxPool[1].buy}/${maxPool[1].total}，${Math.round(rate(maxPool[1]) * 100)}%）。`
+        : '今天沒有魚池買入統計。';
+    if (a.isNew) {
+        // 沒有列入買入率的魚池，依 pool_meta 說明原因
+        const rest = Object.keys(a.pools).filter(k => !a.poolStats[k] && a.pools[k].length);
+        const pick = mode => rest.filter(k => (a.meta[k] || {}).signal_mode === mode).map(k => `${plainName(k)} ${a.pools[k].length} 檔`).join('、');
+        const live = pick('live'), shadow = pick('shadow'), none = pick('none');
+        timVerdict += (live ? `${live}，入池就是買入訊號，不另計買入率。` : '') +
+            (shadow ? `${shadow}，是影子訊號，只供觀察。` : '') +
+            (none ? `${none}，只看價量，不產生訊號。` : '');
+    } else {
+        const tiger = a.poolStats['🐅 三日成猛虎水池'];
+        if (tiger) timVerdict += tiger.buy === tiger.total ? '🐅 猛虎池今日全員買入。' : '猛虎池尚有個股觀察中。';
+    }
 
     document.getElementById('tim-verdict').textContent = timVerdict;
     document.getElementById('tim-chips').innerHTML = Object.entries(a.poolStats).map(([pname, stat]) => {
         const pct = stat.total > 0 ? Math.round(stat.buy / stat.total * 100) : 0;
         const cls = pct >= 80 ? 'chip-green' : pct >= 50 ? 'chip-gold' : 'chip-muted';
-        const shortName = pname.replace(/[🔥🍁🌟🔭🐅]/u, '').trim().slice(0, 5);
+        const shortName = a.isNew ? plainName(pname) : plainName(pname).slice(0, 5);
         return `<span class="chip ${cls}">${shortName} ${pct}%</span>`;
     }).join('');
 
@@ -990,16 +1005,17 @@ function renderWarroom(data) {
 
     // ── 魚池健康度 ──
     const poolHealth = document.getElementById('wr-pool-health');
-    const poolOrder = ['🌟 彼神黃金魚池','🐅 三日成猛虎水池','🔥 姊夫爆發小魚池','🍁 楓大永動魚池','🔭 測試員觀察水域'];
+    const poolOrder = a.isNew
+        ? Object.keys(a.poolStats).sort((x, y) => ((a.meta[x] || {}).priority || 99) - ((a.meta[y] || {}).priority || 99))
+        : ['🌟 彼神黃金魚池','🐅 三日成猛虎水池','🔥 姊夫爆發小魚池','🍁 楓大永動魚池','🔭 測試員觀察水域'];
     poolHealth.innerHTML = poolOrder.map(pname => {
         const d = a.poolStats[pname];
         if (!d) return '';
         const pct = d.total > 0 ? Math.round(d.buy / d.total * 100) : 0;
         const color = pct >= 80 ? '#4ADE80' : pct >= 50 ? '#FDE047' : '#8892B0';
-        const shortName = pname.replace(/[🔥🍁🌟🔭🐅]/u, '').trim();
         return `
             <div class="pool-health-row">
-                <div class="pool-name-cell" title="${pname}">${pname.match(/./u)[0]} ${shortName}</div>
+                <div class="pool-name-cell" title="${poolName(pname)}">${poolName(pname)}</div>
                 <div class="pool-track">
                     <div class="pool-fill" style="width:${pct}%;background:${color};"></div>
                 </div>
@@ -1024,14 +1040,8 @@ function renderWarroom(data) {
     renderGraceBrief(data, a);
 }
 
-// ── 今日產業新聞（由排程任務執行 Claude 網路搜尋後寫入，每次執行覆蓋）──
-const TODAY_NEWS = [
-    { title: "集盛(1455) 3月營收月增66%惟仍虧損", body: "2025年全年營收62億元，2025Q4每股虧損0.33元，近期營收月增但年減；今日強勢評分100分居首，法人買盤推升股價", stocks: "1455 集盛" },
-    { title: "電子半導體領漲，三大法人籌碼分歧", body: "7/2三大法人合計賣超842.55億元（外資賣超890億、投信買超91億），AI供應鏈ASIC／先進製程／伺服器需求穩健，法人建議「選股不選市」", stocks: "6191 精成科、2484 希華、8182 加高" }
-];
-
 // ── Grace 今日題材掃描：依 plum_blossom_data.json 動態生成 ──
-// 純靜態頁無法自行抓外部新聞，數據摘要由前端每日自動產出；產業新聞由排程任務的 Claude 搜尋後寫入 TODAY_NEWS。
+// 只用戰報數據，不含外部新聞。
 function renderGraceBrief(data, a) {
     const dt = (data.last_updated || '').split(' ')[0] || new Date().toLocaleDateString('zh-TW');
 
@@ -1066,16 +1076,13 @@ function renderGraceBrief(data, a) {
         : a.tempScore >= 40 ? '📡 中性觀望'
         : '❄️ 偏空謹慎';
 
-    const newsStr = TODAY_NEWS.map(n => `${n.title}（${n.body}） — 相關：${n.stocks}`).join(' ｜ ');
-
     const html =
         `<strong>📰 Grace 今日題材掃描（${dt}）</strong><br>` +
         `<b style="color:#FDE047">【🚀 強勢領軍】</b>${topStr} ｜ ` +
         `<b style="color:#67E8F9">【💰 法人動向】</b>${fStr}；${dualStr} ｜ ` +
         `<b style="color:#4ADE80">【🌊 市場總結】</b>今日買入率 ${Math.round(a.buyRate * 100)}%、市場溫度 ${a.tempScore} 分（${lvl}），` +
         `主流題材：${themeStr}${semi ? `，半導體強勢 ${semi} 支` : ''}<br>` +
-        (newsStr ? `<b style="color:#F87171">【📌 產業消息】</b>${newsStr}<br>` : '') +
-        `<span style="opacity:.7;font-size:.72rem">新聞由 Claude 自動搜尋整理，請自行查證原始來源，本摘要每日隨戰報同步更新 · 僅供 Magic Lab 內部參考</span>`;
+        `<span style="opacity:.7;font-size:.72rem">本摘要依當日戰報自動產生，不含外部新聞 · 僅供 Magic Lab 內部參考</span>`;
 
     const el = document.getElementById('morning-brief-bar');
     if (el) el.innerHTML = html;
