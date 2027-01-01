@@ -445,6 +445,7 @@ details.tblock[open] .chev{transform:rotate(180deg)}
 .act .kf-icon{width:13px;height:13px;vertical-align:0}
 .act.buy{background:var(--sub);color:#fff}
 .act.wait{border:1px solid var(--rule);color:var(--ink-2)}
+.srow .formal{grid-column:1/-1;color:var(--ink);font-size:var(--fs-1);font-weight:700;line-height:1.5}
 .sdetail{display:none;font-size:var(--fs-2);margin:0 0 var(--s-2);padding:var(--s-2) var(--s-3);background:var(--surface-2);border-left:2px solid var(--rule-2)}
 .sdetail.on{display:block}
 .sdetail .row{margin:3px 0}
@@ -779,9 +780,34 @@ document.querySelectorAll('[data-theme-set]').forEach(b=>b.addEventListener('cli
 matchMedia('(prefers-color-scheme: light)').addEventListener('change',()=>{if(!document.documentElement.hasAttribute('data-theme'))syncTheme();});
 syncTheme();
 
+// 同一檔在多池訊號不同時以正式訊號為準（JW 2027-01-01）：從戰報取各正式池的訊號，加註在題材個股列
+// 只認 2027Q1 新池戰報；讀不到或格式不符就不加註，題材頁照常顯示
+let FORMAL = {}, FORMAL_DATE = '';
+function formalSignals(rep){
+    const out = {}, rank = {none:0, shadow:1, live:2}, meta = rep.pool_meta || {};
+    if(rep.pool_scheme !== '2027Q1') return out;
+    Object.entries(rep.pools || {}).forEach(([k, cards]) => (cards || []).forEach(c => {
+        if(Math.min(rank[c.signal_mode] ?? 0, rank[(meta[k] || {}).signal_mode] ?? 0) !== 2 || c.signal_paused) return;
+        const a = c.action === '買入加碼' ? '買入加碼' : '靜候觀察', by = out[c.stock_id] ||= {};
+        (by[a] ||= []).push(deEmoji((meta[k] || {}).display_name || k));
+    }));
+    return out;
+}
+function formalNote(sid, base){
+    const by = FORMAL[sid];
+    if(!by) return '';
+    const text = ['買入加碼','靜候觀察'].filter(a => by[a]).map(a => `${by[a].join('、')}・${a}`).join('；');
+    const day = FORMAL_DATE && FORMAL_DATE !== base ? `（${FORMAL_DATE.slice(5).replace('-','/')} 戰報）` : '';
+    return `<span class="formal">正式訊號${esc(day)}：${esc(text)}</span>`;
+}
+const loadFormal = fetch('plum_blossom_data.json?t=' + Date.now())
+    .then(r => { if(!r.ok) throw new Error('no file'); return r.json(); })
+    .then(rep => { FORMAL = formalSignals(rep); FORMAL_DATE = rep.latest_trade_date || ''; })
+    .catch(err => console.warn('戰報讀取失敗，不加註正式訊號', err));
+
 fetch('grace_theme_data.json?t=' + Date.now())
     .then(r => { if(!r.ok) throw new Error('no file'); return r.json(); })
-    .then(render)
+    .then(d => loadFormal.then(() => render(d)))
     .catch(err => {
         console.error(err);
         document.getElementById('g-ledger').innerHTML =
@@ -874,7 +900,7 @@ function render(d){
                         <span class="nm"><span class="sid">${esc(c.stock_id)}</span>${esc(c.stock_name)}</span>
                         <span>${esc(c.close)}</span><span>${pct(c.ret_5d)}</span>
                         <span class="c-score">${esc(c.strength_score)}</span><span class="c-chip">${esc(c.chip_signal)}</span>
-                        <span class="act ${buy?'buy':'wait'}">${buy?ICON('kf-flag','kf-icon'):''}${esc(c.action)}</span></div>
+                        <span class="act ${buy?'buy':'wait'}">${buy?ICON('kf-flag','kf-icon'):''}${esc(c.action)}</span>${formalNote(c.stock_id, d.source_price_date)}</div>
                     <div class="sdetail">
                         <div class="row"><span class="lab">類型：</span>${esc(deEmoji(c.theme_type))}</div>
                         <div class="row"><span class="lab">題材背景：</span>${esc(deEmoji(c.catalyst))}</div>

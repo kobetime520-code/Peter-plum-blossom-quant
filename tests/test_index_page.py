@@ -68,6 +68,26 @@ class Page(unittest.TestCase):
         self.assertEqual(out["errors"], [])
         self.assertIsNone(BAD.search(json.dumps({k: v for k, v in out.items() if k != "sorts"}, ensure_ascii=False)))
 
+    def test_shadow_card_names_formal_signal(self):
+        """影子卡加註正式訊號來自哪一池；停用或非正式的卡不算，正式池的卡不加註，買入數不變。"""
+        r = self.new()
+        line, mom = r["pools"][K.KEY_THEME_LINE], r["pools"][K.KEY_MOMENTUM]
+        base = copy.deepcopy(line[0] if line else mom[0])
+        shadow = dict(base, stock_id="9001", action=WATCH, line_action=BUY, signal_mode="shadow")
+        alone = dict(shadow, stock_id="9002")
+        r["pools"][K.KEY_THEME_LINE] = [shadow, alone]
+        live = dict(base, stock_id="9001", action=BUY, signal_mode="live")
+        r["pools"][K.KEY_MOMENTUM] = [live]
+        r["pools"][K.KEY_RESERVE] = [dict(live, signal_mode="none")]
+        out = draw(r)
+        self.clean(out)
+        name = "動能"
+        self.assertEqual(out["main"].count("正式訊號："), 1)
+        self.assertIn(f"正式訊號：{name}・買入加碼", out["pools"][K.KEY_THEME_LINE]["body"])
+        self.assertNotIn("正式訊號：", out["pools"][K.KEY_MOMENTUM]["body"])
+        r["pools"][K.KEY_MOMENTUM] = [dict(live, signal_paused=True)]
+        self.assertNotIn("正式訊號：", draw(r)["main"])
+
     def test_order_and_open_state(self):
         self.assertEqual(self.out["order"], ORDER)
         self.assertEqual(self.out["open"], [K.KEY_SELF, K.KEY_QUARTER, K.KEY_THEME_LINE, K.KEY_MOMENTUM])
