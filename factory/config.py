@@ -76,13 +76,17 @@ BUILD_API_BUDGET = 190               # 建表腳本每次執行硬上限
 
 # B1 X2b 處置股狀態快照（right_tech_spec.md §9、附錄 D-6）
 #   JW 12-15 拍板：維持證交所／櫃買公開 OpenAPI 方案（免金鑰、零 FinMind），不採 stockwarden。
-#   本輪只預留介面：radar 每日不抓（QC_STATUS_FETCH=False）；L8 建表腳本取得快照後寫
-#   watchlist/status_2027Q1.json（schema status.v1），B1 classify_exclusion 以 status_codes 參數接收。
-QC_STATUS_FETCH = False
+#   2027-01-02 JW 同意接線：雷達每日抓一次（factory/warehouse/status_source.py），寫本機
+#   watchlist/status_2027Q1.json（schema status.v1，不進版控）。只標示，不改訊號。人工排除（X2c）先不做。
+QC_STATUS_FETCH = True
 QC_STATUS_TIMEOUT_SEC = 10           # 逾時或格式不符 → 不排除任何股票、記 warning（§9.2）
 QC_STATUS_SOURCES = {
     "twse_punish": "https://openapi.twse.com.tw/v1/announcement/punish",          # 上市處置股（已實測 200）
     "tpex_disposal": "https://www.tpex.org.tw/openapi/v1/tpex_disposal_information",  # 上櫃處置股（已實測 200）
     "twse_change_trading": "https://openapi.twse.com.tw/v1/exchangeReport/TWT85U",    # 上市變更交易（12-24 實測 200）
     "tpex_cmode": "https://www.tpex.org.tw/openapi/v1/tpex_cmode",                    # 上櫃變更交易（12-24 實測 200）
+}
+QC_STATUS_BULLETINS = {   # 處置公告頁：補開放資料漏掉的「已公告、隔一個交易日才開始」
+    "twse_punish": "https://www.twse.com.tw/rwd/zh/announcement/punish",
+    "tpex_disposal": "https://www.tpex.org.tw/www/zh-tw/bulletin/disposal",
 }

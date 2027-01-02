@@ -124,11 +124,11 @@ def run_radar(root, scheme="2027Q1", **patches):
                 TD._Patched(env), contextlib.redirect_stdout(io.StringIO()):
             radar.yf, radar.requests, radar.datetime = YF(), req, Clock
             with contextlib.ExitStack() as st:
-                for name, value in patches.items():
+                for name, value in {"QC_STATUS_FETCH": False, **patches}.items():   # 官方狀態抓取另由 test_status_source.py 測
                     st.enter_context(mock.patch.object(C, name, value))
                 radar.main()
         docs = {}
-        for n in os.listdir(out):
+        for n in (x for x in os.listdir(out) if os.path.isfile(os.path.join(out, x))):
             with open(os.path.join(out, n), encoding="utf-8") as f:
                 docs[n] = json.load(f)
         with open(os.path.join(out, "plum_blossom_data.json"), "rb") as f:

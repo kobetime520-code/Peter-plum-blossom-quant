@@ -1,0 +1,13 @@
+{
+ "schema": "events.v1",
+ "version": "2027Q1-1",
+ "events": [
+  {"id": "YAGEO-NOMURA-CES", "title": "國巨 Nomura CES 投資人會議（1/6–1/7）", "date": "2027-01-06", "confirmed": true, "effect": "warn_only", "window": {"pre": 2, "post": 2}, "scope": {"pools": [], "themes": [], "stock_ids": ["2327"]}, "source": "https://tw.stock.yahoo.com/news/%E5%85%AC%E5%91%8A-%E5%9C%8B%E5%B7%A8-%E5%8F%97%E9%82%80%E5%8F%83%E5%8A%A0%E7%94%B1nomura%E8%88%89%E8%BE%A6%E4%B9%8B-nomura-ces-070404058.html", "checked_at": "2027-01-02"},
+  {"id": "DELTA-CONF-0113", "title": "台達電法人說明會", "date": "2027-01-13", "confirmed": false, "effect": "warn_only", "window": {"pre": 2, "post": 1}, "scope": {"pools": [], "themes": [], "stock_ids": ["2308"]}, "source": "https://finlab.finance/calendar/investors-conference", "checked_at": "2027-01-02"},
+  {"id": "NANYA-CONF-0113", "title": "南亞科法說（記憶體族群）", "date": "2027-01-13", "confirmed": false, "effect": "warn_only", "window": {"pre": 2, "post": 1}, "scope": {"pools": [], "themes": ["記憶體/HDD"], "stock_ids": []}, "source": "https://finlab.finance/calendar/investors-conference", "checked_at": "2027-01-02"},
+  {"id": "TSMC-Q4-CONF", "title": "台積電法說", "date": "2027-01-14", "confirmed": true, "effect": "warn_only", "window": {"pre": 2, "post": 1}, "scope": {"pools": ["*"], "themes": [], "stock_ids": []}, "source": "https://investor.tsmc.com/english/quarterly-results/2026/q4", "checked_at": "2027-01-02"},
+  {"id": "FOMC-202701", "title": "美國 Fed 利率決議（台灣 1/28 凌晨）", "date": "2027-01-28", "confirmed": true, "effect": "warn_only", "window": {"pre": 1, "post": 1}, "scope": {"pools": ["*"], "themes": [], "stock_ids": []}, "source": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm", "checked_at": "2027-01-02"},
+  {"id": "LNY-CLOSE-2027", "title": "春節封關（2/2–2/10 無交易）", "date": "2027-02-01", "confirmed": true, "effect": "warn_only", "window": {"pre": 2, "post": 1}, "scope": {"pools": ["*"], "themes": [], "stock_ids": []}, "source": "https://news.tvbs.com.tw/money/4071579", "checked_at": "2027-01-02"},
+  {"id": "FOMC-202703", "title": "美國 Fed 利率決議（台灣 3/18 凌晨）", "date": "2027-03-18", "confirmed": false, "effect": "warn_only", "window": {"pre": 1, "post": 1}, "scope": {"pools": ["*"], "themes": [], "stock_ids": []}, "source": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm", "checked_at": "2027-01-02"}
+ ]
+}

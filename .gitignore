@@ -65,3 +65,7 @@ watchlist/_dryrun/
 watchlist/.build_cache.json
 watchlist/.build_progress.json
 watchlist/.build_px_*
+
+# === 每日處置股快照（雷達每天重抓，只在當天有效）===
+watchlist/status_*.json
+watchlist/status_*.json.tmp

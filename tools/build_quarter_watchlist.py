@@ -47,6 +47,7 @@ from factory.qc.market_guard import _latest_trade_date, is_market_data_sufficien
 from factory.warehouse import calendar as CAL                              # noqa: E402
 from factory.warehouse.api_budget import ApiBudget                         # noqa: E402
 from factory.warehouse import price_snapshot as PS                         # noqa: E402
+from factory.warehouse.status_source import parse_status, roc_period       # noqa: E402,F401
 
 TW = timezone(timedelta(hours=8))
 EXIT_OK, EXIT_NOT_NOW, EXIT_NO_DATA, EXIT_REFUSED, EXIT_BUDGET = 0, 2, 3, 5, 10
@@ -387,51 +388,6 @@ def override_problems(rows, now) -> list:
         bad = ["補標不合規則：" + b for b in label_problems(rows, "theme", "subcat")]
     twice = sorted(s for s, n in Counter(str(o["stock_id"]) for o in rows).items() if n > 1)
     return bad + (["同一檔有多筆補標，無法判斷用哪一筆：" + "、".join(twice)] if twice else [])
-
-
-def roc_period(text) -> tuple:
-    """『115/12/21～115/12/28』或『1151224~1151231』→ (西元起, 西元迄)；解析不了回 (None, None)。"""
-    days = re.findall(r"(\d{3})/?(\d{2})/?(\d{2})", str(text or ""))
-    try:
-        out = [date(int(y) + 1911, int(m), int(d)).isoformat() for y, m, d in days]
-    except ValueError:
-        return None, None
-    return (out[0], out[1]) if len(out) == 2 else (None, None)
-
-
-def parse_status(raw: dict, fetched_at: str, backup=()) -> dict:
-    """四個官方來源 → status.v1。raw：{來源: 原始列 list 或 None}。
-
-    None 或任一列格式不符 → error；0 筆 → unverified（回空不推定清白）。兩者都要人工補位（backup）才視為 ok。
-    只收 4 碼個股。櫃買 cmode 四種旗標任一為 Ｙ 即列入；證交所 TWT85U 在名單上即為變更交易。"""
-    spec = {"twse_punish": ("Code", "DispositionPeriod", "ReasonsOfDisposition", "disposition"),
-            "tpex_disposal": ("SecuritiesCompanyCode", "DispositionPeriod", "DispositionReasons", "disposition"),
-            "twse_change_trading": ("Code", None, None, "altered_trading"),
-            "tpex_cmode": ("SecuritiesCompanyCode", None, None, "altered_trading")}
-    cmode_flags = ("AlteredTrading", "PeriodicTrading", "ManagedStock", "SuspensionOfTrading")
-    snap = {"schema": "status.v1", "fetched_at": fetched_at, "sources": {}, "items": [],
-            "manual_backup": [dict(b) for b in backup]}
-    for src, (key, period, reason, code) in spec.items():
-        rows, items = raw.get(src), []
-        need = (key,) + ((period,) if period else ()) + (cmode_flags if src == "tpex_cmode" else ())
-        if not isinstance(rows, list) or any(not isinstance(r, dict) or any(k not in r for k in need) for r in rows):
-            snap["sources"][src] = "error"
-        else:
-            snap["sources"][src] = "ok" if rows else "unverified"
-            for r in rows:
-                sid = str(r[key]).strip()
-                if len(sid) != 4 or not sid.isdigit():
-                    continue
-                if src == "tpex_cmode" and not any(str(r[f]).strip() in ("Ｙ", "Y") for f in cmode_flags):
-                    continue
-                p = str(r[period]) if period else ""
-                start, end = roc_period(p)
-                items.append({"stock_id": sid, "code": code, "period": p, "period_from": start, "period_to": end,
-                              "source": src, "raw_reason": str(r.get(reason) or "") if reason else ""})
-        snap["items"] += items
-        if snap["sources"][src] != "ok" and any(b.get("source") == src for b in backup):
-            snap["sources"][src] = "ok"
-    return snap
 
 
 def pick_reserves(selected, overflow, caps, n) -> list:

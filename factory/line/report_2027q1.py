@@ -19,7 +19,8 @@ from factory.qc.exclusion import classify_exclusion, is_etf_like
 from factory.qc.liquidity import liquidity_stats
 from factory.warehouse import calendar as CAL
 from factory.warehouse.api_budget import ApiBudget
-from factory.warehouse.paths import in_path
+from factory.warehouse.paths import in_path, out_path
+from factory.warehouse.status_source import refresh_status
 
 BUY, WATCH = "買入加碼", "靜候觀察"
 INST = "TaiwanStockInstitutionalInvestorsBuySell"
@@ -106,7 +107,12 @@ class Report2027Q1:
         self.event_warnings = [] if self.events else ["事件檔缺漏或無法讀取：事件警示未查核"]
         path = os.environ.get("DREAMSTOCK_HOLIDAY_FILE", CAL.DEFAULT_HOLIDAY_FILE)
         self.holidays = CAL.load_holidays(path) or None
-        self.status = self._today_only(f"watchlist/status_{q}.json", "fetched_at")
+        name = f"watchlist/status_{q}.json"
+        if C.QC_STATUS_FETCH:
+            refresh = refresh_status(R.requests, R.datetime.utcnow() + timedelta(hours=8), in_path(name), out_path(name))
+            self.status = refresh if refresh["fetched_at"][:10] == today else None
+        else:
+            self.status = self._today_only(name, "fetched_at")
         self.manual = self._today_only(f"watchlist/manual_exclusions_{q}.json", "checked_at")
 
         self.budget = ApiBudget.radar_budget()
