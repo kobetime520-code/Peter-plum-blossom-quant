@@ -878,6 +878,7 @@ body.kf::after{inset:0;opacity:light-dark(.5,.7);
 .sig-shadow.sig-watch{background-image:none}
 .action-box.sig-none{display:flex;align-items:center;justify-content:center;font-size:var(--fs-2);color:var(--note)}
 .sig-note{margin:6px 0 0;font-size:var(--fs-1);line-height:1.5;color:var(--shadow-ink)}
+.sig-formal{color:var(--ink);font-weight:700}
 .cr-action.sig-shadow{padding:3px 0}
 .cr-action.none{color:var(--note);font-weight:500}
 .tag.t-evt{color:var(--buoy);font-weight:700} .tag.t-q{color:var(--q);font-weight:700}
@@ -1308,6 +1309,15 @@ body.kf::after{inset:0;opacity:light-dark(.5,.7);
         }
         const isBuy27 = (s, pool) => mode27(s, pool) === 'live' && s.action === BUY;
         const shadowBuy27 = s => (s.line_action || s.raw_action) === BUY;
+        // 同一檔在多池訊號不同時以正式訊號為準（JW 2027-01-01）：列出這檔在各正式池的訊號，影子卡上加註用
+        function formal27(sid) {
+            const by = {};
+            for (const [k, cards] of Object.entries(fullData.pools)) for (const c of cards) {
+                if (c.stock_id !== sid || mode27(c, k) !== 'live' || c.signal_paused) continue;
+                (by[c.action === BUY ? BUY : '靜候觀察'] ||= []).push(deEmoji(poolDisplayName(k)));
+            }
+            return [BUY, '靜候觀察'].filter(a => by[a]).map(a => `${by[a].join('、')}・${a}`).join('；');
+        }
         const label27 = (key, name, cls = '') => {
             const p = P27[key];
             return p ? `<span class="kf-chop ${cls}" aria-hidden="true">${p.chop}</span><span>${pmEsc(deEmoji(name || poolDisplayName(key)))}</span>` : poolLabelHTML(key, cls, name);
@@ -1691,6 +1701,7 @@ body.kf::after{inset:0;opacity:light-dark(.5,.7);
         // 3. 卡片生成模板
         function createCard(s, isWangYang = false, prefix = "main-", poolName = "") {
             const m27 = IS27 ? mode27(s, poolName) : '';
+            const formal = m27 === 'shadow' ? formal27(s.stock_id) : '';
             if (m27 && s.signal_basis === 'price_only') return priceCard27(s, poolName);
             const isBuy = m27 ? isBuy27(s, poolName) : s.action === '買入加碼';
             const instText = s.inst_buy > 0 ? '+' + s.inst_buy : s.inst_buy;
@@ -1904,6 +1915,7 @@ body.kf::after{inset:0;opacity:light-dark(.5,.7);
                             <a class="kf-btn card-link" href="https://www.cnyes.com/twstock/${s.stock_id}" target="_blank" rel="noopener" title="鉅亨網 — 即時新聞">鉅亨</a>
                             <a class="kf-btn card-link" href="https://tw.stock.yahoo.com/quote/${s.stock_id}" target="_blank" rel="noopener" title="Yahoo Finance — 即時股價">Yahoo</a>
                         </div>
+                        ${formal ? `<p class="sig-note sig-formal">正式訊號：${pmEsc(formal)}</p>` : ''}
                         ${m27 === 'shadow' ? '<p class="sig-note">回測通過前只記錄，不作操作依據</p>' : ''}
                     </div>
 
