@@ -32,6 +32,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 import radar  # noqa: E402
+from factory import config                            # noqa: E402
 from factory.warehouse import paths  # noqa: E402
 from factory.pool_keys import LEGACY_MEMBERSHIP  # noqa: E402
 
@@ -217,6 +218,7 @@ class _Patched:
             os.environ.pop(k, None)
         os.environ.update(self.env)
         paths.reset()
+        self.qc_fetch, config.QC_STATUS_FETCH = config.QC_STATUS_FETCH, False      # 官方狀態抓取另由 test_status_source.py 測
         self.req = _FakeRequests()
         radar.yf = _FakeYF(self.yf_empty)
         radar.requests = self.req
@@ -228,6 +230,7 @@ class _Patched:
         return self
 
     def __exit__(self, *exc):
+        config.QC_STATUS_FETCH = self.qc_fetch
         for n, v in self.saved.items():
             setattr(radar, n, v)
         radar.POOL_SETTINGS.clear()
